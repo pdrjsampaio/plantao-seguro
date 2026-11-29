@@ -28,11 +28,9 @@ Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 - Corrigido: letras pretas nos primeiros passos com o celular no tema escuro.
 - Abertura do app com a sirene, sem tela em branco.
 
-## 3.0.0-beta.1 — versão de teste
+## 3.0.0
 
-Reescrita completa a partir da auditoria da 2.5.0. É uma versão de teste:
-a v1.0.0 continua sendo a versão principal até a 3.0.0 ser confirmada em
-celulares de verdade.
+Reescrita completa a partir da auditoria da 2.5.0.
 
 **Atenção na instalação:** a v1.0.0 foi assinada com uma chave de
 desenvolvimento que não está disponível. A 3.0.0 usa a chave definitiva do

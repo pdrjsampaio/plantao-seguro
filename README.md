@@ -13,18 +13,15 @@ para o alerta. Fora do plantão ele não faz nada.
 
 | Versão | Situação | Link |
 |---|---|---|
-| **4.0.0** | Versão atual. Atualiza por cima da 3.0.0-beta.1. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v4.0.0) |
-| 3.0.0-beta.1 | Versão de teste anterior. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v3.0.0-beta.1) |
-| 1.0.0 | Versão anterior (por dentro, 2.5.0). | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v1.0.0) |
+| **4.0.0** | Versão oficial. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v4.0.0) |
 
 Todas as versões: https://github.com/pdrjsampaio/plantao-seguro/releases
 
 ## Instalar
 
-1. **Quem tem a v1.0.0 instalada precisa desinstalá-la antes.** Ela foi
-   assinada com uma chave de desenvolvimento diferente, e o Android não deixa
-   instalar a 4.0.0 por cima. Quem tem a 3.0.0-beta.1 só toca em Atualizar. Anote seus plantões antes: eles precisam ser
-   cadastrados de novo.
+1. **Quem tem a 3.0.0** só toca em Atualizar. **Quem tem a 1.0.0** precisa
+   desinstalar antes, porque ela usa outra assinatura. Anote seus plantões:
+   eles precisam ser cadastrados de novo.
 2. Baixe o arquivo `.apk` da página da versão, no celular.
 3. Abra o arquivo. Se o Android pedir, permita instalar apps desta fonte
    (é o navegador ou o gerenciador de arquivos que você usou).
