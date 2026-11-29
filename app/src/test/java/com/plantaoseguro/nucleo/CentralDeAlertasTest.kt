@@ -1,5 +1,6 @@
 package com.plantaoseguro.nucleo
 
+import com.plantaoseguro.modelo.MomentoPlantao
 import com.plantaoseguro.agenda.Ocorrencia
 import com.plantaoseguro.modelo.Ajustes
 import com.plantaoseguro.modelo.Nivel
@@ -223,5 +224,57 @@ class CentralDeAlertasTest {
         alertar("k2", sempre)
         central.encerrarPorFimDePlantao()
         assertNotNull(central.tocando.value)
+    }
+
+    // ------------------------------------------------------------ alarme de começo e fim
+
+    private fun comeco() = central.avisarPlantao(MomentoPlantao.COMECO, "Noturno", "Vai até 07:00.", Toque())
+
+    @Test
+    fun `alarme de comeco toca e para sem virar pendencia`() {
+        assertTrue(comeco())
+        assertEquals(MomentoPlantao.COMECO, central.tocando.value!!.momento)
+        assertTrue(central.confirmar("Parar"))
+        assertNull(central.tocando.value)
+        assertFalse(ef.somTocando)
+        assertTrue(comeco())
+        central.tempoEsgotado()
+        assertNull(central.tocando.value)
+        assertNull(central.pendente.value)
+    }
+
+    @Test
+    fun `mensagem passa na frente do alarme do plantao`() {
+        comeco()
+        alertar("k1")
+        val a = central.tocando.value!!
+        assertNull(a.momento)
+        assertEquals(1, a.quantidade)
+        assertTrue(ef.somTocando)
+    }
+
+    @Test
+    fun `alarme do plantao nao interrompe alerta de mensagem`() {
+        alertar("k1")
+        assertFalse(comeco())
+        assertNull(central.tocando.value!!.momento)
+        assertTrue(ef.somTocando)
+    }
+
+    @Test
+    fun `parar o alarme do plantao nao confirma mensagem pendente`() {
+        alertar("k1")
+        central.tempoEsgotado()
+        assertNotNull(central.pendente.value)
+        comeco()
+        central.confirmar("Parar")
+        assertNotNull(central.pendente.value)
+    }
+
+    @Test
+    fun `fim do plantao nao derruba o proprio alarme de fim`() {
+        central.avisarPlantao(MomentoPlantao.FIM, "Noturno", "Acabou.", Toque())
+        central.encerrarPorFimDePlantao()
+        assertEquals(MomentoPlantao.FIM, central.tocando.value!!.momento)
     }
 }

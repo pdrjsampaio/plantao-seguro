@@ -1,5 +1,6 @@
 package com.plantaoseguro.agenda
 
+import com.plantaoseguro.modelo.MomentoPlantao
 import com.plantaoseguro.modelo.Plantao
 import com.plantaoseguro.modelo.Pulo
 import com.plantaoseguro.modelo.TipoAgenda
@@ -29,6 +30,9 @@ data class LembretePonto(val ocorrencia: Ocorrencia, val momento: MomentoPonto, 
 object Agenda {
 
     private const val DIA_MS = 24L * 60 * 60 * 1000
+
+    /** Atraso máximo para o alarme de começo ou fim ainda fazer sentido. */
+    const val JANELA_ALARME_MS = 10L * 60 * 1000
 
     /** Duração do plantão semanal em minutos (fim <= início vira o dia seguinte). */
     fun duracaoMin(p: Plantao): Int {
@@ -138,6 +142,36 @@ object Agenda {
         add(LembretePonto(o, MomentoPonto.ENTRADA, o.inicio - antes))
         if (o.plantao.pontoSaida) add(LembretePonto(o, MomentoPonto.SAIDA, o.fim))
     }
+
+    /** A ocorrência por trás de uma chave guardada; nula se o plantão mudou, foi desligado ou excluído. */
+    fun ocorrenciaDaChave(plantoes: List<Plantao>, chave: String, zona: ZoneId): Ocorrencia? {
+        val p = plantoes.firstOrNull { chave.startsWith(it.id + "@") } ?: return null
+        val inicio = chave.removePrefix(p.id + "@").toLongOrNull() ?: return null
+        return ocorrencias(p, inicio, inicio + 1, zona).firstOrNull { it.inicio == inicio }
+    }
+
+    /**
+     * Alarmes de começo e fim que cabem agora, do mais importante para o menos
+     * (começo antes de fim). Não toca para o "Começar agora" (você acabou de
+     * apertar), para folgas, para quem encerrou antes da hora nem depois da
+     * [JANELA_ALARME_MS] (o celular estava desligado).
+     */
+    fun alarmesDevidos(
+        novas: List<Ocorrencia>,
+        encerradas: List<Ocorrencia>,
+        agora: Long,
+        pulos: List<Pulo>
+    ): List<Pair<MomentoPlantao, Ocorrencia>> =
+        novas.filter { !it.plantao.rapido && agora - it.inicio in 0..JANELA_ALARME_MS }
+            .sortedByDescending { it.inicio }
+            .map { MomentoPlantao.COMECO to it } +
+            encerradas.filter { !pulada(it, pulos) && agora - it.fim in 0..JANELA_ALARME_MS }
+                .sortedByDescending { it.fim }
+                .map { MomentoPlantao.FIM to it }
+
+    /** O app do ponto abre nesta virada? Só se a pessoa escolheu um app. */
+    fun abrePonto(p: Plantao, momento: MomentoPlantao, appPonto: String?): Boolean =
+        appPonto != null && p.abrirPonto && (momento == MomentoPlantao.COMECO || p.pontoSaida)
 
     /** Ocorrências de um dia do calendário, para desenhar a escala da semana. */
     fun doDia(plantoes: List<Plantao>, dia: LocalDate, zona: ZoneId, pulos: List<Pulo>): List<Ocorrencia> {

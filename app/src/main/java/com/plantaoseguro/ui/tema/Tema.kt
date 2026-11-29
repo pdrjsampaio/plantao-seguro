@@ -1,5 +1,10 @@
 package com.plantaoseguro.ui.tema
 
+import com.plantaoseguro.modelo.Tema as TemaEscolhido
+import android.os.Build
+import android.content.Context
+import android.app.UiModeManager
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -181,6 +186,28 @@ private val Formas = Shapes(
     extraLarge = RoundedCornerShape(32.dp)
 )
 
+/** O tema em uso é o escuro? (Pode ser diferente do tema do celular.) */
+val LocalEscuro = staticCompositionLocalOf { false }
+
+@Composable
+fun temaEscuro(tema: TemaEscolhido): Boolean = when (tema) {
+    TemaEscolhido.SISTEMA -> isSystemInDarkTheme()
+    TemaEscolhido.CLARO -> false
+    TemaEscolhido.ESCURO -> true
+}
+
+/** Do Android 12 em diante o sistema também usa o tema escolhido (abertura e janelas). */
+fun aplicarTemaNoSistema(context: Context, tema: TemaEscolhido) {
+    if (Build.VERSION.SDK_INT < 31) return
+    context.getSystemService(UiModeManager::class.java).setApplicationNightMode(
+        when (tema) {
+            TemaEscolhido.SISTEMA -> UiModeManager.MODE_NIGHT_AUTO
+            TemaEscolhido.CLARO -> UiModeManager.MODE_NIGHT_NO
+            TemaEscolhido.ESCURO -> UiModeManager.MODE_NIGHT_YES
+        }
+    )
+}
+
 @Composable
 fun PlantaoTema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable () -> Unit) {
     val extras = if (escuro) {
@@ -196,13 +223,16 @@ fun PlantaoTema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable (
             linha = Paleta.PapelBorda
         )
     }
-    CompositionLocalProvider(LocalCoresExtras provides extras) {
+    CompositionLocalProvider(LocalCoresExtras provides extras, LocalEscuro provides escuro) {
         MaterialTheme(
             colorScheme = if (escuro) Escuro else Claro,
             typography = Tipos,
-            shapes = Formas,
-            content = conteudo
-        )
+            shapes = Formas
+        ) {
+            // Fora de um Surface/Scaffold o Material escreve em preto, e no tema
+            // escuro o texto some no fundo. Aqui toda tela já nasce com a cor certa.
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, content = conteudo)
+        }
     }
 }
 

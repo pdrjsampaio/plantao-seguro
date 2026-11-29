@@ -1,5 +1,15 @@
 package com.plantaoseguro.ui
 
+import java.util.UUID
+import com.plantaoseguro.modelo.Plantao
+import com.plantaoseguro.ui.boasvindas.EstadoBoasVindas
+import com.plantaoseguro.ui.som.resumoAlarmes
+import com.plantaoseguro.ui.som.AcoesCentralSons
+import com.plantaoseguro.ui.som.CentralSonsTela
+import com.plantaoseguro.ui.som.QualSom
+import com.plantaoseguro.modelo.Ajustes
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.rounded.MusicNote
 import android.Manifest
 import android.app.Application
 import android.content.Intent
@@ -107,6 +117,7 @@ import kotlinx.serialization.builtins.serializer
 
 private enum class Aba(val rota: String, val rotulo: String, val icone: ImageVector) {
     INICIO("inicio", "Início", Icons.Rounded.Shield),
+    SONS("sons", "Sons", Icons.Rounded.MusicNote),
     ALERTAS("alertas", "Alertas", Icons.Rounded.NotificationsActive),
     HISTORICO("historico", "Histórico", Icons.Rounded.History),
     AJUSTES("ajustes", "Ajustes", Icons.Rounded.Tune)
@@ -128,7 +139,8 @@ fun AppPlantao(destino: String?, onDestinoAberto: () -> Unit) {
     val grafo = LocalGrafo.current
     val dados by grafo.repo.dados.collectAsStateWithLifecycle()
     if (!dados.ajustes.boasVindasConcluida) {
-        BoasVindasRota()
+        // Surface pinta o fundo e define a cor do texto, como nas outras telas.
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { BoasVindasRota() }
         return
     }
     val nav = rememberNavController()
@@ -162,6 +174,9 @@ fun AppPlantao(destino: String?, onDestinoAberto: () -> Unit) {
         Box(Modifier.fillMaxSize().padding(bottom = if (naAba) pad.calculateBottomPadding() else 0.dp)) {
             NavHost(nav, startDestination = Aba.INICIO.rota) {
                 aba(Aba.INICIO) { InicioRota(nav) }
+                composable(Aba.SONS.rota) { e ->
+                    Box(Modifier.fillMaxSize().statusBarsPadding()) { CentralSonsRota(nav, e.savedStateHandle) }
+                }
                 aba(Aba.ALERTAS) { RegrasRota(nav) }
                 aba(Aba.HISTORICO) { HistoricoRota() }
                 aba(Aba.AJUSTES) { AjustesRota(nav) }
@@ -172,7 +187,9 @@ fun AppPlantao(destino: String?, onDestinoAberto: () -> Unit) {
                     RegraRota(nav, e.arguments?.getString("id")?.takeIf { it != "nova" }, e.savedStateHandle)
                 }
                 composable("escolher-apps") { AppsRota(nav) }
-                composable(ROTA_SOM_PADRAO) { e -> SomPadraoRota(nav, e.savedStateHandle) }
+                composable("$ROTA_AJUSTE_SOM/{qual}", arguments = listOf(navArgument("qual") { type = NavType.StringType })) { e ->
+                    AjusteSomRota(nav, QualSom.valueOf(e.arguments?.getString("qual") ?: QualSom.MENSAGEM.name), e.savedStateHandle)
+                }
                 composable(MainActivity.DESTINO_APP_PONTO) { AppPontoRota(nav) }
                 composable("escolher-som") { SonsRota(nav) }
                 composable(MainActivity.DESTINO_PERMISSOES) { PermissoesRota(nav) }
@@ -191,7 +208,10 @@ fun AppPlantao(destino: String?, onDestinoAberto: () -> Unit) {
     }
 }
 
-private const val ROTA_SOM_PADRAO = "som-padrao"
+private const val ROTA_AJUSTE_SOM = "ajuste-som"
+private const val CHAVE_QUAL = "qual_som"
+
+private fun rotaSom(q: QualSom) = "$ROTA_AJUSTE_SOM/${q.name}"
 
 /** As abas não têm barra de topo própria: só precisam desviar da barra de status. */
 private fun NavGraphBuilder.aba(aba: Aba, conteudo: @Composable () -> Unit) {
@@ -215,6 +235,7 @@ private fun InicioRota(nav: NavController) {
         e,
         AcoesInicio(
             novo = { nav.navigate("plantao/novo") },
+            novoServico = { nav.navigate("plantao/${EditorViewModel.NOVO_SERVICO}") },
             editar = { nav.navigate("plantao/$it") },
             ligar = vm::ligarDesligar,
             folga = vm::folga,
@@ -239,33 +260,72 @@ private fun RegrasRota(nav: NavController) {
     val contexto = LocalContext.current
     val escopo = rememberCoroutineScope()
     val dados by grafo.repo.dados.collectAsStateWithLifecycle()
-    val previa by grafo.sirene.previa.collectAsStateWithLifecycle()
     val nomes = remember { HashMap<String, String>() }
     val agora = System.currentTimeMillis()
     val padrao = dados.ajustes.toquePadrao
-    DisposableEffect(Unit) { onDispose { grafo.sirene.pararPrevia() } }
     RegrasTela(
         regras = dados.regras.map { r -> resumir(r, { p -> nomes.getOrPut(p) { Apps.nome(contexto, p) } }, agora, padrao) },
         onNova = { nav.navigate("regra/nova") },
         onEditar = { nav.navigate("regra/$it") },
-        onLigar = { id, v -> escopo.launch { grafo.coordenador.ligarDesligarRegra(id, v) } },
-        somPadrao = padrao,
-        ouvindo = previa != null && previa == padrao.som,
-        onOuvirPadrao = { if (previa == padrao.som) grafo.sirene.pararPrevia() else grafo.sirene.previa(padrao.som, padrao.volume) },
-        onSomPadrao = { nav.navigate(ROTA_SOM_PADRAO) }
+        onLigar = { id, v -> escopo.launch { grafo.coordenador.ligarDesligarRegra(id, v) } }
     )
 }
 
-/** O som padrão do app: muda na hora, sem botão de salvar. */
+/** Aba Sons: os três sons do app, com ouvir e trocar direto daqui. */
 @Composable
-private fun SomPadraoRota(nav: NavController, estado: androidx.lifecycle.SavedStateHandle) {
+private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.SavedStateHandle) {
     val grafo = LocalGrafo.current
     val escopo = rememberCoroutineScope()
     val dados by grafo.repo.dados.collectAsStateWithLifecycle()
     val previa by grafo.sirene.previa.collectAsStateWithLifecycle()
-    val t = dados.ajustes.toquePadrao
+    var ouvindo by remember { mutableStateOf<QualSom?>(null) }
+    val mudar: ((Ajustes) -> Ajustes) -> Unit = { f -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = f(d.ajustes)) } } }
+    val somDevolvido by estado.getStateFlow<String?>(CHAVE_SOM, null).collectAsStateWithLifecycle()
+    LaunchedEffect(somDevolvido) {
+        val texto = somDevolvido ?: return@LaunchedEffect
+        val qual = estado.get<String>(CHAVE_QUAL)?.let { n -> QualSom.entries.firstOrNull { it.name == n } }
+        val escolha = runCatching { Repositorio.JSON.decodeFromString(EscolhaSom.serializer(), texto) }.getOrNull()
+        if (qual != null && escolha != null) {
+            mudar { a -> qual.mudar(a) { it.copy(som = escolha.som, volume = escolha.volume, tocarSom = true) } }
+        }
+        estado[CHAVE_SOM] = null
+    }
+    DisposableEffect(Unit) { onDispose { grafo.sirene.pararPrevia() } }
+    CentralSonsTela(
+        a = dados.ajustes,
+        ouvindo = ouvindo.takeIf { previa != null },
+        acoes = AcoesCentralSons(
+            ligar = { q, v -> mudar { q.ligar(it, v) } },
+            ouvir = { q ->
+                if (previa != null && ouvindo == q) {
+                    grafo.sirene.pararPrevia()
+                } else {
+                    val t = q.toque(dados.ajustes)
+                    ouvindo = q
+                    grafo.sirene.previa(t.som, t.volume)
+                }
+            },
+            trocar = { q ->
+                val t = q.toque(dados.ajustes)
+                estado[CHAVE_QUAL] = q.name
+                estado[CHAVE_SOM_ATUAL] = Repositorio.JSON.encodeToString(EscolhaSom.serializer(), EscolhaSom(t.som, t.volume))
+                nav.navigate("escolher-som")
+            },
+            ajustar = { q -> nav.navigate(rotaSom(q)) }
+        )
+    )
+}
+
+/** Ajuste fino de um dos sons: muda na hora, sem botão de salvar. */
+@Composable
+private fun AjusteSomRota(nav: NavController, qual: QualSom, estado: androidx.lifecycle.SavedStateHandle) {
+    val grafo = LocalGrafo.current
+    val escopo = rememberCoroutineScope()
+    val dados by grafo.repo.dados.collectAsStateWithLifecycle()
+    val previa by grafo.sirene.previa.collectAsStateWithLifecycle()
+    val t = qual.toque(dados.ajustes)
     val mudar: ((Toque) -> Toque) -> Unit = { f ->
-        escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(toquePadrao = f(d.ajustes.toquePadrao))) } }
+        escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = qual.mudar(d.ajustes, f)) } }
     }
     val somDevolvido by estado.getStateFlow<String?>(CHAVE_SOM, null).collectAsStateWithLifecycle()
     LaunchedEffect(somDevolvido) {
@@ -278,6 +338,7 @@ private fun SomPadraoRota(nav: NavController, estado: androidx.lifecycle.SavedSt
     }
     DisposableEffect(Unit) { onDispose { grafo.sirene.pararPrevia() } }
     SomPadraoTela(
+        qual = qual,
         t = t,
         ouvindo = previa != null && previa == t.som,
         regrasComPadrao = dados.regras.count { !it.somProprio },
@@ -292,7 +353,7 @@ private fun SomPadraoRota(nav: NavController, estado: androidx.lifecycle.SavedSt
                 previaVibracao = { v -> grafo.sirene.previaVibracao(v) }
             ),
             ouvir = { if (previa == t.som) grafo.sirene.pararPrevia() else grafo.sirene.previa(t.som, t.volume) },
-            testar = { grafo.coordenador.testar(null) },
+            testar = { qual.momento?.let { grafo.coordenador.testarAlarme(it) } ?: grafo.coordenador.testar(null) },
             voltar = { nav.popBackStack() }
         )
     )
@@ -345,7 +406,7 @@ private fun AjustesRota(nav: NavController) {
                     is Backup.Resultado.Ok -> escopo.launch {
                         grafo.repo.atualizar { novos ?: it }
                         grafo.historico.registrar(TipoEvento.SISTEMA, Nivel.OK, "Cópia restaurada", "${resultado.regras} regra(s) e ${resultado.plantoes} plantão(ões).")
-                        grafo.coordenador.sincronizar("cópia restaurada")
+                        grafo.coordenador.sincronizar("cópia restaurada", comAlarme = false)
                         Toast.makeText(
                             contexto,
                             "Cópia restaurada: ${resultado.regras} regra(s) e ${resultado.plantoes} plantão(ões)." +
@@ -369,7 +430,7 @@ private fun AjustesRota(nav: NavController) {
             permissoes = { nav.navigate(MainActivity.DESTINO_PERMISSOES) },
             diagnostico = { nav.navigate(MainActivity.DESTINO_DIAGNOSTICO) },
             testar = { grafo.coordenador.testar(null) },
-            somPadrao = { nav.navigate(ROTA_SOM_PADRAO) },
+            somPadrao = { nav.navigate(Aba.SONS.rota) { launchSingleTop = true } },
             appPonto = { nav.navigate(MainActivity.DESTINO_APP_PONTO) },
             exportar = { exportar.launch("plantao-seguro-configuracoes.json") },
             importar = { importar.launch(arrayOf("application/json", "text/plain", "*/*")) },
@@ -395,6 +456,8 @@ private fun EditorPlantaoRota(nav: NavController, id: String?) {
     EditorTela(
         appPontoNome = appPontoNome,
         onEscolherAppPonto = { nav.navigate(MainActivity.DESTINO_APP_PONTO) },
+        resumoAlarmes = resumoAlarmes(dados.ajustes),
+        onAlarmes = { nav.navigate(Aba.SONS.rota) { launchSingleTop = true } },
         p = p,
         novo = vm.novo,
         erro = erro,
@@ -442,7 +505,7 @@ private fun RegraRota(nav: NavController, id: String?, estado: androidx.lifecycl
             mudar = vm::mudar,
             mudarToque = vm::mudarToque,
             usarSomProprio = vm::usarSomProprio,
-            abrirSomPadrao = { nav.navigate(ROTA_SOM_PADRAO) },
+            abrirSomPadrao = { nav.navigate(rotaSom(QualSom.MENSAGEM)) },
             escolherApps = {
                 estado[CHAVE_APPS_ATUAIS] = Repositorio.JSON.encodeToString(ListSerializer(String.serializer()), r.apps.toList())
                 nav.navigate("escolher-apps")
@@ -476,15 +539,23 @@ private fun AppPontoRota(nav: NavController) {
             Apps.comIcone(contexto).map { ItemApp(it.pacote, it.nome, Apps.icone(contexto, it.pacote)) }
         }
     }
+    var abreSozinho by remember { mutableStateOf(Permissoes.ok(contexto, Requisito.ABRIR_APPS)) }
+    LifecycleResumeEffect(Unit) {
+        abreSozinho = Permissoes.ok(contexto, Requisito.ABRIR_APPS)
+        onPauseOrDispose { }
+    }
     AppPontoTela(
         todos = todos,
         escolhido = dados.ajustes.appPonto,
         onEscolher = { pacote ->
             escopo.launch {
                 grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(appPonto = pacote)) }
-                nav.popBackStack()
+                // Falta deixar abrir sozinho: fica na tela para mostrar o aviso.
+                if (pacote == null || abreSozinho) nav.popBackStack()
             }
         },
+        abreSozinho = abreSozinho,
+        onPermitirAbrir = { Permissoes.abrir(contexto, Requisito.ABRIR_APPS) },
         onVoltar = { nav.popBackStack() }
     )
 }
@@ -596,9 +667,13 @@ private fun rememberPedirNotificacoes(): () -> Unit {
 private fun PermissoesRota(nav: NavController) {
     val contexto = LocalContext.current
     val grafo = LocalGrafo.current
-    var status by remember { mutableStateOf(Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }) }
+    val comPonto = remember { grafo.repo.dados.value.ajustes.appPonto != null }
+    var tentouEscuta by rememberSaveable { mutableStateOf(false) }
+    var status by remember { mutableStateOf(Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it) }) }
+    var restritas by remember { mutableStateOf(Permissoes.precisaConfiguracoesRestritas(contexto)) }
     LifecycleResumeEffect(Unit) {
-        status = Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }
+        status = Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it) }
+        restritas = Permissoes.precisaConfiguracoesRestritas(contexto) || tentouEscuta
         SentinelaService.pedirReconexao(contexto)
         onPauseOrDispose { }
     }
@@ -608,7 +683,13 @@ private fun PermissoesRota(nav: NavController) {
         status = status,
         fabricante = fabricante,
         dicas = remember { Permissoes.dicas(contexto, fabricante) },
-        onPermitir = { r -> if (r == Requisito.NOTIFICACOES) pedirNotificacoes() else Permissoes.abrir(contexto, r) },
+        restritas = restritas,
+        acessoNegadoPossivel = status.any { it.first == Requisito.ESCUTA && !it.second } && Permissoes.podeTerAcessoNegado(contexto),
+        onRestritas = { Permissoes.abrirInformacoes(contexto) },
+        onPermitir = { r ->
+            if (r == Requisito.ESCUTA) tentouEscuta = true
+            if (r == Requisito.NOTIFICACOES) pedirNotificacoes() else Permissoes.abrir(contexto, r)
+        },
         onDica = { d -> Permissoes.abrirPrimeiro(contexto, d.atalhos) },
         onTestar = { grafo.coordenador.testar(null) },
         onTestarBloqueado = {
@@ -680,11 +761,17 @@ private fun BoasVindasRota() {
     val grafo = LocalGrafo.current
     val escopo = rememberCoroutineScope()
     val dados by grafo.repo.dados.collectAsStateWithLifecycle()
+    val previa by grafo.sirene.previa.collectAsStateWithLifecycle()
     var passo by rememberSaveable { mutableIntStateOf(0) }
     val apps by produceState(initialValue = emptyList<ItemApp>()) {
         value = withContext(Dispatchers.IO) {
             Apps.sugeridos.filter { Apps.instalado(contexto, it.pacote) }
                 .map { ItemApp(it.pacote, Apps.nome(contexto, it.pacote), Apps.icone(contexto, it.pacote)) }
+        }
+    }
+    val todosApps by produceState<List<ItemApp>?>(initialValue = null) {
+        value = withContext(Dispatchers.IO) {
+            Apps.comIcone(contexto).map { ItemApp(it.pacote, it.nome, Apps.icone(contexto, it.pacote)) }
         }
     }
     val regraPadrao = dados.regras.firstOrNull { it.id == Regra.ID_PADRAO } ?: dados.regras.firstOrNull() ?: Regra.padrao()
@@ -696,13 +783,28 @@ private fun BoasVindasRota() {
             escolhidos = atuais.ifEmpty { setOf(apps.first().pacote) }
         }
     }
+    // Guardado em texto para sobreviver à ida às configurações do Android.
+    var servicoTexto by rememberSaveable { mutableStateOf<String?>(null) }
+    val servico = remember(servicoTexto) { servicoTexto?.let { Repositorio.JSON.decodeFromString(Plantao.serializer(), it) } }
+    fun guardarServico(p: Plantao?) {
+        servicoTexto = p?.let { Repositorio.JSON.encodeToString(Plantao.serializer(), it) }
+    }
+    // Tentou liberar o acesso às notificações e voltou sem conseguir: mostra os passos.
+    var tentouEscuta by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf(Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }) }
+    var restritas by remember { mutableStateOf(Permissoes.precisaConfiguracoesRestritas(contexto)) }
+    var acessoNegado by remember { mutableStateOf(Permissoes.podeTerAcessoNegado(contexto)) }
+    var abrirAppsOk by remember { mutableStateOf(Permissoes.ok(contexto, Requisito.ABRIR_APPS)) }
     LifecycleResumeEffect(passo) {
         status = Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }
+        restritas = Permissoes.precisaConfiguracoesRestritas(contexto) || tentouEscuta
+        acessoNegado = Permissoes.podeTerAcessoNegado(contexto)
+        abrirAppsOk = Permissoes.ok(contexto, Requisito.ABRIR_APPS)
         onPauseOrDispose { }
     }
     val pedirNotificacoes = rememberPedirNotificacoes()
     val fabricante = remember { Permissoes.fabricante() }
+    val mudar: ((Ajustes) -> Ajustes) -> Unit = { f -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = f(d.ajustes)) } } }
     fun salvarRegra(f: (Regra) -> Regra) {
         escopo.launch {
             grafo.repo.atualizar { d ->
@@ -713,39 +815,69 @@ private fun BoasVindasRota() {
     }
     BackHandler(enabled = passo > 0) { passo-- }
     BoasVindasTela(
-        passo = passo,
-        apps = apps,
-        appsEscolhidos = escolhidos ?: regraPadrao.apps,
-        permissoes = status,
-        fabricante = fabricante,
-        dicas = remember { Permissoes.dicas(contexto, fabricante) },
-        som = dados.ajustes.toquePadrao.som,
+        e = EstadoBoasVindas(
+            passo = passo,
+            apps = apps,
+            todosApps = todosApps,
+            appsEscolhidos = escolhidos ?: regraPadrao.apps,
+            permissoes = status,
+            restritas = restritas,
+            acessoNegadoPossivel = acessoNegado,
+            fabricante = fabricante,
+            dicas = remember { Permissoes.dicas(contexto, fabricante) },
+            ajustes = dados.ajustes,
+            ouvindo = previa,
+            abrirAppsOk = abrirAppsOk,
+            servico = servico
+        ),
         acoes = AcoesBoasVindas(
             alternarApp = { pkg, v -> escolhidos = (escolhidos ?: emptySet()).let { if (v) it + pkg else it - pkg } },
-            permitir = { r -> if (r == Requisito.NOTIFICACOES) pedirNotificacoes() else Permissoes.abrir(contexto, r) },
-            dica = { d -> Permissoes.abrirPrimeiro(contexto, d.atalhos) },
-            escolherSom = { s ->
-                escopo.launch {
-                    grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(toquePadrao = d.ajustes.toquePadrao.copy(som = s, tocarSom = true))) }
-                }
-                grafo.sirene.previa(s, dados.ajustes.toquePadrao.volume)
+            permitir = { r ->
+                if (r == Requisito.ESCUTA) tentouEscuta = true
+                if (r == Requisito.NOTIFICACOES) pedirNotificacoes() else Permissoes.abrir(contexto, r)
             },
+            restritas = { Permissoes.abrirInformacoes(contexto) },
+            dica = { d -> Permissoes.abrirPrimeiro(contexto, d.atalhos) },
+            escolherSom = { q, s ->
+                if (previa == s) {
+                    grafo.sirene.pararPrevia()
+                } else {
+                    mudar { a -> q.mudar(a) { it.copy(som = s, tocarSom = true) } }
+                    grafo.sirene.previa(s, q.toque(dados.ajustes).volume)
+                }
+            },
+            ligarSom = { q, v -> mudar { q.ligar(it, v) } },
+            escolherPonto = { pkg -> mudar { it.copy(appPonto = pkg) } },
+            ligarServico = { v ->
+                guardarServico(
+                    if (v) EditorViewModel.comoServico(
+                        Plantao(id = UUID.randomUUID().toString(), nome = "Serviço", cor = 1, criadoEm = System.currentTimeMillis())
+                    ) else null
+                )
+            },
+            mudarTema = { t -> mudar { it.copy(tema = t) } },
+            mudarServico = { f -> servico?.let { guardarServico(f(it)) } },
             testar = { grafo.coordenador.testar(regraPadrao.id) },
             testarBloqueado = {
                 grafo.coordenador.testarComTelaBloqueada(10)
                 Toast.makeText(contexto, "Bloqueie o celular agora. O alerta toca em 10 segundos.", Toast.LENGTH_LONG).show()
             },
             avancar = {
+                grafo.sirene.pararPrevia()
                 if (passo == 1) escolhidos?.let { e -> if (e.isNotEmpty()) salvarRegra { it.copy(apps = e) } }
                 if (passo < PASSOS_BOAS_VINDAS - 1) passo++
             },
-            voltar = { if (passo > 0) passo-- },
+            voltar = {
+                grafo.sirene.pararPrevia()
+                if (passo > 0) passo--
+            },
             concluir = { depois ->
                 grafo.sirene.pararPrevia()
                 if (depois == DepoisDasBoasVindas.NOVO_PLANTAO) MainActivity.destinoPendente = "plantao/novo"
                 // Escopo do app, não desta tela: marcar os primeiros passos como
                 // concluídos tira esta tela da composição e cancelaria o escopo dela.
                 grafo.escopo.launch {
+                    if (servico != null && servico.dias.isNotEmpty()) grafo.coordenador.salvarPlantao(servico)
                     if (depois == DepoisDasBoasVindas.COMECAR_AGORA) {
                         grafo.coordenador.comecarAgora(grafo.repo.dados.value.ajustes.duracaoRapidoMin)
                     }

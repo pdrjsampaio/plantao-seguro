@@ -20,6 +20,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Opcional: abrir sozinho o app do ponto no começo e no fim do plantão -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <uses-feature
         android:name="android.hardware.camera.flash"
@@ -86,6 +88,17 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@style/Tema.Plantao.Invisivel" />
+
+        <!-- Abre o app do ponto escolhido, pedindo o desbloqueio se preciso -->
+        <activity
+            android:name=".servico.AbrirPontoActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.plantaoseguro.ponto"
+            android:theme="@style/Tema.Plantao.Invisivel"
+            android:turnScreenOn="true" />
 
         <!-- "Por quanto tempo manter o volume baixo?" (vigia de volume) -->
         <activity

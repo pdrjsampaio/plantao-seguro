@@ -81,6 +81,8 @@ object Migracao25 {
     fun expediente(agora: Long): Plantao = Plantao(
         id = UUID.randomUUID().toString(),
         nome = "Expediente",
+        servico = true,
+        alarme = false,
         cor = 1,
         tipo = TipoAgenda.SEMANAL,
         dias = setOf(1, 2, 3, 4, 5),

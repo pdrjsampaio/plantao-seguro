@@ -49,4 +49,4 @@ das instaladas: todo mundo teria de desinstalar e instalar de novo.
 O APK v1.0.0 foi assinado com a chave de depuração do computador onde foi
 compilado (SHA-256 `E2:73:A8:BC:…:4D:49`). Como essa chave não está disponível,
 a 3.0.0 usa a chave de produção acima, e quem tem a 1.0.0 precisa desinstalá-la
-uma vez antes de instalar a 3.0.0.
+uma vez antes de instalar a 3.0.0 ou mais nova.

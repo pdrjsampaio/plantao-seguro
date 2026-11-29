@@ -1,5 +1,8 @@
 package com.plantaoseguro.ui.ajustes
 
+import com.plantaoseguro.modelo.Tema
+import androidx.compose.material.icons.rounded.DarkMode
+import com.plantaoseguro.ui.som.resumoAlarmes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,7 +38,6 @@ import com.plantaoseguro.ui.comum.LinhaComConteudo
 import com.plantaoseguro.ui.comum.LinhaInterruptor
 import com.plantaoseguro.ui.comum.TituloSecao
 import com.plantaoseguro.ui.tema.Extras
-import com.plantaoseguro.ui.som.resumoToque
 import com.plantaoseguro.util.Formato
 
 class AcoesAjustes(
@@ -64,12 +66,21 @@ fun AjustesTela(a: Ajustes, pendencias: Int, versao: String, acoes: AcoesAjustes
         }
 
         item {
+            TituloSecao("Aparência")
+            Bloco {
+                LinhaComConteudo(Icons.Rounded.DarkMode, "Tema", "Automático usa o mesmo do celular.") {
+                    Fichas(Tema.entries.map { it to it.rotulo }, a.tema, { v -> acoes.mudar { it.copy(tema = v) } })
+                }
+            }
+        }
+
+        item {
             TituloSecao("Som e ponto")
             Bloco {
                 LinhaAjuste(
                     Icons.Rounded.LibraryMusic,
-                    "Som padrão do alerta",
-                    resumoToque(a.toquePadrao),
+                    "Sons e alarmes do plantão",
+                    "Alarme do plantão: " + resumoAlarmes(a).replaceFirstChar { it.lowercase() },
                     corIcone = Extras.cores.sinal,
                     onClick = acoes.somPadrao
                 )
@@ -77,7 +88,7 @@ fun AjustesTela(a: Ajustes, pendencias: Int, versao: String, acoes: AcoesAjustes
                 LinhaAjuste(
                     Icons.Rounded.Schedule,
                     "App do ponto",
-                    appPontoNome ?: "Nenhum escolhido. Ligue o lembrete de ponto em cada plantão.",
+                    appPontoNome ?: "Nenhum escolhido. O app abre sozinho quando o plantão começa.",
                     onClick = acoes.appPonto
                 )
             }

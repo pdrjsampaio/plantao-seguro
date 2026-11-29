@@ -1,5 +1,8 @@
 package com.plantaoseguro.ui.apps
 
+import com.plantaoseguro.ui.tema.Extras
+import com.plantaoseguro.ui.comum.LinhaAjuste
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -57,7 +60,14 @@ fun pareceAppDePonto(nome: String): Boolean {
  * (pelo lembrete ou pela tela inicial); quem bate o ponto é você.
  */
 @Composable
-fun AppPontoTela(todos: List<ItemApp>?, escolhido: String?, onEscolher: (String?) -> Unit, onVoltar: () -> Unit) {
+fun AppPontoTela(
+    todos: List<ItemApp>?,
+    escolhido: String?,
+    onEscolher: (String?) -> Unit,
+    onVoltar: () -> Unit,
+    abreSozinho: Boolean = true,
+    onPermitirAbrir: () -> Unit = {}
+) {
     var busca by rememberSaveable { mutableStateOf("") }
     Scaffold(
         topBar = { BarraTopo("App do ponto", onVoltar) },
@@ -66,12 +76,23 @@ fun AppPontoTela(todos: List<ItemApp>?, escolhido: String?, onEscolher: (String?
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
                 Text(
-                    "Escolha o app que você usa para bater o ponto. Nos plantões com lembrete de ponto, o aviso de entrada e de saída " +
-                        "abre esse app quando você toca nele. Quem bate o ponto continua sendo você.",
+                    "Escolha o app que você usa para bater o ponto. Ele abre quando o plantão ou o serviço começa e termina. " +
+                        "O ponto não é batido sozinho.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
+                if (escolhido != null && !abreSozinho) {
+                    Bloco {
+                        LinhaAjuste(
+                            Icons.AutoMirrored.Rounded.OpenInNew,
+                            "Deixar abrir sozinho",
+                            "Ligue \"Aparecer sobre outros apps\". Sem isso, o ponto só abre quando você toca no aviso.",
+                            corIcone = Extras.cores.aviso,
+                            onClick = onPermitirAbrir
+                        )
+                    }
+                }
                 if (escolhido != null) {
                     TextButton(onClick = { onEscolher(null) }, modifier = Modifier.padding(horizontal = 8.dp)) {
                         Text("Não usar app do ponto")

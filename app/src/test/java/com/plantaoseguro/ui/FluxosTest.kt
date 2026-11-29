@@ -1,5 +1,11 @@
 package com.plantaoseguro.ui
 
+import com.plantaoseguro.ui.tema.temaEscuro
+import com.plantaoseguro.modelo.Tema
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.hasScrollToNodeAction
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -54,9 +60,13 @@ class FluxosTest {
         MainActivity.destinoPendente = null
     }
 
+    private var escuroNaTela = false
+
     private fun abrirApp() {
         compose.setContent {
-            PlantaoTema {
+            val dados by grafo.repo.dados.collectAsState()
+            escuroNaTela = temaEscuro(dados.ajustes.tema)
+            PlantaoTema(escuroNaTela) {
                 CompositionLocalProvider(LocalGrafo provides grafo) {
                     AppPlantao(destino = MainActivity.destinoPendente, onDestinoAberto = { MainActivity.destinoPendente = null })
                 }
@@ -77,7 +87,7 @@ class FluxosTest {
     fun primeiros_passos_levam_ao_cadastro_do_plantao() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(3) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Cadastrar meu plantão").performClick()
 
         // "Salvar plantão" só existe no editor (o botão da tela inicial também se chama "Novo plantão").
@@ -96,10 +106,59 @@ class FluxosTest {
     fun comecar_agora_nos_primeiros_passos_liga_o_plantao() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(3) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Começar um plantão agora").performClick()
         compose.waitUntil(10_000) { grafo.coordenador.ativasAgora().isNotEmpty() }
         esperarTexto("Em plantão")
+    }
+
+    @Test
+    fun horario_de_servico_nos_primeiros_passos_sem_alerta_nem_alarme() {
+        abrirApp()
+        compose.onNodeWithText("Começar").performClick()
+        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
+        compose.onNodeWithText("Horário de serviço").performScrollTo().performClick()
+        esperarTexto("Desligar o Não Perturbe")
+        compose.onNodeWithText("Continuar").performClick()
+        compose.onNodeWithText("Ir para o início").performClick()
+        esperarTexto("Seus plantões")
+        val s = grafo.repo.dados.value.plantoes.single()
+        assertTrue(s.servico && s.tirarDoSilencioso && s.desligarNaoPerturbe)
+        assertTrue(!s.tocarSirene && !s.alarme)
+    }
+
+    @Test
+    fun desligar_o_alarme_de_comeco_nos_primeiros_passos() {
+        abrirApp()
+        compose.onNodeWithText("Começar").performClick()
+        repeat(3) { compose.onNodeWithText("Continuar").performClick() }
+        assertTrue(grafo.repo.dados.value.ajustes.alarmeComeco.ligado)
+        compose.onNodeWithContentDescription("Alarme: Começo do plantão").performScrollTo().performClick()
+        compose.waitUntil(10_000) { !grafo.repo.dados.value.ajustes.alarmeComeco.ligado }
+        assertTrue(grafo.repo.dados.value.ajustes.alarmeFim.ligado)
+        // A lista completa de sons abre aqui mesmo.
+        compose.onNodeWithText("Mais sons").performScrollTo().performClick()
+        compose.onNodeWithText("Harpa").performScrollTo().performClick()
+        compose.waitUntil(10_000) { grafo.repo.dados.value.ajustes.toquePadrao.som == SomRef.Embutido("harpa") }
+    }
+
+    @Test
+    fun trocar_o_tema_na_abertura_e_em_ajustes() {
+        abrirApp()
+        compose.onNodeWithText("Modo escuro").performClick()
+        esperarTexto("Modo claro")
+        assertTrue(escuroNaTela)
+        assertEquals(Tema.ESCURO, grafo.repo.dados.value.ajustes.tema)
+        compose.onNodeWithText("Começar").performClick()
+        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
+        compose.onNodeWithText("Ir para o início").performClick()
+        esperarTexto("Ajustes")
+        compose.onNodeWithText("Ajustes").performClick()
+        esperarTexto("Tema")
+        compose.onNodeWithText("Claro").performClick()
+        compose.waitForIdle()
+        assertTrue(!escuroNaTela)
+        assertEquals(Tema.CLARO, grafo.repo.dados.value.ajustes.tema)
     }
 
     @Test
@@ -130,20 +189,41 @@ class FluxosTest {
 
         esperarTexto("Nome da regra")
         compose.onNodeWithText("Nome da regra").performTextInput("Chefia")
-        compose.onNodeWithText("Escolher som").performClick()
+        compose.onNodeWithText("Som próprio").performScrollTo().performClick()
+        esperarTexto("Escolher som")
+        compose.onNodeWithText("Escolher som").performScrollTo().performClick()
 
-        esperarTexto("Som do alerta")
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Sirene rápida"))
+        esperarTexto("Escolha o som")
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Sirene rápida"))
         compose.onNodeWithText("Sirene rápida").performClick()
         compose.onNodeWithText("Usar Sirene rápida").performClick()
 
         // De volta ao editor, com o som escolhido.
-        esperarTexto("Sirene rápida, volume 100%")
+        esperarTexto("Salvar regra")
         compose.onNodeWithText("Salvar regra").performClick()
 
         compose.waitUntil(10_000) { grafo.repo.dados.value.regras.any { it.nome == "Chefia" } }
         val regra = grafo.repo.dados.value.regras.first { it.nome == "Chefia" }
         assertEquals(SomRef.Embutido("sirene_rapida"), regra.toque.som)
         esperarTexto("Chefia")
+    }
+
+    @Test
+    fun trocar_o_som_do_comeco_do_plantao_pela_aba_sons() {
+        runBlocking { grafo.repo.atualizar { it.copy(ajustes = it.ajustes.copy(boasVindasConcluida = true)) } }
+        abrirApp()
+        compose.onNodeWithText("Sons").performClick()
+        esperarTexto("Começo do plantão")
+        // Ordem na tela: mensagem, começo, fim.
+        compose.onAllNodesWithText("Trocar som")[1].performClick()
+        esperarTexto("Escolha o som")
+        compose.onNodeWithText("Despertar").performScrollTo().performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Harpa"))
+        compose.onNodeWithText("Harpa").performClick()
+        compose.onNodeWithText("Usar Harpa").performClick()
+        compose.waitUntil(10_000) { grafo.repo.dados.value.ajustes.alarmeComeco.toque.som == SomRef.Embutido("harpa") }
+        // Os outros dois sons não mudam.
+        assertEquals(SomRef.Embutido("sirene_classica"), grafo.repo.dados.value.ajustes.toquePadrao.som)
+        assertEquals(SomRef.Embutido("fim_plantao"), grafo.repo.dados.value.ajustes.alarmeFim.toque.som)
     }
 }

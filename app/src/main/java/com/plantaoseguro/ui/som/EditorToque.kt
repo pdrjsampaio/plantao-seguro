@@ -1,5 +1,8 @@
 package com.plantaoseguro.ui.som
 
+import com.plantaoseguro.ui.comum.LinhaExpandir
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -41,7 +44,7 @@ fun resumoToque(t: Toque): String {
 }
 
 fun duracaoToque(t: Toque): String = when (t.modoDuracao) {
-    ModoDuracao.TEMPO -> "por " + Formato.duracao(t.duracaoSeg * 1000L)
+    ModoDuracao.TEMPO -> if (t.duracaoSeg < 60) "por ${t.duracaoSeg} s" else "por " + Formato.duracao(t.duracaoSeg * 1000L)
     ModoDuracao.REPETICOES -> if (t.repeticoes == 1) "1 vez" else "${t.repeticoes} vezes"
     ModoDuracao.ATE_PARAR -> "até você parar"
 }
@@ -57,7 +60,8 @@ class AcoesToque(
  * Serve ao som padrão do app e às regras com som próprio.
  */
 @Composable
-fun ColumnScope.OpcoesToque(t: Toque, acoes: AcoesToque, mostrarEscolhaDoSom: Boolean = true) {
+fun ColumnScope.OpcoesToque(t: Toque, acoes: AcoesToque, mostrarEscolhaDoSom: Boolean = true, paraMensagem: Boolean = true) {
+    var mais by rememberSaveable { mutableStateOf(false) }
     LinhaInterruptor(
         Icons.Rounded.MusicNote, "Tocar som",
         if (t.tocarSom) Catalogo.nome(t.som) else "Desligado: só vibra",
@@ -69,10 +73,6 @@ fun ColumnScope.OpcoesToque(t: Toque, acoes: AcoesToque, mostrarEscolhaDoSom: Bo
         }
         Divisoria()
         Volume(t.volume) { v -> acoes.mudar { it.copy(volume = v) } }
-        LinhaInterruptor(
-            Icons.AutoMirrored.Rounded.TrendingUp, "Volume crescente", "Começa baixo e chega ao volume escolhido em 20 segundos.",
-            t.crescente, { v -> acoes.mudar { it.copy(crescente = v) } }
-        )
     }
     Divisoria()
     LinhaComConteudo(Icons.Rounded.Vibration, "Vibração", "Toque para sentir o padrão.") {
@@ -83,11 +83,6 @@ fun ColumnScope.OpcoesToque(t: Toque, acoes: AcoesToque, mostrarEscolhaDoSom: Bo
         )
     }
     Divisoria()
-    LinhaInterruptor(
-        Icons.Rounded.FlashlightOn, "Piscar a lanterna", "Ajuda em lugar barulhento.",
-        t.lanterna, { v -> acoes.mudar { it.copy(lanterna = v) } }
-    )
-    Divisoria()
     LinhaComConteudo(Icons.Rounded.Timer, "Por quanto tempo", null) {
         Fichas(
             listOf(ModoDuracao.TEMPO to "Por tempo", ModoDuracao.REPETICOES to "Repetições", ModoDuracao.ATE_PARAR to "Até eu parar"),
@@ -97,7 +92,7 @@ fun ColumnScope.OpcoesToque(t: Toque, acoes: AcoesToque, mostrarEscolhaDoSom: Bo
         Spacer(Modifier.height(8.dp))
         when (t.modoDuracao) {
             ModoDuracao.TEMPO -> Fichas(
-                listOf(30 to "30 s", 60 to "1 min", 120 to "2 min", 300 to "5 min", 600 to "10 min"),
+                listOf(10 to "10 s", 30 to "30 s", 60 to "1 min", 120 to "2 min", 300 to "5 min", 600 to "10 min"),
                 t.duracaoSeg,
                 { v -> acoes.mudar { it.copy(duracaoSeg = v) } }
             )
@@ -107,19 +102,36 @@ fun ColumnScope.OpcoesToque(t: Toque, acoes: AcoesToque, mostrarEscolhaDoSom: Bo
                 { v -> acoes.mudar { it.copy(repeticoes = v) } }
             )
             ModoDuracao.ATE_PARAR -> Text(
-                "Toca até você parar ou abrir a mensagem (no máximo 20 minutos, para não gastar a bateria se ninguém ouvir).",
+                (if (paraMensagem) "Toca até você parar ou abrir a mensagem" else "Toca até você parar") +
+                    " (no máximo 20 minutos, para não gastar a bateria se ninguém ouvir).",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
     Divisoria()
-    LinhaComConteudo(Icons.Rounded.Repeat, "Tocar de novo se ninguém parar", "Enquanto a mensagem continuar sem ser aberta.") {
-        Fichas(
-            listOf(0 to "Não", 2 to "2 min", 5 to "5 min", 10 to "10 min", 15 to "15 min"),
-            t.insistirMin,
-            { v -> acoes.mudar { it.copy(insistirMin = v) } }
+    LinhaExpandir("Mais opções", "Volume crescente, lanterna" + if (paraMensagem) " e repetição." else ".", mais) { mais = !mais }
+    if (!mais) return
+    if (t.tocarSom) {
+        LinhaInterruptor(
+            Icons.AutoMirrored.Rounded.TrendingUp, "Volume crescente", "Começa baixo e chega ao volume escolhido em 20 segundos.",
+            t.crescente, { v -> acoes.mudar { it.copy(crescente = v) } }
         )
+        Divisoria()
+    }
+    LinhaInterruptor(
+        Icons.Rounded.FlashlightOn, "Piscar a lanterna", "Ajuda em lugar barulhento.",
+        t.lanterna, { v -> acoes.mudar { it.copy(lanterna = v) } }
+    )
+    if (paraMensagem) {
+        Divisoria()
+        LinhaComConteudo(Icons.Rounded.Repeat, "Tocar de novo se ninguém parar", "Enquanto a mensagem continuar sem ser aberta.") {
+            Fichas(
+                listOf(0 to "Não", 2 to "2 min", 5 to "5 min", 10 to "10 min", 15 to "15 min"),
+                t.insistirMin,
+                { v -> acoes.mudar { it.copy(insistirMin = v) } }
+            )
+        }
     }
 }
 
@@ -128,7 +140,7 @@ private fun Volume(volume: Int, onMudar: (Int) -> Unit) {
     var valor by remember(volume) { mutableFloatStateOf(volume.toFloat()) }
     LinhaComConteudo(
         Icons.AutoMirrored.Rounded.VolumeUp,
-        "Volume do alerta: ${valor.roundToInt()}%",
+        "Volume: ${valor.roundToInt()}%",
         "Usa o volume de alarme: toca mesmo no silencioso."
     ) {
         Slider(

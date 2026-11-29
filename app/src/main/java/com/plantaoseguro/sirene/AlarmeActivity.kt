@@ -72,8 +72,12 @@ class AlarmeActivity : ComponentActivity() {
                         grafo.central.confirmar("Você tocou em Parar na tela do alerta")
                         finish()
                     },
+                    onSoParar = {
+                        grafo.central.confirmar("Você parou sem abrir o ponto", abrirPonto = false)
+                        finish()
+                    },
                     onAbrir = if (a.teste || a.pacote == null) null else ({ pararEAbrir(a) }),
-                    onSilenciar = if (a.teste) null else ({
+                    onSilenciar = if (a.cedeParaMensagem) null else ({
                         grafo.central.confirmar("Você silenciou a regra por 1 hora")
                         grafo.escopo.launch { grafo.coordenador.silenciarRegra(a.regraId, 60) }
                         finish()

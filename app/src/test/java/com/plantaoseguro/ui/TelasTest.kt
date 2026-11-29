@@ -1,9 +1,21 @@
 package com.plantaoseguro.ui
 
+import com.plantaoseguro.ui.boasvindas.EstadoBoasVindas
+import com.plantaoseguro.ui.som.duracaoToque
+import org.junit.Assert.assertEquals
+import com.plantaoseguro.ui.som.SomPadraoTela
+import com.plantaoseguro.ui.som.QualSom
+import com.plantaoseguro.ui.som.CentralSonsTela
+import com.plantaoseguro.ui.som.AcoesSomPadrao
+import com.plantaoseguro.ui.som.AcoesCentralSons
+import com.plantaoseguro.modelo.MomentoPlantao
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import android.content.Context
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -96,7 +108,7 @@ class TelasTest {
     )
     private val expediente = Plantao(
         id = "exp", nome = "Expediente", cor = 1, dias = setOf(1, 2, 3, 4, 5),
-        inicioMin = 7 * 60 + 50, fimMin = 17 * 60, tocarSirene = false, vigiarVolume = true
+        inicioMin = 7 * 60 + 50, fimMin = 17 * 60, tocarSirene = false, vigiarVolume = true, servico = true
     )
     private val cobertura by lazy {
         Plantao(
@@ -151,7 +163,8 @@ class TelasTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             PlantaoTema(escuro = escuro) {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { conteudo() }
+                // Sem Surface de propósito: um Surface aqui esconderia texto sem cor definida (preto no escuro).
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { conteudo() }
             }
         }
         compose.mainClock.advanceTimeBy(1_000)
@@ -253,6 +266,58 @@ class TelasTest {
         )
     }
 
+    @Test
+    fun central_de_sons() = foto("25_central_de_sons") {
+        CentralSonsTela(Ajustes(), QualSom.COMECO, AcoesCentralSons())
+    }
+
+    @Test
+    fun central_de_sons_escuro() = foto("25b_central_de_sons_escuro", escuro = true) {
+        CentralSonsTela(Ajustes().let { it.copy(alarmeFim = it.alarmeFim.copy(ligado = false)) }, null, AcoesCentralSons())
+    }
+
+    @Test
+    fun ajuste_do_alarme() = foto("26_ajuste_do_alarme") {
+        SomPadraoTela(Ajustes().alarmeComeco.toque, false, 1, 1, AcoesSomPadrao(), QualSom.COMECO)
+    }
+
+    @Test
+    fun duracao_curta_aparece_em_segundos() {
+        assertEquals("por 30 s", duracaoToque(Ajustes().alarmeComeco.toque))
+        assertEquals("por 1 min", duracaoToque(Ajustes().toquePadrao))
+    }
+
+    private fun alarmePlantao(m: MomentoPlantao, detalhe: String) = AlertaAtivo(
+        id = 2, regraId = "plantao", regraNome = "Noturno UTI", toque = Ajustes().alarme(m).toque,
+        pacote = null, appNome = null, chaves = emptyMap(), quantidade = 1, inicio = agora,
+        momento = m, detalhe = detalhe, soNoPlantao = false
+    )
+
+    @Test
+    fun alarme_de_comeco() = foto("27_alarme_comeco", escuro = true) {
+        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00.").copy(pontoNome = "Meu Ponto"), true, true, {}, null, null, animar = false)
+    }
+
+    @Test
+    fun alarme_de_fim() = foto("28_alarme_fim", escuro = true) {
+        AlarmeTela(alarmePlantao(MomentoPlantao.FIM, "Seu plantão acabou."), true, true, {}, null, null, animar = false)
+    }
+
+    /** O defeito da beta.1: no tema escuro os primeiros passos saíam com letra preta. */
+    @Test
+    fun texto_padrao_usa_a_cor_do_tema() {
+        var texto = Color.Unspecified
+        var esperado = Color.Unspecified
+        compose.setContent {
+            PlantaoTema(escuro = true) {
+                texto = LocalContentColor.current
+                esperado = MaterialTheme.colorScheme.onBackground
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(esperado, texto)
+    }
+
     // ---------------------------------------------------------------- plantões
 
     @Test
@@ -337,19 +402,26 @@ class TelasTest {
 
     // ---------------------------------------------------------------- primeiros passos
 
-    private fun boasVindas(passo: Int) = foto("2${passo}_boas_vindas_passo_${passo + 1}") {
+    @Test fun boas_vindas_escuro() = boasVindas(0, escuro = true)
+
+    private fun boasVindas(passo: Int, escuro: Boolean = false) =
+        foto("2${passo}_boas_vindas_passo_${passo + 1}" + if (escuro) "_escuro" else "", escuro) {
         val contexto = ApplicationProvider.getApplicationContext<Context>()
+        val apps = listOf(ItemApp(PKG_WHATSAPP_BUSINESS, "WhatsApp Business", null), ItemApp("com.whatsapp", "WhatsApp", null))
         BoasVindasTela(
-            passo = passo,
-            apps = listOf(
-                ItemApp(PKG_WHATSAPP_BUSINESS, "WhatsApp Business", null),
-                ItemApp("com.whatsapp", "WhatsApp", null)
+            EstadoBoasVindas(
+                passo = passo,
+                apps = apps,
+                todosApps = apps + ItemApp("ponto", "Meu Ponto", null) + ItemApp("foto", "Galeria", null),
+                appsEscolhidos = setOf(PKG_WHATSAPP_BUSINESS),
+                permissoes = Requisito.entries.filter { it != Requisito.ABRIR_APPS }.map { it to (it == Requisito.NOTIFICACOES) },
+                restritas = true,
+                acessoNegadoPossivel = true,
+                fabricante = Fabricante.XIAOMI,
+                dicas = Permissoes.dicas(contexto, Fabricante.XIAOMI),
+                ajustes = Ajustes(appPonto = "ponto"),
+                servico = com.plantaoseguro.ui.plantao.EditorViewModel.comoServico(Plantao(id = "s", nome = "Serviço"))
             ),
-            appsEscolhidos = setOf(PKG_WHATSAPP_BUSINESS),
-            permissoes = Requisito.entries.map { it to (it == Requisito.NOTIFICACOES) },
-            fabricante = Fabricante.SAMSUNG,
-            dicas = Permissoes.dicas(contexto, Fabricante.SAMSUNG),
-            som = SomRef.Embutido("sirene_classica"),
             acoes = AcoesBoasVindas(),
             animar = false
         )
@@ -360,4 +432,18 @@ class TelasTest {
     @Test fun boas_vindas_3() = boasVindas(2)
     @Test fun boas_vindas_4() = boasVindas(3)
     @Test fun boas_vindas_5() = boasVindas(4)
+    @Test fun boas_vindas_6() = boasVindas(5)
+    @Test fun boas_vindas_7() = boasVindas(6)
+    @Test fun boas_vindas_permissoes_escuro() = boasVindas(2, escuro = true)
+    @Test fun boas_vindas_sons_escuro() = boasVindas(4, escuro = true)
+    @Test fun boas_vindas_ponto_escuro() = boasVindas(5, escuro = true)
+
+    @Test
+    @Config(qualifiers = "w412dp-h1600dp-xxhdpi")
+    fun servico_editor() = foto("29_servico_editor", escuro = true) {
+        EditorTela(
+            com.plantaoseguro.ui.plantao.EditorViewModel.comoServico(noturno.copy(nome = "Serviço")),
+            novo = false, erro = null, onMudar = {}, onSalvar = {}, onExcluir = {}, onVoltar = {}, appPontoNome = "Meu Ponto"
+        )
+    }
 }

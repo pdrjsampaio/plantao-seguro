@@ -49,15 +49,22 @@ class AcoesSomPadrao(
  * próprio. As mudanças valem na hora, sem botão de salvar.
  */
 @Composable
-fun SomPadraoTela(t: Toque, ouvindo: Boolean, regrasComPadrao: Int, regrasTotal: Int, acoes: AcoesSomPadrao) {
+fun SomPadraoTela(
+    t: Toque,
+    ouvindo: Boolean,
+    regrasComPadrao: Int,
+    regrasTotal: Int,
+    acoes: AcoesSomPadrao,
+    qual: QualSom = QualSom.MENSAGEM
+) {
     Scaffold(
-        topBar = { BarraTopo("Som do alerta", acoes.voltar) },
+        topBar = { BarraTopo(qual.titulo, acoes.voltar) },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 OutlinedButton(
                     onClick = acoes.testar,
                     modifier = Modifier.navigationBarsPadding().padding(16.dp).fillMaxWidth().height(52.dp)
-                ) { Text("Testar o alerta completo") }
+                ) { Text(if (qual == QualSom.MENSAGEM) "Testar o alerta completo" else "Testar o alarme completo") }
             }
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -66,6 +73,7 @@ fun SomPadraoTela(t: Toque, ouvindo: Boolean, regrasComPadrao: Int, regrasTotal:
             CartaoSom(t, ouvindo, onOuvir = acoes.ouvir, onTrocar = acoes.toque.escolherSom)
             Text(
                 when {
+                    qual != QualSom.MENSAGEM -> qual.explicacao + " Aparece em tela cheia, mesmo com o celular bloqueado."
                     regrasTotal == 0 -> "Este é o som padrão do app. Toda regra nova começa usando ele."
                     regrasComPadrao == regrasTotal -> "Este é o som padrão do app. Todas as suas regras usam ele."
                     regrasComPadrao == 0 -> "Este é o som padrão do app. Hoje todas as regras têm som próprio; regras novas começam com este."
@@ -76,7 +84,7 @@ fun SomPadraoTela(t: Toque, ouvindo: Boolean, regrasComPadrao: Int, regrasTotal:
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
             )
             TituloSecao("Como toca")
-            Bloco { OpcoesToque(t, acoes.toque, mostrarEscolhaDoSom = false) }
+            Bloco { OpcoesToque(t, acoes.toque, mostrarEscolhaDoSom = false, paraMensagem = qual == QualSom.MENSAGEM) }
         }
     }
 }
@@ -115,7 +123,7 @@ fun CartaoSom(
                 color = cores.noPalco
             )
             Text(
-                (if (t.tocarSom) Catalogo.descricao(t.som) + " " else "") + "Volume ${t.volume}%, ${duracaoToque(t)}.",
+                (if (t.tocarSom) Catalogo.descricao(t.som).trimEnd('.') + ". " else "") + "Volume ${t.volume}%, ${duracaoToque(t)}.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = cores.noPalcoSuave
             )

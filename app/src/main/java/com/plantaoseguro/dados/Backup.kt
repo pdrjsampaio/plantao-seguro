@@ -69,8 +69,13 @@ object Backup {
         // Cópias antigas: o som de cada regra vira som padrão / som próprio como no app.
         var dados = Dados(regras = copia.regras, plantoes = copia.plantoes, ajustes = copia.ajustes)
         if (copia.versaoDados < 4) dados = Repositorio.migrarParaSomPadrao(dados)
-        val regras = dados.regras.map { r -> if (r.somProprio) r.copy(toque = semArquivo(r.toque)) else r }
-        val ajustes = dados.ajustes.copy(toquePadrao = semArquivo(dados.ajustes.toquePadrao), boasVindasConcluida = true)
+        val regras = dados.regras.map { r -> r.copy(toque = semArquivo(r.toque)) }
+        val ajustes = dados.ajustes.copy(
+            toquePadrao = semArquivo(dados.ajustes.toquePadrao),
+            alarmeComeco = dados.ajustes.alarmeComeco.let { it.copy(toque = semArquivo(it.toque)) },
+            alarmeFim = dados.ajustes.alarmeFim.let { it.copy(toque = semArquivo(it.toque)) },
+            boasVindasConcluida = true
+        )
         val novo = Repositorio.corrigir(
             atual.copy(
                 regras = regras,

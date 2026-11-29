@@ -1,5 +1,14 @@
 package com.plantaoseguro.ui.permissoes
 
+import com.plantaoseguro.sistema.Permissoes
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.HourglassDisabled
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -51,6 +60,49 @@ fun iconeDe(r: Requisito): ImageVector = when (r) {
     Requisito.TELA_CHEIA -> Icons.Rounded.Fullscreen
     Requisito.BATERIA -> Icons.Rounded.BatteryChargingFull
     Requisito.ALARMES -> Icons.Rounded.Alarm
+    Requisito.SEM_PAUSA -> Icons.Rounded.HourglassDisabled
+    Requisito.ABRIR_APPS -> Icons.AutoMirrored.Rounded.OpenInNew
+}
+
+/**
+ * "Permitir configurações restritas" vem antes do acesso às notificações em app
+ * instalado por arquivo. [destaque] abre os passos; senão, fica só a pergunta.
+ */
+@Composable
+fun GuiaRestritas(destaque: Boolean, passos: List<String>, onAbrir: () -> Unit, modifier: Modifier = Modifier) {
+    var pedido by rememberSaveable { mutableStateOf(false) }
+    if (!destaque && !pedido) {
+        TextButton(onClick = { pedido = true }, modifier = modifier) { Text("Apareceu \"Acesso negado\"?") }
+        return
+    }
+    val aviso = Extras.cores.aviso
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = aviso.copy(alpha = 0.14f)) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Lock, contentDescription = null, tint = aviso)
+                Spacer(Modifier.width(10.dp))
+                Text("Libere isto antes", style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                "Sem isso, o Android não deixa ligar o acesso às notificações.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+            passos.forEachIndexed { i, p ->
+                Row(Modifier.padding(top = 8.dp)) {
+                    Text("${i + 1}.", style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(24.dp))
+                    Text(p, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Text(
+                "Não achou a opção? Toque em Permitir no Acesso às notificações, feche o aviso e volte aqui.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 10.dp)
+            )
+            FilledTonalButton(onClick = onAbrir, modifier = Modifier.padding(top = 10.dp)) { Text("Abrir informações do app") }
+        }
+    }
 }
 
 @Composable
@@ -62,9 +114,12 @@ fun PermissoesTela(
     onDica: (Dica) -> Unit,
     onTestar: () -> Unit,
     onTestarBloqueado: () -> Unit,
-    onVoltar: () -> Unit
+    onVoltar: () -> Unit,
+    restritas: Boolean = false,
+    acessoNegadoPossivel: Boolean = false,
+    onRestritas: () -> Unit = {}
 ) {
-    val faltam = status.count { !it.second }
+    val faltam = status.count { !it.second && it.first.essencial }
     Scaffold(
         topBar = { BarraTopo("Permissões e bateria", onVoltar) },
         containerColor = MaterialTheme.colorScheme.background
@@ -89,6 +144,9 @@ fun PermissoesTela(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
+            }
+            if (acessoNegadoPossivel) {
+                item { GuiaRestritas(restritas, Permissoes.passosRestritas(fabricante), onRestritas, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) }
             }
             item {
                 TituloSecao("Do Android")

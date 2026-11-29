@@ -1,5 +1,11 @@
 package com.plantaoseguro.ui
 
+import com.plantaoseguro.ui.tema.temaEscuro
+import com.plantaoseguro.ui.tema.aplicarTemaNoSistema
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.activity.SystemBarStyle
+import android.graphics.Color
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,7 +29,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) lerDestino(intent)
         setContent {
-            PlantaoTema {
+            val dados by grafo.repo.dados.collectAsStateWithLifecycle()
+            val tema = dados.ajustes.tema
+            val escuro = temaEscuro(tema)
+            LaunchedEffect(tema) { aplicarTemaNoSistema(this@MainActivity, tema) }
+            // Ícones da barra de status acompanham o tema escolhido, não o do celular.
+            LaunchedEffect(escuro) {
+                val barra = if (escuro) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = barra, navigationBarStyle = barra)
+            }
+            PlantaoTema(escuro) {
                 CompositionLocalProvider(LocalGrafo provides grafo) {
                     AppPlantao(destino = destinoPendente, onDestinoAberto = { destinoPendente = null })
                 }

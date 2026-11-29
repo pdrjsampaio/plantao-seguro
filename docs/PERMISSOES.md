@@ -18,6 +18,7 @@ mostra o que está faltando.
 | Controlar o Não Perturbe | `ACCESS_NOTIFICATION_POLICY` | Tirar o celular do silencioso e do Não Perturbe quando o plantão começa e devolver como estava no fim. | O plantão não mexe no modo de som. O alerta ainda toca no silencioso, mas não no "silêncio total" do Não Perturbe. |
 | Bateria sem restrição | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Pedir ao Android que não feche o app durante a madrugada. | Em vários aparelhos (Xiaomi, POCO, Samsung, Motorola…) o sistema pode fechar o app e o alerta não toca. |
 | Alarmes no horário exato (Android 12) | `SCHEDULE_EXACT_ALARM` | Começar e terminar o plantão no minuto certo. A partir do Android 13 é usada `USE_EXACT_ALARM`, que o Android concede na instalação. | O plantão pode começar ou terminar alguns minutos atrasado. |
+| Abrir o ponto sozinho (opcional) | `SYSTEM_ALERT_WINDOW` | Abrir o app do ponto que você escolheu quando o plantão ou o serviço começa e termina. Não desenha nada sobre outros apps. | O ponto abre quando você toca no aviso. |
 
 ## Concedidas na instalação
 

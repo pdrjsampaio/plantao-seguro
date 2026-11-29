@@ -1,5 +1,9 @@
 package com.plantaoseguro.ui.regras
 
+import com.plantaoseguro.ui.tema.Extras
+import com.plantaoseguro.ui.comum.LinhaAjuste
+import com.plantaoseguro.ui.comum.Bloco
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +40,6 @@ import com.plantaoseguro.sirene.Catalogo
 import com.plantaoseguro.ui.comum.Divisoria
 import com.plantaoseguro.ui.comum.IconeRedondo
 import com.plantaoseguro.ui.comum.TituloSecao
-import com.plantaoseguro.ui.som.CartaoSom
 import com.plantaoseguro.ui.som.resumoToque
 import com.plantaoseguro.util.Formato
 
@@ -82,11 +85,7 @@ fun RegrasTela(
     regras: List<ResumoRegra>,
     onNova: () -> Unit,
     onEditar: (String) -> Unit,
-    onLigar: (String, Boolean) -> Unit,
-    somPadrao: Toque = Toque(),
-    ouvindo: Boolean = false,
-    onOuvirPadrao: () -> Unit = {},
-    onSomPadrao: () -> Unit = {}
+    onLigar: (String, Boolean) -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -98,22 +97,11 @@ fun RegrasTela(
                 )
             }
             item {
-                TituloSecao("Som padrão")
-                CartaoSom(somPadrao, ouvindo, onOuvir = onOuvirPadrao, onTrocar = onSomPadrao, rotuloTrocar = "Mudar o som")
                 Text(
-                    "Vale para todas as regras, menos as que têm som próprio.",
+                    "Quais mensagens fazem o celular tocar. Toque numa regra para mudar apps, contatos e palavras.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)
-                )
-            }
-            item {
-                TituloSecao("Regras")
-                Text(
-                    "Cada regra diz o que dispara o alerta. São conferidas de cima para baixo; as de prioridade máxima primeiro.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp)
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
                 )
             }
             item {
@@ -184,7 +172,6 @@ private fun LinhaRegra(r: ResumoRegra, onEditar: (String) -> Unit, onLigar: (Str
             }
             Text(r.apps, style = MaterialTheme.typography.bodyMedium)
             Text(r.filtro, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(r.toque, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (r.silenciada != null) {
                 Text(r.silenciada, style = MaterialTheme.typography.labelMedium, color = com.plantaoseguro.ui.tema.Extras.cores.aviso)
             }

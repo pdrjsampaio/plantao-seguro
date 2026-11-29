@@ -70,6 +70,16 @@ data class Toque(
     val insistirMin: Int = 0
 )
 
+/** Os dois momentos em que o plantão pode tocar um alarme. */
+enum class MomentoPlantao { COMECO, FIM }
+
+/** Alarme que toca sozinho quando o plantão começa ou termina. */
+@Serializable
+data class AlarmePlantao(
+    val ligado: Boolean = true,
+    val toque: Toque = Toque()
+)
+
 @Serializable
 enum class QuandoVale { NO_PLANTAO, SEMPRE }
 
@@ -158,6 +168,12 @@ data class Plantao(
     val pontoAntesMin: Int = 10,
     /** Também avisa na hora de terminar. */
     val pontoSaida: Boolean = true,
+    /** Horário de serviço: só cuida do som do celular (e do ponto), sem os alertas de plantão. */
+    val servico: Boolean = false,
+    /** Toca o alarme de começo e fim (se ele estiver ligado nos ajustes). */
+    val alarme: Boolean = true,
+    /** Abre o app do ponto, se houver um escolhido, quando começa (e termina, com [pontoSaida]). */
+    val abrirPonto: Boolean = true,
     /** Criado pelo botão "Começar agora". */
     val rapido: Boolean = false,
     val criadoEm: Long = 0L
@@ -177,9 +193,22 @@ data class Ajustes(
     val boasVindasConcluida: Boolean = false,
     /** Pacote do app usado para bater o ponto (abre pelo lembrete e pela tela inicial). */
     val appPonto: String? = null,
+    val tema: Tema = Tema.SISTEMA,
     /** Som padrão do app: vale para toda regra que não tem som próprio. */
-    val toquePadrao: Toque = Toque()
-)
+    val toquePadrao: Toque = Toque(),
+    val alarmeComeco: AlarmePlantao = AlarmePlantao(
+        toque = Toque(som = SomRef.Embutido("comeco_plantao"), volume = 80, duracaoSeg = 30)
+    ),
+    val alarmeFim: AlarmePlantao = AlarmePlantao(
+        toque = Toque(som = SomRef.Embutido("fim_plantao"), volume = 80, duracaoSeg = 30)
+    )
+) {
+    fun alarme(m: MomentoPlantao): AlarmePlantao = if (m == MomentoPlantao.COMECO) alarmeComeco else alarmeFim
+}
+
+/** Aparência do app. */
+@Serializable
+enum class Tema(val rotulo: String) { SISTEMA("Automático"), CLARO("Claro"), ESCURO("Escuro") }
 
 /** Uma ocorrência de plantão semanal encerrada antes da hora (ou folga). */
 @Serializable

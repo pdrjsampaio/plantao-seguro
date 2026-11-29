@@ -1,5 +1,14 @@
 package com.plantaoseguro.agenda
 
+import com.plantaoseguro.servico.AbrirPontoActivity
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CoroutineScope
+import com.plantaoseguro.modelo.Vibracao
+import com.plantaoseguro.modelo.MomentoPlantao
+import com.plantaoseguro.modelo.ModoDuracao
+import com.plantaoseguro.modelo.Ajustes
+import android.media.AudioManager
 import android.content.Context
 import com.plantaoseguro.aviso.Notificador
 import com.plantaoseguro.dados.Historico
@@ -35,7 +44,8 @@ class Coordenador(
     private val som: ControleSom,
     private val central: CentralDeAlertas,
     private val notificador: Notificador,
-    private val agendador: Agendador
+    private val agendador: Agendador,
+    private val escopo: CoroutineScope
 ) {
     private val trava = Mutex()
     private val zona: ZoneId get() = ZoneId.systemDefault()
@@ -47,9 +57,10 @@ class Coordenador(
         return Agenda.ativas(d.plantoes, agora, zona, d.execucao.pulos)
     }
 
-    suspend fun sincronizar(motivo: String) = trava.withLock { sincronizarSemTrava(motivo) }
+    /** [comAlarme] falso: quem causou a mudança foi você, com o celular na mão; não precisa de alarme. */
+    suspend fun sincronizar(motivo: String, comAlarme: Boolean = true) = trava.withLock { sincronizarSemTrava(motivo, comAlarme) }
 
-    private suspend fun sincronizarSemTrava(motivo: String) {
+    private suspend fun sincronizarSemTrava(motivo: String, comAlarme: Boolean) {
         val agora = System.currentTimeMillis()
 
         // Limpeza: plantões rápidos antigos, folgas que já passaram, silêncios vencidos.
@@ -76,7 +87,7 @@ class Coordenador(
             }
             novas.forEach { aplicarInicio(it) }
             exec = exec.copy(restaurarAoFim = ativas.any { it.plantao.aoTerminar == AoTerminar.RESTAURAR })
-            val principal = ativas.first()
+            val principal = ativas.firstOrNull { it.plantao.tocarSirene } ?: ativas.first()
             PlantaoService.iniciar(context)
             notificador.atualizarPlantao(principal.plantao.nome, principal.fim, ativas.any { it.plantao.tocarSirene })
             verificarSaude(ativas, registrar = novas.isNotEmpty())
@@ -85,6 +96,7 @@ class Coordenador(
             agendador.agendarVerificacao(null)
         }
 
+        var pararServico = false
         if (encerradas.isNotEmpty()) {
             val nomes = encerradas.mapNotNull { chave ->
                 dados.plantoes.firstOrNull { chave.startsWith(it.id + "@") }?.nome
@@ -102,16 +114,36 @@ class Coordenador(
                 if (salvo != null && restaurou) som.restaurar(salvo)
                 exec = exec.copy(somAntes = null, volumeReduzidoAte = 0L)
                 agendador.agendarVoltaDoVolume(null)
-                PlantaoService.parar(context)
-                notificador.limparPlantao()
+                pararServico = true
                 notificador.limparProblema()
-                notificador.aviso(
+                val soServico = dados.plantoes.filter { p -> encerradas.any { it.startsWith(p.id + "@") } }
+                    .let { l -> l.isNotEmpty() && l.all { it.servico } }
+                if (soServico) notificador.aviso(
+                    "Horário de serviço terminou",
+                    if (restaurou) "O som do celular voltou a ser como antes." else "O som do celular fica como está."
+                ) else notificador.aviso(
                     "Plantão encerrado",
                     if (restaurou) "Os alertas foram desligados e o som do celular voltou a ser como antes."
                     else "Os alertas foram desligados. Os apps voltam a tocar o som normal deles."
                 )
             }
         }
+
+        val viradas = if (comAlarme) {
+            val fins = encerradas.mapNotNull { Agenda.ocorrenciaDaChave(dados.plantoes, it, zona) }
+            Agenda.alarmesDevidos(novas, fins, agora, dados.execucao.pulos)
+        } else emptyList()
+        val pontoApp = pontoInstalado(dados.ajustes)
+        val ponto = viradas.firstOrNull { (momento, o) -> Agenda.abrePonto(o.plantao, momento, pontoApp) }
+        val tocou = viradas.firstOrNull { (momento, o) -> dados.ajustes.alarme(momento).ligado && o.plantao.alarme }
+            ?.takeIf { (momento, o) -> tocarAlarme(momento, o, dados.ajustes, agora, ponto != null) }
+        // Quem tocou alarme já avisou na tela: não repete em outra notificação.
+        novas.filterNot { tocou?.first == MomentoPlantao.COMECO && it.chave == tocou.second.chave }.forEach { avisarComeco(it) }
+        if (ponto != null) {
+            val aviso = abrirPonto(ponto.first, ponto.second, dados.ajustes, agora, tocou != null)
+            exec = exec.copy(pontoAvisados = (exec.pontoAvisados + aviso).takeLast(MAX_PONTO_AVISADOS))
+        }
+        if (pararServico) pararServicoDepoisDoAlarme()
 
         // Lembretes de ponto que chegaram. O alarme pode atrasar um pouco (ou o
         // celular estava desligado): até 15 minutos de atraso o aviso ainda vale.
@@ -134,7 +166,70 @@ class Coordenador(
         )
     }
 
-    private fun avisarPonto(l: LembretePonto, appPonto: String?, agora: Long) {
+    private fun pontoInstalado(a: Ajustes): String? = a.appPonto?.takeIf { Apps.instalado(context, it) }
+
+    /**
+     * Abre o app do ponto. Se o alarme está tocando, espera a pessoa parar: abrir
+     * antes esconderia o botão de parar. Sempre deixa a notificação, porque o
+     * Android pode barrar a abertura sozinha. Devolve a chave do aviso dado.
+     */
+    private fun abrirPonto(momento: MomentoPlantao, o: Ocorrencia, ajustes: Ajustes, agora: Long, comAlarme: Boolean): String {
+        val l = LembretePonto(o, if (momento == MomentoPlantao.COMECO) MomentoPonto.ENTRADA else MomentoPonto.SAIDA, agora)
+        val tocando = central.tocando.value
+        avisarPonto(l, ajustes.appPonto, agora, telaCheia = tocando == null)
+        if (tocando == null) {
+            AbrirPontoActivity.abrir(context)
+        } else if (comAlarme && tocando.momento != null) {
+            escopo.launch {
+                central.tocando.first { it?.id != tocando.id }
+                // Parou sozinho ou deu lugar a uma mensagem: fica só a notificação.
+                if (central.ultimoAlarmeParado == tocando.id) AbrirPontoActivity.abrir(context)
+            }
+        }
+        return l.chave
+    }
+
+    private fun tocarAlarme(momento: MomentoPlantao, o: Ocorrencia, ajustes: Ajustes, agora: Long, comPonto: Boolean): Boolean {
+        val toque = ajustes.alarme(momento).toque
+        val modo = context.getSystemService(AudioManager::class.java).mode
+        val emLigacao = modo == AudioManager.MODE_IN_CALL || modo == AudioManager.MODE_IN_COMMUNICATION
+        val tocado = if (emLigacao && ajustes.silenciarEmLigacao) {
+            toque.copy(tocarSom = false, vibracao = Vibracao.PULSO, lanterna = false, modoDuracao = ModoDuracao.TEMPO, duracaoSeg = 5)
+        } else toque
+        val detalhe = if (momento == MomentoPlantao.COMECO) "Vai até ${Formato.quando(o.fim, agora)}."
+        else if (o.plantao.servico) "Seu horário acabou." else "Seu plantão acabou."
+        val pontoNome = if (comPonto) pontoInstalado(ajustes)?.let { Apps.nome(context, it) } else null
+        return central.avisarPlantao(momento, o.plantao.nome, detalhe, tocado, pontoNome = pontoNome, servico = o.plantao.servico)
+    }
+
+    /**
+     * Fim do plantão: o serviço só sai depois que o alarme de fim para. Sem ele
+     * o Android pode congelar o app no meio do som e o alarme não pararia sozinho.
+     */
+    private fun pararServicoDepoisDoAlarme() {
+        if (central.tocando.value?.momento != MomentoPlantao.FIM) {
+            PlantaoService.parar(context)
+            notificador.limparPlantao()
+            return
+        }
+        notificador.plantaoTerminou()
+        escopo.launch {
+            central.tocando.first { it?.momento != MomentoPlantao.FIM }
+            if (ativasAgora().isEmpty()) {
+                PlantaoService.parar(context)
+                notificador.limparPlantao()
+            }
+        }
+    }
+
+    /** Mostra como o alarme de começo ou fim vai tocar. */
+    fun testarAlarme(momento: MomentoPlantao): Boolean =
+        central.avisarPlantao(
+            momento, "Exemplo de plantão", "Isto é um teste.",
+            repo.dados.value.ajustes.alarme(momento).toque, teste = true
+        )
+
+    private fun avisarPonto(l: LembretePonto, appPonto: String?, agora: Long, telaCheia: Boolean = false) {
         val p = l.ocorrencia.plantao
         val entrada = l.momento == MomentoPonto.ENTRADA
         val nomeApp = appPonto?.takeIf { Apps.instalado(context, it) }?.let { Apps.nome(context, it) }
@@ -144,7 +239,7 @@ class Coordenador(
             l.ocorrencia.inicio > agora -> "${p.nome} começa ${Formato.quando(l.ocorrencia.inicio, agora)}."
             else -> "${p.nome} começou ${Formato.quando(l.ocorrencia.inicio, agora)}."
         }
-        notificador.lembrarPonto(entrada, titulo, texto, if (nomeApp != null) appPonto else null, nomeApp)
+        notificador.lembrarPonto(entrada, titulo, texto, if (nomeApp != null) appPonto else null, nomeApp, telaCheia)
         historico.registrar(TipoEvento.PONTO, Nivel.INFO, titulo, p.nome)
     }
 
@@ -167,8 +262,12 @@ class Coordenador(
                 if (falhas.isNotEmpty()) append(" Atenção: ").append(falhas.joinToString(" e ")).append('.')
             }
         )
+    }
+
+    private fun avisarComeco(o: Ocorrencia) {
+        val p = o.plantao
         notificador.aviso(
-            "Plantão começou: ${p.nome}",
+            if (p.servico) "Começou: ${p.nome}" else "Plantão começou: ${p.nome}",
             if (p.tocarSirene) "Os alertas ficam ligados até ${Formato.quando(o.fim)}."
             else "O som do celular fica garantido até ${Formato.quando(o.fim)}."
         )
@@ -247,7 +346,11 @@ class Coordenador(
             criadoEm = agora
         )
         repo.atualizar { it.copy(plantoes = it.plantoes + p) }
-        sincronizar("plantão iniciado na hora")
+        sincronizar("plantão iniciado na hora", comAlarme = false)
+        val ajustes = repo.dados.value.ajustes
+        if (Agenda.abrePonto(p, MomentoPlantao.COMECO, pontoInstalado(ajustes))) {
+            abrirPonto(MomentoPlantao.COMECO, Ocorrencia(p, p.inicioMs, p.fimMs), ajustes, agora, comAlarme = false)
+        }
     }
 
     /** Encerra o que estiver valendo agora. Plantões semanais voltam na próxima vez normalmente. */
@@ -262,6 +365,8 @@ class Coordenador(
             .map { LembretePonto(it, MomentoPonto.SAIDA, agora) }
             .filter { it.chave !in d.execucao.pontoAvisados }
         saidas.forEach { avisarPonto(it, d.ajustes.appPonto, agora) }
+        ativas.firstOrNull { Agenda.abrePonto(it.plantao, MomentoPlantao.FIM, pontoInstalado(d.ajustes)) }
+            ?.let { abrirPonto(MomentoPlantao.FIM, it, d.ajustes, agora, comAlarme = false) }
         repo.atualizar { dd ->
             val pulos = dd.execucao.pulos + ativas
                 .filter { it.plantao.tipo == TipoAgenda.SEMANAL }
@@ -275,7 +380,7 @@ class Coordenador(
                 )
             )
         }
-        sincronizarSemTrava("encerrado por você")
+        sincronizarSemTrava("encerrado por você", comAlarme = false)
     }
 
     /** Folga: pula a próxima ocorrência de um plantão semanal. */
@@ -285,13 +390,13 @@ class Coordenador(
         val prox = Agenda.proxima(listOf(p), System.currentTimeMillis(), zona, d.execucao.pulos) ?: return null
         repo.atualizar { dd -> dd.copy(execucao = dd.execucao.copy(pulos = dd.execucao.pulos + Pulo(p.id, prox.inicio))) }
         historico.registrar(TipoEvento.SISTEMA, Nivel.INFO, "Folga marcada", "${p.nome} não vai valer ${Formato.quando(prox.inicio)}.")
-        sincronizar("folga marcada")
+        sincronizar("folga marcada", comAlarme = false)
         return prox
     }
 
     suspend fun desfazerFolgas(plantaoId: String) {
         repo.atualizar { dd -> dd.copy(execucao = dd.execucao.copy(pulos = dd.execucao.pulos.filterNot { it.plantaoId == plantaoId && it.inicioOcorrencia > System.currentTimeMillis() })) }
-        sincronizar("folga desfeita")
+        sincronizar("folga desfeita", comAlarme = false)
     }
 
     suspend fun salvarPlantao(p: Plantao) {
@@ -299,7 +404,7 @@ class Coordenador(
             val existe = d.plantoes.any { it.id == p.id }
             d.copy(plantoes = if (existe) d.plantoes.map { if (it.id == p.id) p else it } else d.plantoes + p)
         }
-        sincronizar("plantão salvo")
+        sincronizar("plantão salvo", comAlarme = false)
     }
 
     suspend fun excluirPlantao(id: String) {
@@ -309,12 +414,12 @@ class Coordenador(
                 regras = d.regras.map { r -> if (id in r.plantoes) r.copy(plantoes = r.plantoes - id) else r }
             )
         }
-        sincronizar("plantão excluído")
+        sincronizar("plantão excluído", comAlarme = false)
     }
 
     suspend fun ligarDesligarPlantao(id: String, ligado: Boolean) {
         repo.atualizar { d -> d.copy(plantoes = d.plantoes.map { if (it.id == id) it.copy(ligado = ligado) else it }) }
-        sincronizar(if (ligado) "plantão ligado" else "plantão desligado")
+        sincronizar(if (ligado) "plantão ligado" else "plantão desligado", comAlarme = false)
     }
 
     // ---------------------------------------------------------------- regras

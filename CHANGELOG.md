@@ -3,6 +3,31 @@
 As versões seguem `MAIOR.MENOR.CORREÇÃO`. O APK v1.0.0 publicado em
 Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 
+## 4.0.0
+
+- **Alarme de começo e de fim do plantão**, em tela cheia, cada um com seu som,
+  volume, vibração e duração. Dá para desligar cada um. Mensagem de trabalho
+  sempre passa na frente.
+- **Aba Sons:** os três sons do app (mensagem, começo e fim) num lugar só, com
+  ouvir e trocar na hora.
+- **Primeira configuração refeita**, em 7 passos, com "Mais opções" para a
+  lista completa de apps e de sons, e guia das configurações restritas.
+- **Modo claro, modo escuro ou igual ao celular**, em Ajustes e na primeira
+  configuração.
+- **Horário de serviço** (opcional): na hora, tira do silencioso e do Não
+  Perturbe, sem ligar os alertas de plantão.
+- **App do ponto abre sozinho** no começo e no fim, ou quando você para o
+  alarme. Usa a permissão opcional "Aparecer sobre outros apps".
+- Alarme de começo e fim com tela e sons novos; dá para desligar por plantão.
+- Aba Alertas sem a parte de som (fica na aba Sons).
+- **80 sons** (eram 22), com filtro por grupo: novos grupos para começar, para
+  terminar e para despertar com calma.
+- Som padrão do app e som próprio por regra.
+- Lembrete antes de bater o ponto.
+- Telas mais simples: opções menos usadas ficam em "Mais opções".
+- Corrigido: letras pretas nos primeiros passos com o celular no tema escuro.
+- Abertura do app com a sirene, sem tela em branco.
+
 ## 3.0.0-beta.1 — versão de teste
 
 Reescrita completa a partir da auditoria da 2.5.0. É uma versão de teste:
