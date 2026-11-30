@@ -14,7 +14,7 @@ Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
   que pode ser grande, pequeno ou não aparecer (Ajustes > App do ponto).
   A conversa abre tocando na notificação.
 - Primeira configuração: claro e escuro num botão só.
-- **Sons novos:** 64 gravações reais (sirene de guerra, ambulância, polícia,
+- **Sons novos:** 62 gravações reais (sirene de guerra, ambulância, polícia,
   evacuação, pager, monitor cardíaco, despertador) no lugar dos sons gerados.
   Quem usava um som antigo passa para o mais parecido.
 - Configurações restritas e ajustes do celular mostram o check quando feitos;

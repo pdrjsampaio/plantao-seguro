@@ -37,8 +37,6 @@ e tiveram o volume igualado por `ferramentas/sons/preparar_gravacoes.py`.
 | `pager_texto` | [BigSoundBank 3514](https://bigsoundbank.com/alphanumeric-pager-s3514.html) | CC0 1.0 |
 | `monitor_bipe` | [Wikimedia Commons: Heart_Monitor_Beep--freesound.org.oga](https://commons.wikimedia.org/wiki/File:Heart_Monitor_Beep--freesound.org.oga) | CC0 1.0 |
 | `eletrocardiograma` | [BigSoundBank 0456](https://bigsoundbank.com/67-hz-electrocardiogram-s0456.html) | CC0 1.0 |
-| `parada_cardiaca` | [BigSoundBank 1309](https://bigsoundbank.com/cardiac-arrest-electrocardiogram-1-s1309.html) | CC0 1.0 |
-| `parada_cardiaca2` | [BigSoundBank 1310](https://bigsoundbank.com/cardiac-arrest-electrocardiogram-2-s1310.html) | CC0 1.0 |
 | `interfone` | [BigSoundBank 2375](https://bigsoundbank.com/intercom-ringtone-3-s2375.html) | CC0 1.0 |
 | `chamada_enfermagem` | [BigSoundBank 2365](https://bigsoundbank.com/doorbell-6-s2365.html) | CC0 1.0 |
 | `campainha_porta` | [BigSoundBank 2880](https://bigsoundbank.com/doorbell-8-s2880.html) | CC0 1.0 |
