@@ -71,11 +71,16 @@ cat > "$OUT/dados.json" <<EOF
             "toque":{"som":{"type":"embutido","id":"curto_ping"},"volume":10,"vibracao":"NENHUMA","duracaoSeg":60}}],
  "plantoes":[{"id":"agora","nome":"Plantão de teste","tipo":"UNICO","inicioMs":$((t - 60000)),"fimMs":$((t + 3600000)),
               "tirarDoSilencioso":false,"desligarNaoPerturbe":false}],
- "ajustes":{"boasVindasConcluida":true}}
+ "ajustes":{"boasVindasConcluida":true,"alarmeComeco":{"ligado":false},"alarmeFim":{"ligado":false}}}
 EOF
 adb push "$OUT/dados.json" /data/local/tmp/dados.json > /dev/null
 uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+# A escuta religa sozinha e pode subir o processo no meio da cópia (e gravar por cima):
+# com a primeira cópia no lugar, encerra de novo e garante o conteúdo.
+for _ in 1 2; do
 adb shell "mkdir -p /data/data/$P/files && cp /data/local/tmp/dados.json /data/data/$P/files/dados.json && chown $uid:$uid /data/data/$P/files /data/data/$P/files/dados.json && chmod 600 /data/data/$P/files/dados.json && restorecon -R /data/data/$P/files"
+adb shell am force-stop $P
+done
 adb shell am start -W -n $P/.ui.MainActivity > /dev/null
 sleep 5
 if tela | grep -q 'Em plantão'; then ok "Ler as configurações" "Tela inicial mostrou \"Em plantão\"."; else falhou "Ler as configurações" "A tela inicial não mostrou o plantão."; fi
