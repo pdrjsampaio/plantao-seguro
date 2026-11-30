@@ -137,7 +137,7 @@ object Catalogo {
     fun descricao(som: SomRef): String = when (som) {
         is SomRef.Embutido -> (porId(som.id) ?: padrao).descricao
         is SomRef.Sistema -> "Instalado no celular. Em outro aparelho, toca o som padrão."
-        is SomRef.Arquivo -> "Se o arquivo for apagado, toca o som padrão."
+        is SomRef.Arquivo -> if (som.uri.startsWith("file:")) "Escolhido por você e guardado no app." else "Se o arquivo for apagado, toca o som padrão."
     }
 
     /** Toques de alarme instalados no celular. Rode fora da thread principal. */

@@ -93,6 +93,8 @@ class AcoesBoasVindas(
     val feito: (String, Boolean) -> Unit = { _, _ -> },
     val dica: (Dica) -> Unit = {},
     val escolherSom: (QualSom, SomRef) -> Unit = { _, _ -> },
+    val toquesDoCelular: (QualSom) -> Unit = {},
+    val arquivoDoCelular: (QualSom) -> Unit = {},
     val ligarSom: (QualSom, Boolean) -> Unit = { _, _ -> },
     val escolherPonto: (String?) -> Unit = {},
     val ligarServico: (Boolean) -> Unit = {},

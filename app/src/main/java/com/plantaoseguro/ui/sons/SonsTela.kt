@@ -1,5 +1,7 @@
 package com.plantaoseguro.ui.sons
 
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.FilterChipDefaults
@@ -24,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
@@ -62,6 +63,7 @@ class AcoesSons(
     val previa: (SomRef) -> Unit = {},
     val pararPrevia: () -> Unit = {},
     val volume: (Int) -> Unit = {},
+    val toques: () -> Unit = {},
     val arquivo: () -> Unit = {},
     val usar: () -> Unit = {},
     val voltar: () -> Unit = {}
@@ -95,6 +97,24 @@ fun SonsTela(
     ) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
+                TituloSecao("Do seu celular")
+                Bloco {
+                    if (selecionado !is SomRef.Embutido) {
+                        LinhaSom(
+                            nome = Catalogo.nome(selecionado),
+                            descricao = "Som escolhido por você",
+                            selecionado = true,
+                            tocando = previa == selecionado,
+                            onSelecionar = { acoes.previa(selecionado) },
+                            onTocar = { if (previa == selecionado) acoes.pararPrevia() else acoes.previa(selecionado) }
+                        )
+                        Divisoria()
+                    }
+                    LinhasSomProprio(acoes.toques, acoes.arquivo)
+                }
+            }
+            item {
+                TituloSecao("Sons do app")
                 Filtros(grupo) { grupo = it }
             }
             item { Volume(volume, acoes.volume) }
@@ -117,22 +137,11 @@ fun SonsTela(
                     }
                 }
             }
-            if (grupo == null || grupo == GRUPO_CELULAR) item {
-                TituloSecao("Do seu celular")
+            if (doCelular.isNotEmpty() && (grupo == null || grupo == GRUPO_CELULAR)) item {
+                TituloSecao("Alarmes do celular")
                 Bloco {
-                    val arquivo = selecionado as? SomRef.Arquivo
-                    if (arquivo != null) {
-                        LinhaSom(
-                            nome = arquivo.nome,
-                            descricao = "Arquivo escolhido por você",
-                            selecionado = true,
-                            tocando = previa == arquivo,
-                            onSelecionar = { acoes.previa(arquivo) },
-                            onTocar = { if (previa == arquivo) acoes.pararPrevia() else acoes.previa(arquivo) }
-                        )
-                        Divisoria()
-                    }
-                    doCelular.forEach { s ->
+                    doCelular.forEachIndexed { i, s ->
+                        if (i > 0) Divisoria()
                         LinhaSom(
                             nome = s.nome,
                             descricao = "Alarme do celular",
@@ -141,18 +150,31 @@ fun SonsTela(
                             onSelecionar = { acoes.escolher(s); acoes.previa(s) },
                             onTocar = { if (previa == s) acoes.pararPrevia() else acoes.previa(s) }
                         )
-                        Divisoria()
                     }
-                    LinhaAjuste(
-                        Icons.Rounded.FolderOpen,
-                        "Importar um arquivo de áudio",
-                        "MP3, OGG, WAV ou outro som salvo no celular.",
-                        onClick = acoes.arquivo
-                    )
                 }
             }
         }
     }
+}
+
+/** Os dois jeitos de usar um som de fora do app. */
+@Composable
+fun LinhasSomProprio(onToques: () -> Unit, onArquivo: () -> Unit) {
+    LinhaAjuste(
+        Icons.Rounded.PhoneAndroid,
+        "Toques do celular",
+        "Toques de chamada, alarme e notificação.",
+        corIcone = Extras.cores.sinal,
+        onClick = onToques
+    )
+    Divisoria()
+    LinhaAjuste(
+        Icons.Rounded.LibraryMusic,
+        "Música ou arquivo",
+        "Qualquer áudio: do celular, do Drive ou de outro app.",
+        corIcone = Extras.cores.sinal,
+        onClick = onArquivo
+    )
 }
 
 private const val GRUPO_CELULAR = "celular"

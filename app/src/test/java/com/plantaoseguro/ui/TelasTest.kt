@@ -472,6 +472,11 @@ class TelasTest {
     @Test fun boas_vindas_5() = boasVindas(4)
     @Test fun boas_vindas_6() = boasVindas(5)
     @Test fun boas_vindas_7() = boasVindas(6)
+    @Test
+    fun sons_com_som_do_celular() = foto("33_sons_do_celular", escuro = true) {
+        SonsTela(SomRef.Arquivo("file:///x", "Minha música favorita"), null, 80, emptyList(), AcoesSons())
+    }
+
     @Test fun boas_vindas_permissoes_feitas() =
         boasVindas(2, escuro = true, feitos = setOf(Permissoes.FEITO_RESTRITAS, Permissoes.FEITO_SEM_PAUSA), restritas = EstadoRestritas.LIBERADA)
     @Test fun boas_vindas_ajustes_feitos() = boasVindas(3, escuro = true, feitos = setOf("dica:Inicialização automática", "dica:Outras permissões"))

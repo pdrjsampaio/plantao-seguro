@@ -1,5 +1,10 @@
 package com.plantaoseguro.ui
 
+import androidx.core.net.toUri
+import androidx.core.content.IntentCompat
+import android.content.ActivityNotFoundException
+import android.media.RingtoneManager
+import com.plantaoseguro.sirene.SonsProprios
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -629,15 +634,9 @@ private fun SonsRota(nav: NavController) {
     val doCelular by produceState(initialValue = emptyList<SomRef.Sistema>()) {
         value = withContext(Dispatchers.IO) { Catalogo.alarmesDoCelular(contexto) }
     }
-    val arquivo = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            runCatching {
-                contexto.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            val escolhido = SomRef.Arquivo(uri.toString(), Exportar.nomeDoArquivo(contexto, uri))
-            som = escolhido
-            grafo.sirene.previa(escolhido, volume)
-        }
+    val proprio = rememberSomProprio(som) { escolhido ->
+        som = escolhido
+        grafo.sirene.previa(escolhido, volume)
     }
     DisposableEffect(Unit) { onDispose { grafo.sirene.pararPrevia() } }
     SonsTela(
@@ -650,13 +649,60 @@ private fun SonsRota(nav: NavController) {
             previa = { grafo.sirene.previa(it, volume) },
             pararPrevia = { grafo.sirene.pararPrevia() },
             volume = { volume = it },
-            arquivo = { arquivo.launch(arrayOf("audio/*")) },
+            toques = proprio.toques,
+            arquivo = proprio.arquivo,
             usar = {
                 anterior?.set(CHAVE_SOM, Repositorio.JSON.encodeToString(EscolhaSom.serializer(), EscolhaSom(som, volume)))
                 nav.popBackStack()
             },
             voltar = { nav.popBackStack() }
         )
+    )
+}
+
+private class SomProprio(val toques: () -> Unit, val arquivo: () -> Unit)
+
+/** Abre a lista de toques do celular ou a escolha de arquivo e devolve um som pronto para usar. */
+@Composable
+private fun rememberSomProprio(atual: SomRef, onEscolhido: (SomRef) -> Unit): SomProprio {
+    val contexto = LocalContext.current
+    val escopo = rememberCoroutineScope()
+    val devolver by rememberUpdatedState(onEscolhido)
+    fun guardar(uri: Uri, nome: () -> String) {
+        escopo.launch {
+            val som = withContext(Dispatchers.IO) { SonsProprios.guardar(contexto, uri, nome()) }
+            if (som != null) devolver(som)
+            else Toast.makeText(contexto, "Não consegui usar esse som. Tente outro, ou escolha em Música ou arquivo.", Toast.LENGTH_LONG).show()
+        }
+    }
+    val toques = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uri = r.data?.let { IntentCompat.getParcelableExtra(it, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java) }
+        if (uri != null) guardar(uri) { SonsProprios.nomeDoToque(contexto, uri) }
+    }
+    val arquivo = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) guardar(uri) { Exportar.nomeDoArquivo(contexto, uri) }
+    }
+    fun abrir(acao: () -> Unit) {
+        try {
+            acao()
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(contexto, "Este celular não tem um app para isso.", Toast.LENGTH_LONG).show()
+        }
+    }
+    return SomProprio(
+        toques = {
+            abrir {
+                toques.launch(
+                    Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Escolha o som")
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, (atual as? SomRef.Sistema)?.uri?.toUri())
+                )
+            }
+        },
+        arquivo = { abrir { arquivo.launch(arrayOf("audio/*", "application/ogg")) } }
     )
 }
 
@@ -860,6 +906,12 @@ private fun BoasVindasRota() {
             }
         }
     }
+    // Qual dos três sons está recebendo o som do celular.
+    var somDe by rememberSaveable { mutableStateOf(QualSom.MENSAGEM) }
+    val proprio = rememberSomProprio(somDe.toque(dados.ajustes).som) { s ->
+        mudar { a -> somDe.mudar(a) { it.copy(som = s, tocarSom = true) } }
+        grafo.sirene.previa(s, somDe.toque(dados.ajustes).volume)
+    }
     BackHandler(enabled = passo > 0) { passo = passos[passos.indexOf(passo) - 1] }
     BoasVindasTela(
         e = EstadoBoasVindas(
@@ -894,6 +946,8 @@ private fun BoasVindasRota() {
                     grafo.sirene.previa(s, q.toque(dados.ajustes).volume)
                 }
             },
+            toquesDoCelular = { q -> somDe = q; proprio.toques() },
+            arquivoDoCelular = { q -> somDe = q; proprio.arquivo() },
             ligarSom = { q, v -> mudar { q.ligar(it, v) } },
             escolherPonto = { pkg -> mudar { it.copy(appPonto = pkg) } },
             ligarServico = { v ->

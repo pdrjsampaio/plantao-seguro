@@ -15,6 +15,8 @@ Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
   onde o celular não deixa conferir, há o botão **Já fiz**.
 - As permissões se atualizam sozinhas ao voltar, sem precisar tocar de novo.
 - A bateria aparece uma vez só.
+- **Som do celular em destaque:** toques do aparelho, música ou qualquer
+  arquivo, também na primeira configuração. O app guarda uma cópia do som.
 
 ## 4.0.0
 

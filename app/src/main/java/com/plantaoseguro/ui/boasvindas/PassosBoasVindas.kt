@@ -1,5 +1,6 @@
 package com.plantaoseguro.ui.boasvindas
 
+import com.plantaoseguro.ui.sons.LinhasSomProprio
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.TextButton
 import com.plantaoseguro.ui.permissoes.BotoesFeito
@@ -378,8 +379,11 @@ private fun CartaoSom(q: QualSom, e: EstadoBoasVindas, aberto: Boolean, acoes: A
             val iniciais = sonsIniciais(q)
             val escolhidoFora = (som as? SomRef.Embutido)?.let { s -> Catalogo.porId(s.id) }?.takeIf { it !in iniciais }
             (iniciais + listOfNotNull(escolhidoFora)).forEach { LinhaSom(it, som, e.ouvindo, cor) { s -> acoes.escolherSom(q, s) } }
+            if (som !is SomRef.Embutido) LinhaSomEscolhido(som, e.ouvindo, cor) { acoes.escolherSom(q, som) }
             Divisoria()
-            LinhaExpandir("Mais sons", "Todos os ${Catalogo.sons.size} sons, por grupo", mais) { mais = !mais }
+            LinhasSomProprio({ acoes.toquesDoCelular(q) }, { acoes.arquivoDoCelular(q) })
+            Divisoria()
+            LinhaExpandir("Mais sons", "Todos os ${Catalogo.sons.size} sons do app, por grupo", mais) { mais = !mais }
             if (mais) {
                 for (cat in CategoriaSom.entries) {
                     Text(
@@ -393,6 +397,27 @@ private fun CartaoSom(q: QualSom, e: EstadoBoasVindas, aberto: Boolean, acoes: A
                 Spacer(Modifier.height(12.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun LinhaSomEscolhido(som: SomRef, ouvindo: SomRef?, cor: Color, onTocar: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(cor.copy(alpha = 0.10f))
+            .selectable(selected = true, role = Role.RadioButton, onClick = onTocar)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .heightIn(min = 44.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = true, onClick = null)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(Catalogo.nome(som), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text("Do seu celular", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(if (ouvindo == som) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, contentDescription = null, tint = cor)
     }
 }
 

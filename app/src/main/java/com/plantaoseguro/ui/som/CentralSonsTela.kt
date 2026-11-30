@@ -94,7 +94,7 @@ fun CentralSonsTela(a: Ajustes, ouvindo: QualSom?, acoes: AcoesCentralSons) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp)) {
                 Text("Sons", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Escolha o que toca em cada momento.",
+                    "Escolha o que toca em cada momento: som do app, do celular ou uma música.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
