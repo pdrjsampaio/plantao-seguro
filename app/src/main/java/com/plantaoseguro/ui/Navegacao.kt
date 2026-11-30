@@ -1,5 +1,13 @@
 package com.plantaoseguro.ui
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
+import kotlinx.coroutines.delay
+import android.content.pm.PackageManager
+import com.plantaoseguro.ui.boasvindas.passosVisiveis
+import com.plantaoseguro.sistema.EstadoRestritas
 import java.util.UUID
 import com.plantaoseguro.modelo.Plantao
 import com.plantaoseguro.ui.boasvindas.EstadoBoasVindas
@@ -657,12 +665,30 @@ private fun SonsRota(nav: NavController) {
 @Composable
 private fun rememberPedirNotificacoes(): () -> Unit {
     val contexto = LocalContext.current
-    val pedir = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (!ok) Permissoes.abrir(contexto, Requisito.NOTIFICACOES)
+    val pedir = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Negado, ou concedido com as notificações do app ainda desligadas: um toque só já leva à tela certa.
+        if (!Permissoes.ok(contexto, Requisito.NOTIFICACOES)) Permissoes.abrir(contexto, Requisito.NOTIFICACOES)
     }
     return {
-        if (Build.VERSION.SDK_INT >= 33) pedir.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else Permissoes.abrir(contexto, Requisito.NOTIFICACOES)
+        val jaConcedida = Build.VERSION.SDK_INT < 33 ||
+            contexto.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (jaConcedida) Permissoes.abrir(contexto, Requisito.NOTIFICACOES)
+        else pedir.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
+
+/** Alguns celulares só contam a permissão um instante depois de voltar: confere a cada segundo com a tela aberta. */
+@Composable
+private fun ConferirSempre(vararg chaves: Any?, conferir: () -> Unit) {
+    val dono = LocalLifecycleOwner.current
+    val atual by rememberUpdatedState(conferir)
+    LaunchedEffect(dono, *chaves) {
+        dono.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                atual()
+                delay(1_000)
+            }
+        }
     }
 }
 
@@ -673,19 +699,32 @@ private fun PermissoesRota(nav: NavController) {
     val comPonto = remember { grafo.repo.dados.value.let { d -> d.ajustes.appPonto != null && d.plantoes.any { it.abrirPonto } } }
     var tentouEscuta by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf(Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it) }) }
-    var restritas by remember { mutableStateOf(Permissoes.precisaConfiguracoesRestritas(contexto)) }
+    val dados by grafo.repo.dados.collectAsStateWithLifecycle()
+    val escopo = rememberCoroutineScope()
+    val feitos = dados.ajustes.feitos
+    val fabricante = remember { Permissoes.fabricante() }
+    val dicas = remember { Permissoes.dicas(contexto, fabricante) }
+    var viuFaltar by rememberSaveable { mutableStateOf(false) }
+    var restritas by remember { mutableStateOf(EstadoRestritas.NAO_PRECISA) }
+    var dicasFeitas by remember { mutableStateOf(emptySet<String>()) }
+    ConferirSempre(feitos) {
+        status = Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it, feitos) }
+        restritas = Permissoes.estadoRestritas(contexto, Permissoes.FEITO_RESTRITAS in feitos, viuFaltar, tentouEscuta)
+        if (restritas == EstadoRestritas.FALTA) viuFaltar = true
+        dicasFeitas = dicas.filter { Permissoes.feita(contexto, it, feitos) }.map { Permissoes.chave(it) }.toSet()
+    }
     LifecycleResumeEffect(Unit) {
-        status = Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it) }
-        restritas = Permissoes.precisaConfiguracoesRestritas(contexto) || tentouEscuta
         SentinelaService.pedirReconexao(contexto)
         onPauseOrDispose { }
     }
     val pedirNotificacoes = rememberPedirNotificacoes()
-    val fabricante = remember { Permissoes.fabricante() }
     PermissoesTela(
+        feitos = feitos,
+        dicasFeitas = dicasFeitas,
+        onFeito = { k, v -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(feitos = if (v) d.ajustes.feitos + k else d.ajustes.feitos - k)) } } },
         status = status,
         fabricante = fabricante,
-        dicas = remember { Permissoes.dicas(contexto, fabricante) },
+        dicas = dicas,
         restritas = restritas,
         acessoNegadoPossivel = status.any { it.first == Requisito.ESCUTA && !it.second } && Permissoes.podeTerAcessoNegado(contexto),
         onRestritas = { Permissoes.abrirInformacoes(contexto) },
@@ -795,16 +834,23 @@ private fun BoasVindasRota() {
     // Tentou liberar o acesso às notificações e voltou sem conseguir: mostra os passos.
     var tentouEscuta by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf(Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }) }
-    var restritas by remember { mutableStateOf(Permissoes.precisaConfiguracoesRestritas(contexto)) }
-    var acessoNegado by remember { mutableStateOf(Permissoes.podeTerAcessoNegado(contexto)) }
-    LifecycleResumeEffect(passo) {
-        status = Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }
-        restritas = Permissoes.precisaConfiguracoesRestritas(contexto) || tentouEscuta
-        acessoNegado = Permissoes.podeTerAcessoNegado(contexto)
-        onPauseOrDispose { }
+    val feitos = dados.ajustes.feitos
+    val fabricante = remember { Permissoes.fabricante() }
+    val dicas = remember { Permissoes.dicas(contexto, fabricante) }
+    val passos = passosVisiveis(dicas.isNotEmpty())
+    var viuFaltar by rememberSaveable { mutableStateOf(false) }
+    var restritas by remember { mutableStateOf(EstadoRestritas.NAO_PRECISA) }
+    var acessoNegado by remember { mutableStateOf(false) }
+    var dicasFeitas by remember { mutableStateOf(emptySet<String>()) }
+    ConferirSempre(passo, feitos) {
+        status = Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it, feitos) }
+        restritas = Permissoes.estadoRestritas(contexto, Permissoes.FEITO_RESTRITAS in feitos, viuFaltar, tentouEscuta)
+        if (restritas == EstadoRestritas.FALTA) viuFaltar = true
+        // Depois de liberado continua à vista, com o check.
+        acessoNegado = Permissoes.podeTerAcessoNegado(contexto) || (viuFaltar && restritas == EstadoRestritas.LIBERADA)
+        dicasFeitas = dicas.filter { Permissoes.feita(contexto, it, feitos) }.map { Permissoes.chave(it) }.toSet()
     }
     val pedirNotificacoes = rememberPedirNotificacoes()
-    val fabricante = remember { Permissoes.fabricante() }
     val mudar: ((Ajustes) -> Ajustes) -> Unit = { f -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = f(d.ajustes)) } } }
     fun salvarRegra(f: (Regra) -> Regra) {
         escopo.launch {
@@ -814,7 +860,7 @@ private fun BoasVindasRota() {
             }
         }
     }
-    BackHandler(enabled = passo > 0) { passo-- }
+    BackHandler(enabled = passo > 0) { passo = passos[passos.indexOf(passo) - 1] }
     BoasVindasTela(
         e = EstadoBoasVindas(
             passo = passo,
@@ -825,7 +871,8 @@ private fun BoasVindasRota() {
             restritas = restritas,
             acessoNegadoPossivel = acessoNegado,
             fabricante = fabricante,
-            dicas = remember { Permissoes.dicas(contexto, fabricante) },
+            dicas = dicas,
+            dicasFeitas = dicasFeitas,
             ajustes = dados.ajustes,
             ouvindo = previa,
             servico = servico
@@ -837,6 +884,7 @@ private fun BoasVindasRota() {
                 if (r == Requisito.NOTIFICACOES) pedirNotificacoes() else Permissoes.abrir(contexto, r)
             },
             restritas = { Permissoes.abrirInformacoes(contexto) },
+            feito = { k, v -> mudar { a -> a.copy(feitos = if (v) a.feitos + k else a.feitos - k) } },
             dica = { d -> Permissoes.abrirPrimeiro(contexto, d.atalhos) },
             escolherSom = { q, s ->
                 if (previa == s) {
@@ -865,11 +913,11 @@ private fun BoasVindasRota() {
             avancar = {
                 grafo.sirene.pararPrevia()
                 if (passo == 1) escolhidos?.let { e -> if (e.isNotEmpty()) salvarRegra { it.copy(apps = e) } }
-                if (passo < PASSOS_BOAS_VINDAS - 1) passo++
+                if (passo < PASSOS_BOAS_VINDAS - 1) passo = passos[passos.indexOf(passo) + 1]
             },
             voltar = {
                 grafo.sirene.pararPrevia()
-                if (passo > 0) passo--
+                if (passo > 0) passo = passos[passos.indexOf(passo) - 1]
             },
             concluir = { depois ->
                 grafo.sirene.pararPrevia()

@@ -1,5 +1,8 @@
 package com.plantaoseguro.ui.boasvindas
 
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material3.TextButton
+import com.plantaoseguro.ui.permissoes.BotoesFeito
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -245,20 +248,28 @@ internal fun PassoPermissoes(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
         "$feitas de ${essenciais.size} liberadas. Toque em Permitir, ligue a opção e volte."
     )
     if (e.acessoNegadoPossivel) {
-        GuiaRestritas(e.restritas, Permissoes.passosRestritas(e.fabricante), acoes.restritas)
+        GuiaRestritas(
+            e.restritas, Permissoes.passosRestritas(e.fabricante), acoes.restritas,
+            { acoes.feito(Permissoes.FEITO_RESTRITAS, it) },
+            marcado = Permissoes.FEITO_RESTRITAS in e.ajustes.feitos
+        )
         Spacer(Modifier.height(14.dp))
     }
     Cartao {
-        // O que falta vem em cima.
-        e.permissoes.sortedBy { it.second }.forEachIndexed { i, (r, ok) ->
+        // Ordem fixa: se a lista mudasse ao liberar, o próximo toque cairia em outro item.
+        e.permissoes.forEachIndexed { i, (r, ok) ->
             if (i > 0) Divisoria()
-            LinhaPermissao(r, ok) { acoes.permitir(r) }
+            LinhaPermissao(
+                r, ok, { acoes.permitir(r) },
+                onFeito = if (r == Requisito.SEM_PAUSA) ({ acoes.feito(Permissoes.FEITO_SEM_PAUSA, true) }) else null,
+                onDesfazer = if (r == Requisito.SEM_PAUSA && Permissoes.FEITO_SEM_PAUSA in e.ajustes.feitos) ({ acoes.feito(Permissoes.FEITO_SEM_PAUSA, false) }) else null
+            )
         }
     }
 }
 
 @Composable
-private fun LinhaPermissao(r: Requisito, ok: Boolean, onPermitir: () -> Unit) {
+private fun LinhaPermissao(r: Requisito, ok: Boolean, onPermitir: () -> Unit, onFeito: (() -> Unit)?, onDesfazer: (() -> Unit)?) {
     val cor = if (ok) Extras.cores.ok else Extras.cores.aviso
     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         IconeRedondo(if (ok) Icons.Rounded.CheckCircle else iconeDe(r), cor, cor.copy(alpha = 0.14f), 44)
@@ -267,37 +278,45 @@ private fun LinhaPermissao(r: Requisito, ok: Boolean, onPermitir: () -> Unit) {
             Text(r.titulo, style = MaterialTheme.typography.titleMedium)
             if (!ok) {
                 Text(r.porque, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FilledTonalButton(onClick = onPermitir, modifier = Modifier.padding(top = 8.dp)) {
-                    Text(if (r.essencial) "Permitir" else "Abrir")
+                if (onFeito != null) {
+                    BotoesFeito("Abrir", onPermitir, onFeito)
+                } else {
+                    FilledTonalButton(onClick = onPermitir, modifier = Modifier.padding(top = 8.dp)) { Text("Permitir") }
                 }
             }
         }
+        if (ok && onDesfazer != null) TextButton(onClick = onDesfazer) { Text("Desfazer") }
     }
 }
 
 @Composable
 internal fun PassoFabricante(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
+    val feitas = e.dicas.count { Permissoes.chave(it) in e.dicasFeitas }
     Cabecalho(
-        iconeDe(Requisito.BATERIA), Extras.cores.ok,
-        "Bateria",
-        "Ajustes do ${e.fabricante.nome} para o celular não fechar o app. Só precisa fazer uma vez."
+        Icons.Rounded.PhoneAndroid, if (feitas == e.dicas.size) Extras.cores.ok else MaterialTheme.colorScheme.primary,
+        "Ajustes do celular",
+        "$feitas de ${e.dicas.size} feitos. Se o app não perceber que você fez, toque em Já fiz."
     )
     e.dicas.forEachIndexed { i, d ->
+        val feita = Permissoes.chave(d) in e.dicasFeitas
+        val marcada = Permissoes.chave(d) in e.ajustes.feitos
+        val cor = if (feita) Extras.cores.ok else MaterialTheme.colorScheme.primary
         if (i > 0) Spacer(Modifier.height(12.dp))
         Cartao {
-            Row(Modifier.padding(16.dp)) {
-                Box(
-                    Modifier.size(34.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) { Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }
+            Row(Modifier.padding(16.dp), verticalAlignment = if (feita) Alignment.CenterVertically else Alignment.Top) {
+                Box(Modifier.size(36.dp).background(cor.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+                    if (feita) Icon(Icons.Rounded.CheckCircle, contentDescription = "Feito", tint = cor, modifier = Modifier.size(22.dp))
+                    else Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = cor)
+                }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(d.titulo, style = MaterialTheme.typography.titleMedium)
-                    Text(d.passos, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (d.atalhos.isNotEmpty()) {
-                        FilledTonalButton(onClick = { acoes.dica(d) }, modifier = Modifier.padding(top = 8.dp)) { Text("Abrir") }
+                    if (!feita) {
+                        Text(d.passos, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        BotoesFeito("Abrir".takeIf { d.atalhos.isNotEmpty() }, { acoes.dica(d) }) { acoes.feito(Permissoes.chave(d), true) }
                     }
                 }
+                if (feita && marcada) TextButton(onClick = { acoes.feito(Permissoes.chave(d), false) }) { Text("Desfazer") }
             }
         }
     }

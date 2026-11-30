@@ -75,7 +75,8 @@ object Backup {
             toquePadrao = semArquivo(dados.ajustes.toquePadrao),
             alarmeComeco = dados.ajustes.alarmeComeco.let { it.copy(toque = semArquivo(it.toque)) },
             alarmeFim = dados.ajustes.alarmeFim.let { it.copy(toque = semArquivo(it.toque)) },
-            boasVindasConcluida = true
+            boasVindasConcluida = true,
+            feitos = atual.ajustes.feitos
         )
         val novo = Repositorio.corrigir(
             atual.copy(

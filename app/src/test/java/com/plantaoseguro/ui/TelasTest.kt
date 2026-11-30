@@ -1,5 +1,6 @@
 package com.plantaoseguro.ui
 
+import com.plantaoseguro.sistema.EstadoRestritas
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.click
@@ -440,8 +441,8 @@ class TelasTest {
 
     @Test fun boas_vindas_escuro() = boasVindas(0, escuro = true)
 
-    private fun boasVindas(passo: Int, escuro: Boolean = false) =
-        foto("2${passo}_boas_vindas_passo_${passo + 1}" + if (escuro) "_escuro" else "", escuro) {
+    private fun boasVindas(passo: Int, escuro: Boolean = false, feitos: Set<String> = emptySet(), restritas: EstadoRestritas = EstadoRestritas.FALTA) =
+        foto("2${passo}_boas_vindas_passo_${passo + 1}" + (if (escuro) "_escuro" else "") + (if (feitos.isNotEmpty()) "_feito" else ""), escuro) {
         val contexto = ApplicationProvider.getApplicationContext<Context>()
         val apps = listOf(ItemApp(PKG_WHATSAPP_BUSINESS, "WhatsApp Business", null), ItemApp("com.whatsapp", "WhatsApp", null))
         BoasVindasTela(
@@ -451,11 +452,12 @@ class TelasTest {
                 todosApps = apps + ItemApp("ponto", "Meu Ponto", null) + ItemApp("foto", "Galeria", null),
                 appsEscolhidos = setOf(PKG_WHATSAPP_BUSINESS),
                 permissoes = Requisito.entries.filter { it != Requisito.ABRIR_APPS }.map { it to (it == Requisito.NOTIFICACOES) },
-                restritas = true,
+                restritas = restritas,
                 acessoNegadoPossivel = true,
                 fabricante = Fabricante.XIAOMI,
                 dicas = Permissoes.dicas(contexto, Fabricante.XIAOMI),
-                ajustes = Ajustes(appPonto = "ponto"),
+                ajustes = Ajustes(appPonto = "ponto", feitos = feitos),
+                dicasFeitas = feitos,
                 servico = com.plantaoseguro.ui.plantao.EditorViewModel.comoServico(Plantao(id = "s", nome = "Serviço"))
             ),
             acoes = AcoesBoasVindas(),
@@ -470,6 +472,9 @@ class TelasTest {
     @Test fun boas_vindas_5() = boasVindas(4)
     @Test fun boas_vindas_6() = boasVindas(5)
     @Test fun boas_vindas_7() = boasVindas(6)
+    @Test fun boas_vindas_permissoes_feitas() =
+        boasVindas(2, escuro = true, feitos = setOf(Permissoes.FEITO_RESTRITAS, Permissoes.FEITO_SEM_PAUSA), restritas = EstadoRestritas.LIBERADA)
+    @Test fun boas_vindas_ajustes_feitos() = boasVindas(3, escuro = true, feitos = setOf("dica:Inicialização automática", "dica:Outras permissões"))
     @Test fun boas_vindas_permissoes_escuro() = boasVindas(2, escuro = true)
     @Test fun boas_vindas_sons_escuro() = boasVindas(4, escuro = true)
     @Test fun boas_vindas_ponto_escuro() = boasVindas(5, escuro = true)

@@ -1,5 +1,6 @@
 package com.plantaoseguro.ui.boasvindas
 
+import com.plantaoseguro.sistema.EstadoRestritas
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
@@ -68,22 +69,28 @@ data class EstadoBoasVindas(
     val todosApps: List<ItemApp>?,
     val appsEscolhidos: Set<String>,
     val permissoes: List<Pair<Requisito, Boolean>>,
-    /** Precisa liberar "configurações restritas" antes do acesso às notificações. */
-    val restritas: Boolean,
+    val restritas: EstadoRestritas,
     val acessoNegadoPossivel: Boolean,
     val fabricante: Fabricante,
     val dicas: List<Dica>,
     val ajustes: Ajustes,
     val ouvindo: SomRef? = null,
-    val servico: Plantao? = null
+    val servico: Plantao? = null,
+    /** Dicas já feitas (confirmadas pelo celular ou marcadas). */
+    val dicasFeitas: Set<String> = emptySet()
 ) {
+    /** Os passos que aparecem: sem ajustes do fabricante, o 3 não existe. */
+    val passos: List<Int> get() = passosVisiveis(dicas.isNotEmpty())
     val appPonto: String? get() = ajustes.appPonto
 }
+
+fun passosVisiveis(temDicas: Boolean): List<Int> = (0 until PASSOS_BOAS_VINDAS).filter { it != 3 || temDicas }
 
 class AcoesBoasVindas(
     val alternarApp: (String, Boolean) -> Unit = { _, _ -> },
     val permitir: (Requisito) -> Unit = {},
     val restritas: () -> Unit = {},
+    val feito: (String, Boolean) -> Unit = { _, _ -> },
     val dica: (Dica) -> Unit = {},
     val escolherSom: (QualSom, SomRef) -> Unit = { _, _ -> },
     val ligarSom: (QualSom, Boolean) -> Unit = { _, _ -> },
@@ -109,7 +116,7 @@ fun BoasVindasTela(e: EstadoBoasVindas, acoes: AcoesBoasVindas, animar: Boolean 
             .navigationBarsPadding()
             .imePadding()
     ) {
-        Progresso(e.passo, acoes.mudarTema)
+        Progresso(e.passos.indexOf(e.passo), e.passos.size, acoes.mudarTema)
         Box(Modifier.weight(1f)) {
             if (animar) {
                 AnimatedContent(
@@ -191,11 +198,11 @@ private fun OpcaoTema(icone: ImageVector, texto: String, ativo: Boolean, onClick
 }
 
 @Composable
-private fun Progresso(passo: Int, onTema: (Tema) -> Unit) {
+private fun Progresso(passo: Int, total: Int, onTema: (Tema) -> Unit) {
     val escuro = LocalEscuro.current
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 2.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (i in 0 until PASSOS_BOAS_VINDAS) {
+            for (i in 0 until total) {
                 Box(
                     Modifier
                         .weight(1f)
@@ -207,9 +214,9 @@ private fun Progresso(passo: Int, onTema: (Tema) -> Unit) {
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Passo ${passo + 1} de $PASSOS_BOAS_VINDAS",
+                "Passo ${passo + 1} de $total",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)

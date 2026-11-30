@@ -89,7 +89,7 @@ class FluxosTest {
     fun primeiros_passos_levam_ao_cadastro_do_plantao() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Cadastrar meu plantão").performClick()
 
         // "Salvar plantão" só existe no editor (o botão da tela inicial também se chama "Novo plantão").
@@ -108,7 +108,7 @@ class FluxosTest {
     fun comecar_agora_nos_primeiros_passos_liga_o_plantao() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Começar um plantão agora").performClick()
         compose.waitUntil(10_000) { grafo.coordenador.ativasAgora().isNotEmpty() }
         esperarTexto("Em plantão")
@@ -118,7 +118,7 @@ class FluxosTest {
     fun horario_de_servico_nos_primeiros_passos_sem_alerta_nem_alarme() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(3) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Horário de serviço").performScrollTo().performClick()
         esperarTexto("Desligar o Não Perturbe")
         compose.onNodeWithText("Continuar").performClick()
@@ -133,7 +133,7 @@ class FluxosTest {
     fun desligar_o_alarme_de_comeco_nos_primeiros_passos() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(3) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(2) { compose.onNodeWithText("Continuar").performClick() }
         assertTrue(grafo.repo.dados.value.ajustes.alarmeComeco.ligado)
         compose.onNodeWithContentDescription("Alarme: Começo do plantão").performScrollTo().performClick()
         compose.waitUntil(10_000) { !grafo.repo.dados.value.ajustes.alarmeComeco.ligado }
@@ -155,7 +155,7 @@ class FluxosTest {
         assertTrue(escuroNaTela)
         assertEquals(Tema.ESCURO, grafo.repo.dados.value.ajustes.tema)
         compose.onNodeWithText("Começar").performClick()
-        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Ir para o início").performClick()
         esperarTexto("Ajustes")
         compose.onNodeWithText("Ajustes").performClick()
