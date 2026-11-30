@@ -1,9 +1,10 @@
 package com.plantaoseguro.ui.inicio
 
+import com.plantaoseguro.ui.tema.LocalEscuro
+import com.plantaoseguro.modelo.MomentoPlantao
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +19,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationImportant
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +70,7 @@ import com.plantaoseguro.util.Formato
 /** Ações da tela inicial (agrupadas para não virar uma lista enorme de parâmetros). */
 class AcoesInicio(
     val novo: () -> Unit = {},
+    val novoServico: () -> Unit = {},
     val editar: (String) -> Unit = {},
     val ligar: (String, Boolean) -> Unit = { _, _ -> },
     val folga: (String) -> Unit = {},
@@ -75,12 +79,14 @@ class AcoesInicio(
     val encerrar: () -> Unit = {},
     val testar: () -> Unit = {},
     val parar: () -> Unit = {},
-    val resolver: () -> Unit = {}
+    val resolver: () -> Unit = {},
+    val abrirPonto: () -> Unit = {}
 )
 
 @Composable
 fun InicioTela(e: InicioEstado, acoes: AcoesInicio, animar: Boolean = true) {
     var mostrarComecar by rememberSaveable { mutableStateOf(false) }
+    val (servicos, plantoes) = e.plantoes.partition { it.plantao.servico }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -94,6 +100,9 @@ fun InicioTela(e: InicioEstado, acoes: AcoesInicio, animar: Boolean = true) {
             item { Palco(e, animar, { mostrarComecar = true }, acoes) }
             if (e.alerta == null && e.pendente != null) {
                 item { AvisoPendente(e, acoes) }
+            }
+            if (e.ponto != null && e.alerta == null) {
+                item { CartaoDoPonto(e.ponto, acoes.abrirPonto) }
             }
             if (!e.escutaLigada) {
                 item {
@@ -115,32 +124,16 @@ fun InicioTela(e: InicioEstado, acoes: AcoesInicio, animar: Boolean = true) {
             item { TituloSecao("Próximos 7 dias") }
             item { EscalaSemana(e.semana, Modifier.padding(start = 12.dp, end = 20.dp)) }
             item { TituloSecao("Seus plantões") }
-            if (e.plantoes.isEmpty()) {
-                item { SemPlantoes(acoes.novo) }
-            } else {
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer
-                    ) {
-                        Column {
-                            e.plantoes.forEachIndexed { i, r ->
-                                if (i > 0) {
-                                    HorizontalDivider(
-                                        Modifier.padding(start = 36.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                                    )
-                                }
-                                LinhaPlantao(r, acoes)
-                            }
-                        }
-                    }
+            item { if (plantoes.isEmpty()) SemPlantoes(acoes.novo) else ListaPlantoes(plantoes, acoes) }
+            item {
+                TituloSecao("Horário de serviço") {
+                    if (servicos.isNotEmpty()) TextButton(onClick = acoes.novoServico) { Text("Adicionar") }
                 }
             }
+            item { if (servicos.isEmpty()) SemServico(acoes.novoServico) else ListaPlantoes(servicos, acoes) }
         }
 
-        if (e.plantoes.isNotEmpty()) {
+        if (plantoes.isNotEmpty()) {
             ExtendedFloatingActionButton(
                 onClick = acoes.novo,
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
@@ -164,11 +157,13 @@ fun InicioTela(e: InicioEstado, acoes: AcoesInicio, animar: Boolean = true) {
 @Composable
 private fun Palco(e: InicioEstado, animar: Boolean, onComecar: () -> Unit, acoes: AcoesInicio) {
     val extras = Extras.cores
-    val escuroSistema = isSystemInDarkTheme()
+    val escuroTema = LocalEscuro.current
     val alerta = e.alerta
     val tocando = alerta != null
     val emPlantao = e.emPlantao
     val fundo = when {
+        alerta?.momento == MomentoPlantao.COMECO -> Color(0xFFB84A06)
+        alerta?.momento == MomentoPlantao.FIM -> Color(0xFF12704C)
         tocando -> Color(0xFFB3161E)
         emPlantao -> extras.palco
         else -> MaterialTheme.colorScheme.surfaceContainer
@@ -176,7 +171,7 @@ private fun Palco(e: InicioEstado, animar: Boolean, onComecar: () -> Unit, acoes
     val destaque = tocando || emPlantao
     val texto = if (destaque) Color.White else MaterialTheme.colorScheme.onSurface
     val textoSuave = if (destaque) extras.noPalcoSuave else MaterialTheme.colorScheme.onSurfaceVariant
-    val principal = e.ativas.firstOrNull()
+    val principal = e.ativas.firstOrNull { it.plantao.tocarSirene } ?: e.ativas.firstOrNull()
     val apps = when (e.nomesApps.size) {
         0 -> "nenhum app"
         1 -> e.nomesApps[0]
@@ -188,24 +183,28 @@ private fun Palco(e: InicioEstado, animar: Boolean, onComecar: () -> Unit, acoes
         else -> EstadoGiroflex.DESLIGADO
     }
     val titulo = when {
+        alerta?.momento != null -> alerta.tituloMomento.orEmpty()
         alerta?.teste == true -> "Teste tocando"
         tocando -> "Alerta tocando"
-        emPlantao -> "Em plantão"
+        emPlantao -> if (e.ativas.all { it.plantao.servico }) "Em serviço" else "Em plantão"
         else -> "Fora do plantão"
     }
     val subtitulo = when {
+        alerta?.momento != null -> alerta.regraNome
         alerta?.teste == true -> "Se você está ouvindo, funciona."
         alerta != null -> alerta.appNome?.let { "Mensagem no $it" } ?: "Mensagem de trabalho"
         principal != null -> principal.plantao.nome
         else -> "Som normal no celular"
     }
     val descricao = when {
+        alerta?.momento != null -> "O alarme do plantão está tocando."
         tocando -> "Toque em Parar ou abra a mensagem para silenciar."
         principal != null && principal.plantao.tocarSirene && e.regrasLigadas > 0 ->
-            "O alerta toca quando chegar mensagem no $apps, mesmo no silencioso."
+            "O alarme toca quando chegar mensagem no $apps."
         principal != null && principal.plantao.tocarSirene -> "Nenhuma regra de alerta está ligada."
+        principal != null && principal.plantao.servico -> "O som do celular está ligado. O alarme de mensagens não toca."
         principal != null -> "Sem alertas neste plantão. O som do celular fica ligado."
-        e.proxima != null -> "Próximo plantão: ${e.proxima.plantao.nome}, ${Formato.quando(e.proxima.inicio, e.agora)}."
+        e.proxima != null -> (if (e.proxima.plantao.servico) "Próximo: " else "Próximo plantão: ") + "${e.proxima.plantao.nome}, ${Formato.quando(e.proxima.inicio, e.agora)}."
         else -> "Nenhum plantão programado. Cadastre um ou comece agora."
     }
 
@@ -219,7 +218,7 @@ private fun Palco(e: InicioEstado, animar: Boolean, onComecar: () -> Unit, acoes
                 Giroflex(
                     estado = estadoLuz,
                     tamanho = 92.dp,
-                    fundoEscuro = destaque || escuroSistema,
+                    fundoEscuro = destaque || escuroTema,
                     animar = animar,
                     modifier = Modifier.semantics { contentDescription = "Estado: $titulo" }
                 )
@@ -253,7 +252,7 @@ private fun Palco(e: InicioEstado, animar: Boolean, onComecar: () -> Unit, acoes
                     onClick = acoes.parar,
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFFB3161E))
-                ) { Text("Parar alerta", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+                ) { Text(if (alerta?.momento == null) "Parar alerta" else "Parar alarme", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
 
                 emPlantao -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
@@ -302,6 +301,41 @@ private fun AvisoPendente(e: InicioEstado, acoes: AcoesInicio) {
                 modifier = Modifier.padding(top = 4.dp)
             )
             TextButton(onClick = acoes.parar, modifier = Modifier.align(Alignment.End)) { Text("Já vi") }
+        }
+    }
+}
+
+@Composable
+private fun CartaoDoPonto(c: CartaoPonto, onAbrir: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.secondaryContainer
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                Spacer(Modifier.width(10.dp))
+                Text(c.titulo, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+            Text(
+                c.texto,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Spacer(Modifier.height(10.dp))
+            if (c.appNome != null) {
+                Button(onClick = onAbrir, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Abrir ${c.appNome}", maxLines = 1)
+                }
+            } else {
+                OutlinedButton(onClick = onAbrir, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    Text("Escolher o app do ponto")
+                }
+            }
         }
     }
 }
@@ -372,7 +406,7 @@ private fun LinhaPlantao(r: ResumoPlantao, acoes: AcoesInicio) {
         Switch(
             checked = ligado,
             onCheckedChange = { acoes.ligar(r.plantao.id, it) },
-            modifier = Modifier.semantics { contentDescription = "Ligar o plantão ${r.plantao.nome}" }
+            modifier = Modifier.semantics { contentDescription = (if (r.plantao.servico) "Ligar o horário " else "Ligar o plantão ") + r.plantao.nome }
         )
         if (r.plantao.tipo == TipoAgenda.SEMANAL) {
             Box {
@@ -399,6 +433,52 @@ private fun LinhaPlantao(r: ResumoPlantao, acoes: AcoesInicio) {
 }
 
 @Composable
+private fun ListaPlantoes(lista: List<ResumoPlantao>, acoes: AcoesInicio) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column {
+            lista.forEachIndexed { i, r ->
+                if (i > 0) {
+                    HorizontalDivider(
+                        Modifier.padding(start = 36.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                    )
+                }
+                LinhaPlantao(r, acoes)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SemServico(onNovo: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column(Modifier.padding(20.dp)) {
+            Text(
+                "O celular sai do mudo e do Não Perturbe no horário de trabalho. Depois volta como estava.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                "Opcional. Não toca o alarme de mensagens.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(onClick = onNovo) { Text("Criar horário de serviço") }
+        }
+    }
+}
+
+@Composable
 private fun SemPlantoes(onNovo: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -409,7 +489,7 @@ private fun SemPlantoes(onNovo: () -> Unit) {
             Text("Cadastre seu primeiro plantão", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                "O alerta só toca nos horários que você cadastrar. Fora deles, o celular continua como sempre.",
+                "O alarme só toca nos horários que você cadastrar.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -434,7 +514,7 @@ private fun FolhaComecar(duracaoPadrao: Int, onComecar: (Int) -> Unit, onFechar:
             Text("Começar plantão agora", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(6.dp))
             Text(
-                "Os alertas ficam ligados pelo tempo que você escolher. Dá para encerrar antes a qualquer momento.",
+                "Escolha por quanto tempo. Você pode encerrar antes.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

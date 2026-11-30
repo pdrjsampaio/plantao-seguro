@@ -1,5 +1,6 @@
 package com.plantaoseguro.aviso
 
+import com.plantaoseguro.servico.AbrirPontoActivity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -61,7 +62,10 @@ class Notificador(private val context: Context) {
             setSound(null, null)
             setShowBadge(false)
         }
-        nm.createNotificationChannels(listOf(alerta, pendente, plantao, avisos, problemas, teste))
+        val ponto = NotificationChannel(CANAL_PONTO, "Lembrete do ponto", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Avisa na entrada e na saída do plantão para bater o ponto."
+        }
+        nm.createNotificationChannels(listOf(alerta, pendente, plantao, avisos, problemas, teste, ponto))
     }
 
     // ---------------------------------------------------------------- intents
@@ -104,12 +108,14 @@ class Notificador(private val context: Context) {
 
     fun mostrarAlerta(a: AlertaAtivo) {
         val titulo = when {
+            a.momento != null -> "${a.tituloMomento}: ${a.regraNome}"
             a.teste -> "Teste do alerta"
             a.chamada -> "Chamada de trabalho"
             a.quantidade > 1 -> "${a.quantidade} mensagens de trabalho"
             else -> "Mensagem de trabalho"
         }
         val texto = when {
+            a.momento != null -> "${a.detalhe.orEmpty()} Toque para parar" + (a.pontoNome?.let { " e abrir o $it." } ?: ".")
             a.teste -> "Se você está ouvindo, o alerta funciona. Toque para parar."
             a.appNome != null -> "Chegou no ${a.appNome}. Toque para parar e abrir."
             else -> "Toque para parar."
@@ -125,7 +131,7 @@ class Notificador(private val context: Context) {
             .setColor(COR_SINAL)
             .setContentTitle(titulo)
             .setContentText(texto)
-            .setSubText(if (a.teste) null else a.regraNome)
+            .setSubText(if (a.cedeParaMensagem) null else a.regraNome)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -138,7 +144,8 @@ class Notificador(private val context: Context) {
             .setFullScreenIntent(telaAlarme(), true)
             // A partir do Android 14 dá para arrastar até notificações fixas: arrastar também para o som.
             .setDeleteIntent(acao(ACAO_DISPENSAR, 15))
-            .addAction(0, "Parar", acao(ACAO_CONFIRMAR, 10))
+            // Para abrir o app do ponto em seguida, o botão precisa passar por uma tela (regra do Android).
+            .addAction(0, "Parar", if (a.pontoNome != null) pararEAbrir(16) else acao(ACAO_CONFIRMAR, 10))
         if (!a.teste && a.pacote != null) {
             b.addAction(0, "Abrir conversa", pararEAbrir(4))
             b.addAction(0, "Silenciar 1 h", acao(ACAO_SILENCIAR, 13) { putExtra(EXTRA_REGRA, a.regraId) })
@@ -180,7 +187,7 @@ class Notificador(private val context: Context) {
         NotificationCompat.Builder(context, CANAL_PLANTAO)
             .setSmallIcon(R.drawable.ic_stat_sirene)
             .setColor(COR_SINAL)
-            .setContentTitle("Em plantão: $nome")
+            .setContentTitle(if (comAlerta) "Em plantão: $nome" else nome)
             .setContentText(
                 if (comAlerta) "Alertas ligados até ${Formato.hora(ate)}"
                 else "Som do celular garantido até ${Formato.hora(ate)}"
@@ -196,6 +203,20 @@ class Notificador(private val context: Context) {
 
     fun atualizarPlantao(nome: String, ate: Long, comAlerta: Boolean) {
         nm.notify(ID_PLANTAO, notificacaoPlantao(nome, ate, comAlerta))
+    }
+
+    /** Troca a notificação fixa enquanto o alarme de fim ainda toca. */
+    fun plantaoTerminou() {
+        val n = NotificationCompat.Builder(context, CANAL_PLANTAO)
+            .setSmallIcon(R.drawable.ic_stat_sirene)
+            .setColor(COR_SINAL)
+            .setContentTitle("Plantão encerrado")
+            .setContentText("Os alertas foram desligados.")
+            .setSilent(true)
+            .setShowWhen(false)
+            .setContentIntent(abrirApp())
+            .build()
+        nm.notify(ID_PLANTAO, n)
     }
 
     fun limparPlantao() = nm.cancel(ID_PLANTAO)
@@ -222,6 +243,44 @@ class Notificador(private val context: Context) {
     fun limparPerguntaVolume() = nm.cancel(ID_VOLUME)
 
     // ---------------------------------------------------------------- avisos
+
+    /**
+     * Aviso para bater o ponto. Tocar abre o app do ponto; sem app escolhido,
+     * abre o Plantão Seguro na escolha do app. Com [telaCheia], a tela apagada
+     * acende e o app do ponto abre depois do desbloqueio.
+     */
+    fun lembrarPonto(entrada: Boolean, titulo: String, texto: String, pacoteApp: String?, nomeApp: String?, telaCheia: Boolean = false) {
+        val abrirPonto = pacoteApp?.let { abrirOutroApp(it, if (entrada) 31 else 32) }
+        val corpo = if (abrirPonto != null) "$texto Toque para abrir o $nomeApp."
+        else "$texto Escolha o app do ponto no Plantão Seguro para abrir direto daqui."
+        val b = NotificationCompat.Builder(context, CANAL_PONTO)
+            .setSmallIcon(R.drawable.ic_stat_ponto)
+            .setColor(COR_SINAL)
+            .setContentTitle(titulo)
+            .setContentText(corpo)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(corpo))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setTimeoutAfter(2 * 60 * 60 * 1000L)
+            .setContentIntent(abrirPonto ?: abrirApp(MainActivity.DESTINO_APP_PONTO))
+        if (abrirPonto != null) b.addAction(0, "Abrir $nomeApp", abrirPonto)
+        if (abrirPonto != null && telaCheia) {
+            b.setFullScreenIntent(PendingIntent.getActivity(context, 33, AbrirPontoActivity.intent(context), FLAGS), true)
+        }
+        nm.notify(if (entrada) ID_PONTO_ENTRADA else ID_PONTO_SAIDA, b.build())
+    }
+
+    fun limparPonto() {
+        nm.cancel(ID_PONTO_ENTRADA)
+        nm.cancel(ID_PONTO_SAIDA)
+    }
+
+    private fun abrirOutroApp(pacote: String, codigo: Int): PendingIntent? {
+        val i = context.packageManager.getLaunchIntentForPackage(pacote) ?: return null
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(context, codigo, i, FLAGS)
+    }
 
     fun aviso(titulo: String, texto: String) {
         val n = NotificationCompat.Builder(context, CANAL_AVISOS)
@@ -274,6 +333,7 @@ class Notificador(private val context: Context) {
         const val CANAL_AVISOS = "avisos"
         const val CANAL_PROBLEMAS = "problemas"
         const val CANAL_TESTE = "teste"
+        const val CANAL_PONTO = "ponto"
 
         const val ID_PLANTAO = 2001
         const val ID_ALERTA = 2002
@@ -282,6 +342,8 @@ class Notificador(private val context: Context) {
         const val ID_PENDENTE = 2005
         const val ID_VOLUME = 2006
         const val ID_TESTE_ESCUTA = 2007
+        const val ID_PONTO_ENTRADA = 2008
+        const val ID_PONTO_SAIDA = 2009
         const val TAG_TESTE_ESCUTA = "teste-escuta"
 
         const val ACAO_CONFIRMAR = "com.plantaoseguro.CONFIRMAR"

@@ -1,5 +1,7 @@
 package com.plantaoseguro.sistema
 
+import android.os.Process
+import android.app.AppOpsManager
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
@@ -16,30 +18,45 @@ import com.plantaoseguro.sentinela.SentinelaService
 import androidx.core.net.toUri
 
 /** O que o app precisa que a pessoa libere, em linguagem simples. */
-enum class Requisito(val titulo: String, val porque: String) {
+enum class Requisito(
+    val titulo: String,
+    val porque: String,
+    /** Falso = ajuda, mas o alerta toca sem ele. */
+    val essencial: Boolean = true
+) {
     NOTIFICACOES(
         "Mostrar notificações",
-        "Para a sirene aparecer com o botão de parar e você saber quando o plantão começa."
+        "Para mostrar o alarme e o botão de parar."
     ),
     ESCUTA(
         "Acesso às notificações",
-        "É como o app percebe que chegou mensagem. Ignora os apps que você não escolheu e não guarda o texto de nenhuma."
+        "Para saber quando chega mensagem nos apps que você escolheu. O texto não é guardado."
     ),
     NAO_PERTURBE(
         "Controlar o Não Perturbe",
-        "Para tirar o celular do silencioso e do Não Perturbe quando o plantão começa."
+        "Para tirar o celular do mudo quando o plantão começa."
     ),
     TELA_CHEIA(
         "Abrir com a tela bloqueada",
-        "Para a tela da sirene acender e aparecer mesmo com o celular bloqueado."
+        "Para a tela acender quando o alarme tocar."
     ),
     BATERIA(
         "Bateria sem restrição",
-        "Para o sistema não fechar o app no meio da madrugada."
+        "Para o celular não fechar o app."
     ),
     ALARMES(
         "Alarmes no horário exato",
-        "Para o plantão começar e terminar no minuto certo."
+        "Para o plantão começar e terminar na hora certa."
+    ),
+    SEM_PAUSA(
+        "Não pausar o app",
+        "Desligue \"Pausar atividade do app quando sem uso\". Se ficar ligado, o Android pode tirar as permissões.",
+        essencial = false
+    ),
+    ABRIR_APPS(
+        "Abrir o ponto sozinho",
+        "Ligue \"Aparecer sobre outros apps\". Sem isso, você abre o ponto pelo aviso.",
+        essencial = false
     )
 }
 
@@ -59,11 +76,13 @@ data class Dica(val titulo: String, val passos: String, val atalhos: List<Intent
 
 object Permissoes {
 
-    /** Requisitos que existem nesta versão do Android. */
-    fun aplicaveis(): List<Requisito> = Requisito.entries.filter {
+    /** Requisitos que existem nesta versão do Android. [comPonto] = há um app do ponto escolhido. */
+    fun aplicaveis(comPonto: Boolean = false): List<Requisito> = Requisito.entries.filter {
         when (it) {
             Requisito.TELA_CHEIA -> Build.VERSION.SDK_INT >= 34
             Requisito.ALARMES -> Build.VERSION.SDK_INT >= 31
+            Requisito.SEM_PAUSA -> Build.VERSION.SDK_INT >= 30
+            Requisito.ABRIR_APPS -> comPonto
             else -> true
         }
     }
@@ -83,9 +102,40 @@ object Permissoes {
             context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
         Requisito.ALARMES ->
             Build.VERSION.SDK_INT < 31 || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+        Requisito.SEM_PAUSA ->
+            Build.VERSION.SDK_INT < 30 || runCatching { context.packageManager.isAutoRevokeWhitelisted }.getOrDefault(true)
+        Requisito.ABRIR_APPS -> Settings.canDrawOverlays(context)
     }
 
-    fun pendentes(context: Context): List<Requisito> = aplicaveis().filterNot { ok(context, it) }
+    /** O que falta e faz o alerta falhar. */
+    fun pendentes(context: Context): List<Requisito> = aplicaveis().filter { it.essencial && !ok(context, it) }
+
+    /**
+     * Do Android 13 em diante, app instalado por arquivo só recebe o acesso às
+     * notificações depois de "Permitir configurações restritas".
+     */
+    fun precisaConfiguracoesRestritas(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 33 || ok(context, Requisito.ESCUTA)) return false
+        return runCatching {
+            context.getSystemService(AppOpsManager::class.java)
+                .unsafeCheckOpNoThrow("android:access_restricted_settings", Process.myUid(), context.packageName) != AppOpsManager.MODE_ALLOWED
+        }.getOrDefault(true)
+    }
+
+    /** Pode aparecer "Acesso negado" ao ligar o acesso às notificações. */
+    fun podeTerAcessoNegado(context: Context): Boolean = Build.VERSION.SDK_INT >= 33 && !ok(context, Requisito.ESCUTA)
+
+    fun passosRestritas(f: Fabricante): List<String> = listOf(
+        "Toque em \"Abrir informações do app\".",
+        if (f == Fabricante.XIAOMI) "Role até o fim e ligue \"Permitir configurações restritas\"."
+        else "Toque nos três pontinhos, no alto, e em \"Permitir configurações restritas\".",
+        "Volte para cá e libere o Acesso às notificações."
+    )
+
+    fun abrirInformacoes(context: Context): Boolean = abrirPrimeiro(
+        context,
+        listOf(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
+    )
 
     /** Telas de configuração do sistema para cada requisito, da mais direta para a mais genérica. */
     fun atalhos(context: Context, r: Requisito): List<Intent> {
@@ -122,6 +172,8 @@ object Permissoes {
                 if (Build.VERSION.SDK_INT >= 31) add(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pacoteUri))
                 add(detalhes)
             }
+            Requisito.SEM_PAUSA -> listOf(detalhes)
+            Requisito.ABRIR_APPS -> listOf(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pacoteUri), detalhes)
         }
     }
 
@@ -169,6 +221,15 @@ object Permissoes {
                         Intent("miui.intent.action.HIDDEN_APPS_CONFIG_ACTIVITY")
                             .putExtra("package_name", pkg)
                             .putExtra("package_label", "Plantão Seguro"),
+                        detalhes
+                    )
+                ),
+                Dica(
+                    "Outras permissões",
+                    "Ligue Mostrar na tela de bloqueio e Abrir novas janelas em segundo plano. É o que deixa o alarme acender a tela e o ponto abrir sozinho.",
+                    listOf(
+                        comp("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+                            .setAction("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", pkg),
                         detalhes
                     )
                 ),

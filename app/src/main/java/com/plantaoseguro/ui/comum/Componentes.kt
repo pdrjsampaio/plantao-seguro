@@ -1,5 +1,8 @@
 package com.plantaoseguro.ui.comum
 
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -150,6 +153,22 @@ fun LinhaAjuste(
             )
         }
     }
+}
+
+/** Abre e fecha um grupo de opções menos usadas. */
+@Composable
+fun LinhaExpandir(titulo: String, subtitulo: String?, aberta: Boolean, onMudar: () -> Unit) {
+    LinhaAjuste(
+        Icons.Rounded.Tune, titulo, subtitulo,
+        onClick = onMudar,
+        final = {
+            Icon(
+                if (aberta) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = if (aberta) "Fechar" else "Abrir",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    )
 }
 
 /** Linha com interruptor; a linha inteira é tocável. */

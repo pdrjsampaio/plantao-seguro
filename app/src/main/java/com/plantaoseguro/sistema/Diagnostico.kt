@@ -63,7 +63,7 @@ object Diagnostico {
             )
         }
 
-        for (r in Permissoes.aplicaveis().filter { it != Requisito.ESCUTA }) {
+        for (r in Permissoes.aplicaveis().filter { it.essencial && it != Requisito.ESCUTA }) {
             val ok = Permissoes.ok(context, r)
             lista += Verificacao(
                 r.titulo,

@@ -1,5 +1,8 @@
 package com.plantaoseguro.ui.ajustes
 
+import com.plantaoseguro.modelo.Tema
+import androidx.compose.material.icons.rounded.DarkMode
+import com.plantaoseguro.ui.som.resumoAlarmes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +15,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PhoneInTalk
@@ -45,11 +49,13 @@ class AcoesAjustes(
     val importar: () -> Unit = {},
     val ajuda: () -> Unit = {},
     val privacidade: () -> Unit = {},
-    val compartilhar: () -> Unit = {}
+    val compartilhar: () -> Unit = {},
+    val somPadrao: () -> Unit = {},
+    val appPonto: () -> Unit = {}
 )
 
 @Composable
-fun AjustesTela(a: Ajustes, pendencias: Int, versao: String, acoes: AcoesAjustes) {
+fun AjustesTela(a: Ajustes, pendencias: Int, versao: String, acoes: AcoesAjustes, appPontoNome: String? = null) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
             Text(
@@ -57,6 +63,35 @@ fun AjustesTela(a: Ajustes, pendencias: Int, versao: String, acoes: AcoesAjustes
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp)
             )
+        }
+
+        item {
+            TituloSecao("Aparência")
+            Bloco {
+                LinhaComConteudo(Icons.Rounded.DarkMode, "Tema", "Automático usa o mesmo do celular.") {
+                    Fichas(Tema.entries.map { it to it.rotulo }, a.tema, { v -> acoes.mudar { it.copy(tema = v) } })
+                }
+            }
+        }
+
+        item {
+            TituloSecao("Som e ponto")
+            Bloco {
+                LinhaAjuste(
+                    Icons.Rounded.LibraryMusic,
+                    "Sons e alarmes do plantão",
+                    "Alarme do plantão: " + resumoAlarmes(a).replaceFirstChar { it.lowercase() },
+                    corIcone = Extras.cores.sinal,
+                    onClick = acoes.somPadrao
+                )
+                Divisoria()
+                LinhaAjuste(
+                    Icons.Rounded.Schedule,
+                    "App do ponto",
+                    appPontoNome ?: "Nenhum escolhido. O app abre sozinho quando o plantão começa.",
+                    onClick = acoes.appPonto
+                )
+            }
         }
 
         item {
@@ -80,7 +115,7 @@ fun AjustesTela(a: Ajustes, pendencias: Int, versao: String, acoes: AcoesAjustes
                 LinhaAjuste(
                     Icons.Rounded.NotificationsActive,
                     "Testar o alerta",
-                    "Toca o alerta da primeira regra ligada.",
+                    "Toca o som padrão do alerta, do jeito que vai tocar de verdade.",
                     corIcone = Extras.cores.sinal,
                     onClick = acoes.testar
                 )

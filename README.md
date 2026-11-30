@@ -13,17 +13,16 @@ para o alerta. Fora do plantão ele não faz nada.
 
 | Versão | Situação | Link |
 |---|---|---|
-| **3.0.0-beta.1** | Versão nova, em teste. Testada em computador e em emulador; falta a confirmação em celulares de verdade. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v3.0.0-beta.1) |
-| 1.0.0 | Versão anterior (por dentro, 2.5.0). | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v1.0.0) |
+| **4.0.0** | Versão oficial. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v4.0.0) |
 
 Todas as versões: https://github.com/pdrjsampaio/plantao-seguro/releases
 
 ## Instalar
 
-1. **Quem tem a v1.0.0 instalada precisa desinstalá-la antes.** Ela foi
-   assinada com uma chave de desenvolvimento diferente, e o Android não deixa
-   instalar a 3.0.0 por cima. Anote seus plantões antes: eles precisam ser
-   cadastrados de novo.
+1. **Quem tem uma versão anterior à 4.0.0** precisa desinstalar antes, porque a
+   assinatura mudou. Quem tem a 3.0.0 pode guardar uma cópia em Ajustes e
+   restaurar depois; quem tem a 1.0.0 precisa anotar os plantões. Da 4.0.0 em
+   diante é só tocar em Atualizar.
 2. Baixe o arquivo `.apk` da página da versão, no celular.
 3. Abra o arquivo. Se o Android pedir, permita instalar apps desta fonte
    (é o navegador ou o gerenciador de arquivos que você usou).
@@ -32,9 +31,9 @@ Todas as versões: https://github.com/pdrjsampaio/plantao-seguro/releases
 5. **Faça o teste com a tela bloqueada** (Ajustes > Diagnóstico > Testar
    bloqueado) antes de confiar num plantão de verdade.
 
-Para conferir que o arquivo é oficial: todas as versões a partir da 3.0.0 são
+Para conferir que o arquivo é oficial: todas as versões a partir da 4.0.0 são
 assinadas com o certificado SHA-256
-`F7:E8:77:22:7A:C1:5A:26:B8:8E:B9:75:F7:37:BD:BD:AB:4B:E0:66:2D:2E:FE:15:19:18:72:DC:56:63:53:73`
+`5E:DC:13:C0:82:22:BD:F4:D6:AE:50:89:6A:C3:0B:4D:54:2F:C8:F1:26:5C:3D:E4:89:94:94:3A:42:AE:64:77`
 (veja `assinatura/LEIA.md`).
 
 ## O que ele faz

@@ -27,7 +27,7 @@ class Grafo(context: Context) {
     val sirene = Sirene(context)
     val agendador = Agendador(context)
     val central = CentralDeAlertas(EfeitosAndroid(sirene, notificador, historico, agendador))
-    val coordenador = Coordenador(context, repo, historico, controleSom, central, notificador, agendador)
+    val coordenador = Coordenador(context, repo, historico, controleSom, central, notificador, agendador, escopo)
 
     init {
         sirene.aoTerminarSozinho = { central.tempoEsgotado() }

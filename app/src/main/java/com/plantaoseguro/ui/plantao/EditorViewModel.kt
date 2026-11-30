@@ -21,7 +21,9 @@ class EditorViewModel(private val grafo: Grafo, idInicial: String?) : ViewModel(
     private val existente: Plantao? = grafo.repo.dados.value.plantoes.firstOrNull { it.id == idInicial }
     val novo: Boolean = existente == null
 
-    private val _plantao = MutableStateFlow(existente ?: plantaoNovo())
+    private val _plantao = MutableStateFlow(
+        existente ?: plantaoNovo().let { if (idInicial == NOVO_SERVICO) comoServico(it) else it }
+    )
     val plantao: StateFlow<Plantao> = _plantao.asStateFlow()
 
     private val _erro = MutableStateFlow<String?>(null)
@@ -40,7 +42,7 @@ class EditorViewModel(private val grafo: Grafo, idInicial: String?) : ViewModel(
             return
         }
         viewModelScope.launch {
-            grafo.coordenador.salvarPlantao(p.copy(nome = p.nome.trim().ifEmpty { "Plantão" }))
+            grafo.coordenador.salvarPlantao(p.copy(nome = p.nome.trim().ifEmpty { if (p.servico) "Serviço" else "Plantão" }))
             aoTerminar()
         }
     }
@@ -70,6 +72,16 @@ class EditorViewModel(private val grafo: Grafo, idInicial: String?) : ViewModel(
     }
 
     companion object {
+        /** Id que pede um horário de serviço novo em vez de um plantão. */
+        const val NOVO_SERVICO = "servico"
+
+        /** Um horário de serviço: liga o som do celular, sem alertas nem alarme. */
+        fun comoServico(p: Plantao): Plantao = p.copy(
+            servico = true, tocarSirene = false, alarme = false, tipo = TipoAgenda.SEMANAL,
+            dias = setOf(1, 2, 3, 4, 5), inicioMin = 8 * 60, fimMin = 17 * 60,
+            tirarDoSilencioso = true, desligarNaoPerturbe = true
+        )
+
         fun validar(p: Plantao, agora: Long): String? = when (p.tipo) {
             TipoAgenda.SEMANAL -> if (p.dias.isEmpty()) "Escolha pelo menos um dia da semana." else null
             TipoAgenda.UNICO -> when {

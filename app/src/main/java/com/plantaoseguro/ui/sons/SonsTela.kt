@@ -1,5 +1,12 @@
 package com.plantaoseguro.ui.sons
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,8 +79,10 @@ fun SonsTela(
     doCelular: List<SomRef.Sistema>,
     acoes: AcoesSons
 ) {
+    // Nulo mostra tudo; senão, o nome do grupo.
+    var grupo by rememberSaveable { mutableStateOf<String?>(null) }
     Scaffold(
-        topBar = { BarraTopo("Som do alerta", acoes.voltar) },
+        topBar = { BarraTopo("Escolha o som", acoes.voltar) },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Button(
@@ -85,8 +94,11 @@ fun SonsTela(
         containerColor = MaterialTheme.colorScheme.background
     ) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            item {
+                Filtros(grupo) { grupo = it }
+            }
             item { Volume(volume, acoes.volume) }
-            for (cat in CategoriaSom.entries) {
+            for (cat in CategoriaSom.entries.filter { grupo == null || grupo == it.name }) {
                 item {
                     TituloSecao(cat.titulo)
                     Bloco {
@@ -105,7 +117,7 @@ fun SonsTela(
                     }
                 }
             }
-            item {
+            if (grupo == null || grupo == GRUPO_CELULAR) item {
                 TituloSecao("Do seu celular")
                 Bloco {
                     val arquivo = selecionado as? SomRef.Arquivo
@@ -143,12 +155,40 @@ fun SonsTela(
     }
 }
 
+private const val GRUPO_CELULAR = "celular"
+
+/** Grupos de sons numa faixa que desliza, para não procurar na lista inteira. */
+@Composable
+private fun Filtros(grupo: String?, onGrupo: (String?) -> Unit) {
+    val opcoes = buildList<Pair<String?, String>> {
+        add(null to "Todos")
+        CategoriaSom.entries.forEach { add(it.name to it.curto) }
+        add(GRUPO_CELULAR to "Do celular")
+    }
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        for ((valor, rotulo) in opcoes) {
+            FilterChip(
+                selected = grupo == valor,
+                onClick = { onGrupo(valor) },
+                label = { Text(rotulo) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        }
+    }
+}
+
 @Composable
 private fun Volume(volume: Int, onVolume: (Int) -> Unit) {
     var valor by remember(volume) { mutableFloatStateOf(volume.toFloat()) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Volume do alerta", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text("Volume", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text("${valor.roundToInt()}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
         Slider(
@@ -159,7 +199,7 @@ private fun Volume(volume: Int, onVolume: (Int) -> Unit) {
             steps = 8
         )
         Text(
-            "A prévia toca neste volume, no canal de alarme, como o alerta de verdade.",
+            "Toque num som para ouvir neste volume.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

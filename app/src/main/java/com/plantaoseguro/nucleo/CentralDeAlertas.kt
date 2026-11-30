@@ -1,5 +1,6 @@
 package com.plantaoseguro.nucleo
 
+import com.plantaoseguro.modelo.MomentoPlantao
 import com.plantaoseguro.modelo.Nivel
 import com.plantaoseguro.modelo.QuandoVale
 import com.plantaoseguro.modelo.TipoEvento
@@ -27,8 +28,24 @@ data class AlertaAtivo(
     val teste: Boolean = false,
     val insistencias: Int = 0,
     /** Alerta de regra que só vale no plantão (para quando o plantão acaba). */
-    val soNoPlantao: Boolean = true
-)
+    val soNoPlantao: Boolean = true,
+    /** Preenchido quando não é mensagem: é o alarme de começo ou fim de plantão. */
+    val momento: MomentoPlantao? = null,
+    /** Frase do alarme de começo ou fim ("Vai até amanhã às 07:00."). */
+    val detalhe: String? = null,
+    /** App do ponto que abre quando a pessoa para este alarme. */
+    val pontoNome: String? = null,
+    /** O alarme é de horário de serviço, não de plantão. */
+    val servico: Boolean = false
+) {
+    /** "Plantão começou", "Serviço terminou"... Nulo se não é alarme de começo ou fim. */
+    val tituloMomento: String? get() = momento?.let {
+        (if (servico) "Serviço " else "Plantão ") + if (it == MomentoPlantao.COMECO) "começou" else "terminou"
+    }
+
+    /** Teste ou alarme de começo/fim: uma mensagem de verdade passa na frente. */
+    val cedeParaMensagem: Boolean get() = teste || momento != null
+}
 
 /** Por que a notificação de origem sumiu, traduzido dos motivos do Android. */
 enum class MotivoRemocao(val texto: String) {
@@ -75,6 +92,10 @@ class CentralDeAlertas(
 
     private var proximoId = 1L
 
+    /** Último alarme de plantão que a pessoa parou querendo o ponto (não conta o que parou sozinho). */
+    var ultimoAlarmeParado = 0L
+        private set
+
     /** Uma notificação virou alerta. Devolve true se há som/vibração acontecendo. */
     fun disparar(
         d: Decisao.Alertar,
@@ -84,7 +105,7 @@ class CentralDeAlertas(
     ): Boolean {
         val agora = relogio()
         val atual = _tocando.value
-        if (atual != null && !atual.teste) {
+        if (atual != null && !atual.cedeParaMensagem) {
             // Um alarme por vez: a mensagem nova soma no alerta que já está tocando.
             _tocando.value = atual.copy(chaves = atual.chaves + (n.chave to n.quando), quantidade = atual.quantidade + 1)
             efeitos.renovar(atual.toque)
@@ -106,7 +127,7 @@ class CentralDeAlertas(
             id = proximoId++,
             regraId = d.regra.id,
             regraNome = d.regra.nome,
-            toque = d.regra.toque,
+            toque = d.toque,
             pacote = n.pacote,
             appNome = appNome,
             chaves = mapOf(n.chave to n.quando) + (pendente?.chaves ?: emptyMap()),
@@ -142,7 +163,7 @@ class CentralDeAlertas(
     }
 
     private fun agendarInsistenciaSePreciso(d: Decisao.Alertar, n: Recebida, agora: Long) {
-        val min = d.regra.toque.insistirMin
+        val min = d.toque.insistirMin
         if (min > 0 && !d.chamada) efeitos.agendarInsistencia(n.chave, n.pacote, agora + min * 60_000L)
     }
 
@@ -167,9 +188,18 @@ class CentralDeAlertas(
     }
 
     /** Você confirmou que viu: para o som e marca as mensagens como vistas. */
-    fun confirmar(como: String): Boolean {
+    fun confirmar(como: String, abrirPonto: Boolean = true): Boolean {
         val tocando = _tocando.value
         val pendente = _pendente.value
+        if (tocando?.momento != null) {
+            // Parar o alarme de começo ou fim não confirma mensagem nenhuma.
+            if (abrirPonto) ultimoAlarmeParado = tocando.id
+            efeitos.parar()
+            efeitos.limparAlerta()
+            _tocando.value = null
+            efeitos.registrar(TipoEvento.SISTEMA, Nivel.INFO, "Alarme do plantão parado", "$como.")
+            return true
+        }
         val alerta = tocando ?: pendente ?: return false
         if (tocando != null) {
             efeitos.parar()
@@ -201,6 +231,7 @@ class CentralDeAlertas(
         val alerta = _tocando.value ?: return
         _tocando.value = null
         efeitos.limparAlerta()
+        if (alerta.momento != null) return
         if (alerta.teste) {
             efeitos.registrar(TipoEvento.TESTE, Nivel.OK, "Teste concluído", "O som tocou até o fim.")
             return
@@ -251,7 +282,7 @@ class CentralDeAlertas(
 
     /** Toca um alerta de teste com o toque de uma regra. */
     fun testar(toque: Toque, nomeRegra: String): Boolean {
-        _tocando.value?.let { if (!it.teste) return false }
+        _tocando.value?.let { if (!it.cedeParaMensagem) return false }
         if (_tocando.value != null) {
             efeitos.parar()
             _tocando.value = null
@@ -271,6 +302,45 @@ class CentralDeAlertas(
             if (ok) "Teste do alerta: tocou" else "Teste do alerta: não tocou",
             "Regra $nomeRegra."
         )
+        return ok
+    }
+
+    /**
+     * Alarme de começo ou fim de plantão. Nunca passa por cima de um alerta de
+     * mensagem: nesse caso devolve false e fica só a notificação.
+     */
+    fun avisarPlantao(
+        momento: MomentoPlantao,
+        plantaoNome: String,
+        detalhe: String,
+        toque: Toque,
+        teste: Boolean = false,
+        pontoNome: String? = null,
+        servico: Boolean = false
+    ): Boolean {
+        val atual = _tocando.value
+        if (atual != null && !atual.cedeParaMensagem) return false
+        if (atual != null) {
+            efeitos.parar()
+            _tocando.value = null
+        }
+        val alerta = AlertaAtivo(
+            id = proximoId++, regraId = "plantao", regraNome = plantaoNome, toque = toque,
+            pacote = null, appNome = null, chaves = emptyMap(), quantidade = 1, inicio = relogio(),
+            plantaoNome = plantaoNome, teste = teste, soNoPlantao = false, momento = momento, detalhe = detalhe,
+            pontoNome = pontoNome, servico = servico
+        )
+        val ok = efeitos.tocar(toque, alerta)
+        if (ok) {
+            _tocando.value = alerta
+            efeitos.mostrarAlerta(alerta)
+        } else {
+            efeitos.limparAlerta()
+            efeitos.registrar(
+                TipoEvento.PROBLEMA, Nivel.ERRO, "O alarme do plantão não conseguiu tocar",
+                "Confira o som escolhido na aba Sons."
+            )
+        }
         return ok
     }
 

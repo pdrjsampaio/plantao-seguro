@@ -1,5 +1,7 @@
 package com.plantaoseguro.agenda
 
+import org.junit.Assert.assertFalse
+import com.plantaoseguro.modelo.MomentoPlantao
 import com.plantaoseguro.modelo.Plantao
 import com.plantaoseguro.modelo.Pulo
 import com.plantaoseguro.modelo.TipoAgenda
@@ -12,6 +14,16 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 class AgendaTest {
+
+    @Test
+    fun ponto_abre_no_comeco_e_no_fim_so_com_app_escolhido() {
+        val p = Plantao(id = "p", nome = "P")
+        assertTrue(Agenda.abrePonto(p, MomentoPlantao.COMECO, "app"))
+        assertTrue(Agenda.abrePonto(p, MomentoPlantao.FIM, "app"))
+        assertFalse(Agenda.abrePonto(p, MomentoPlantao.COMECO, null))
+        assertFalse(Agenda.abrePonto(p.copy(abrirPonto = false), MomentoPlantao.COMECO, "app"))
+        assertFalse(Agenda.abrePonto(p.copy(pontoSaida = false), MomentoPlantao.FIM, "app"))
+    }
 
     private val sp: ZoneId = ZoneId.of("America/Sao_Paulo")
 
@@ -144,5 +156,90 @@ class AgendaTest {
         assertEquals(1, ativas.size)
         // Noite com uma hora a menos: 7 h em vez de 8 h.
         assertEquals(7L * 3_600_000L, ativas[0].fim - ativas[0].inicio)
+    }
+
+    // ------------------------------------------------------------ lembrete do ponto
+
+    private val comPonto = noturno.copy(lembrarPonto = true, pontoAntesMin = 10)
+
+    @Test
+    fun `lembrete de ponto na entrada com antecedencia e na saida`() {
+        val l = Agenda.lembretesPonto(listOf(comPonto), ms(13, 0), ms(14, 0), sp, emptyList())
+        // Terça: saída às 07:00 (do plantão de segunda) e entrada às 18:50.
+        assertEquals(
+            listOf(ms(13, 7) to MomentoPonto.SAIDA, ms(13, 18, 50) to MomentoPonto.ENTRADA),
+            l.map { it.quando to it.momento }
+        )
+    }
+
+    @Test
+    fun `sem aviso de saida quando desligado e nada em plantao sem ponto`() {
+        val semSaida = comPonto.copy(pontoSaida = false)
+        val l = Agenda.lembretesPonto(listOf(semSaida, diurno), ms(13, 0), ms(14, 0), sp, emptyList())
+        assertEquals(listOf(ms(13, 18, 50)), l.map { it.quando })
+    }
+
+    @Test
+    fun `folga nao tem lembrete de ponto`() {
+        val pulos = listOf(Pulo("noite", ms(13, 19)))
+        assertTrue(Agenda.lembretesPonto(listOf(comPonto), ms(13, 12), ms(14, 12), sp, pulos).isEmpty())
+    }
+
+    @Test
+    fun `proximo lembrete de ponto`() {
+        assertEquals(ms(13, 18, 50), Agenda.proximoLembretePonto(listOf(comPonto), ms(13, 8), sp, emptyList()))
+        // No exato horário de um aviso, o próximo é o seguinte.
+        assertEquals(ms(14, 7), Agenda.proximoLembretePonto(listOf(comPonto), ms(13, 18, 50), sp, emptyList()))
+        // Plantão de uma vez daqui a um mês.
+        val mutirao = Plantao(
+            id = "m", nome = "Mutirão", tipo = TipoAgenda.UNICO, inicioMs = ms(14, 8, mes = 11), fimMs = ms(14, 18, mes = 11),
+            lembrarPonto = true, pontoAntesMin = 0
+        )
+        assertEquals(mutirao.inicioMs, Agenda.proximoLembretePonto(listOf(mutirao), ms(14, 0), sp, emptyList()))
+        assertNull(Agenda.proximoLembretePonto(listOf(noturno), ms(13, 8), sp, emptyList()))
+    }
+
+    @Test
+    fun `comecar agora nao lembra de ponto`() {
+        val rapido = Plantao(
+            id = "r", nome = "Agora", tipo = TipoAgenda.UNICO, inicioMs = ms(13, 10), fimMs = ms(13, 22),
+            rapido = true, lembrarPonto = true
+        )
+        assertTrue(Agenda.lembretesPonto(listOf(rapido), ms(13, 0), ms(14, 0), sp, emptyList()).isEmpty())
+    }
+
+    // ------------------------------------------------------------ alarme de começo e fim
+
+    private val alarmeInicio = 1_790_000_000_000L
+    private val alarmeOcorrencia = Ocorrencia(
+        Plantao(id = "a", nome = "A", tipo = TipoAgenda.UNICO, inicioMs = alarmeInicio, fimMs = alarmeInicio + 3_600_000L),
+        alarmeInicio, alarmeInicio + 3_600_000L
+    )
+
+    @Test
+    fun `alarme de comeco e de fim tocam na hora e ate dez minutos depois`() {
+        val o = alarmeOcorrencia
+        assertEquals(listOf(MomentoPlantao.COMECO to o), Agenda.alarmesDevidos(listOf(o), emptyList(), o.inicio, emptyList()))
+        assertEquals(listOf(MomentoPlantao.FIM to o), Agenda.alarmesDevidos(emptyList(), listOf(o), o.fim + 9 * 60_000L, emptyList()))
+        assertTrue(Agenda.alarmesDevidos(listOf(o), emptyList(), o.inicio + 11 * 60_000L, emptyList()).isEmpty())
+        // Encerrado antes da hora: o fim ainda está no futuro.
+        assertTrue(Agenda.alarmesDevidos(emptyList(), listOf(o), o.fim - 60_000L, emptyList()).isEmpty())
+    }
+
+    @Test
+    fun `comecar agora nao toca alarme de comeco e folga nao toca alarme de fim`() {
+        val o = alarmeOcorrencia
+        val rapida = o.copy(plantao = o.plantao.copy(rapido = true))
+        assertTrue(Agenda.alarmesDevidos(listOf(rapida), emptyList(), o.inicio, emptyList()).isEmpty())
+        assertTrue(Agenda.alarmesDevidos(emptyList(), listOf(o), o.fim, listOf(Pulo("a", o.inicio))).isEmpty())
+    }
+
+    @Test
+    fun `ocorrencia volta pela chave e some se o plantao foi desligado`() {
+        val o = alarmeOcorrencia
+        val z = java.time.ZoneId.of("America/Sao_Paulo")
+        assertEquals(o, Agenda.ocorrenciaDaChave(listOf(o.plantao), o.chave, z))
+        assertEquals(null, Agenda.ocorrenciaDaChave(listOf(o.plantao.copy(ligado = false)), o.chave, z))
+        assertEquals(null, Agenda.ocorrenciaDaChave(emptyList(), o.chave, z))
     }
 }

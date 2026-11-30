@@ -22,8 +22,8 @@ android {
         applicationId = "com.plantaoseguro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 300
-        versionName = "3.0.0-beta.1"
+        versionCode = 400
+        versionName = "4.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

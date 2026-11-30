@@ -17,7 +17,7 @@ class PararActivity : Activity() {
         val grafo = (application as PlantaoApp).grafo
         val alerta = grafo.central.tocando.value ?: grafo.central.pendente.value
         grafo.central.confirmar("Você tocou na notificação do alerta")
-        if (alerta != null && !alerta.teste) {
+        if (alerta != null && !alerta.cedeParaMensagem) {
             val abriu = SentinelaService.abrirConversa(this, alerta.chaves.keys.reversed())
             if (!abriu) alerta.pacote?.let { Apps.abrir(this, it) }
         }

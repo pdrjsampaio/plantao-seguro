@@ -54,8 +54,13 @@ fun AlarmeTela(
     onParar: () -> Unit,
     onAbrir: (() -> Unit)?,
     onSilenciar: (() -> Unit)?,
-    animar: Boolean = true
+    animar: Boolean = true,
+    onSoParar: () -> Unit = onParar
 ) {
+    if (alerta.momento != null) {
+        AlarmePlantaoTela(alerta, volumePara, onParar, onSoParar, animar)
+        return
+    }
     val transicao = rememberInfiniteTransition(label = "alarme")
     val pulso by transicao.animateFloat(
         initialValue = 0f,
@@ -65,6 +70,7 @@ fun AlarmeTela(
     )
     val p = if (animar) pulso else 0.5f
     val topo = lerp(Color(0xFF5C0A10), Color(0xFF9E1219), p)
+    val base = Color(0xFF1A0608)
     val titulo = when {
         alerta.teste -> "Teste do alerta"
         alerta.chamada -> "Chamada de trabalho"
@@ -80,7 +86,7 @@ fun AlarmeTela(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(topo, Color(0xFF1A0608))))
+            .background(Brush.verticalGradient(listOf(topo, base)))
     ) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 28.dp, vertical = 24.dp),

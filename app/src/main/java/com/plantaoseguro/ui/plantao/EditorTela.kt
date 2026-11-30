@@ -1,5 +1,10 @@
 package com.plantaoseguro.ui.plantao
 
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.MusicNote
+import com.plantaoseguro.ui.comum.LinhaExpandir
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +27,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
@@ -74,6 +83,7 @@ import com.plantaoseguro.ui.comum.BarraTopo
 import com.plantaoseguro.ui.comum.Bloco
 import com.plantaoseguro.ui.comum.Divisoria
 import com.plantaoseguro.ui.comum.Fichas
+import com.plantaoseguro.ui.comum.LinhaAjuste
 import com.plantaoseguro.ui.comum.LinhaComConteudo
 import com.plantaoseguro.ui.comum.LinhaInterruptor
 import com.plantaoseguro.ui.comum.TituloSecao
@@ -93,14 +103,13 @@ private class Modelo(val nome: String, val aplicar: (Plantao) -> Plantao)
 private val MODELOS = listOf(
     Modelo("Plantão noturno") { it.copy(nome = "Plantão noturno", tipo = TipoAgenda.SEMANAL, dias = setOf(1, 2, 3, 4, 5), inicioMin = 19 * 60, fimMin = 7 * 60, tocarSirene = true) },
     Modelo("Sobreaviso") { it.copy(nome = "Sobreaviso", tipo = TipoAgenda.SEMANAL, dias = (1..7).toSet(), inicioMin = 18 * 60, fimMin = 8 * 60, tocarSirene = true) },
-    Modelo("Fim de semana") { it.copy(nome = "Fim de semana", tipo = TipoAgenda.SEMANAL, dias = setOf(6, 7), inicioMin = 8 * 60, fimMin = 8 * 60, tocarSirene = true) },
-    Modelo("Expediente") {
-        it.copy(
-            nome = "Expediente", tipo = TipoAgenda.SEMANAL, dias = setOf(1, 2, 3, 4, 5),
-            inicioMin = 7 * 60 + 50, fimMin = 17 * 60, tocarSirene = false,
-            tirarDoSilencioso = true, vigiarVolume = true, aoTerminar = AoTerminar.MANTER
-        )
-    }
+    Modelo("Fim de semana") { it.copy(nome = "Fim de semana", tipo = TipoAgenda.SEMANAL, dias = setOf(6, 7), inicioMin = 8 * 60, fimMin = 8 * 60, tocarSirene = true) }
+)
+
+private val MODELOS_SERVICO = listOf(
+    Modelo("Dia todo") { it.copy(nome = "Serviço", dias = setOf(1, 2, 3, 4, 5), inicioMin = 8 * 60, fimMin = 17 * 60) },
+    Modelo("Manhã") { it.copy(nome = "Manhã", dias = setOf(1, 2, 3, 4, 5), inicioMin = 7 * 60, fimMin = 13 * 60) },
+    Modelo("Tarde") { it.copy(nome = "Tarde", dias = setOf(1, 2, 3, 4, 5), inicioMin = 13 * 60, fimMin = 19 * 60) }
 )
 private val NOMES_DIAS = listOf("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
 
@@ -113,16 +122,28 @@ fun EditorTela(
     onMudar: ((Plantao) -> Plantao) -> Unit,
     onSalvar: () -> Unit,
     onExcluir: () -> Unit,
-    onVoltar: () -> Unit
+    onVoltar: () -> Unit,
+    appPontoNome: String? = null,
+    onEscolherAppPonto: () -> Unit = {},
+    resumoAlarmes: String = "",
+    onAlarmes: () -> Unit = {}
 ) {
+    var mais by rememberSaveable { mutableStateOf(false) }
     var confirmarExclusao by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
-            BarraTopo(if (novo) "Novo plantão" else "Editar plantão", onVoltar) {
+            BarraTopo(
+                when {
+                    p.servico -> if (novo) "Novo horário de serviço" else "Editar horário de serviço"
+                    novo -> "Novo plantão"
+                    else -> "Editar plantão"
+                },
+                onVoltar
+            ) {
                 if (!novo) {
                     IconButton(onClick = { confirmarExclusao = true }) {
-                        Icon(Icons.Rounded.Delete, contentDescription = "Excluir plantão")
+                        Icon(Icons.Rounded.Delete, contentDescription = if (p.servico) "Excluir horário de serviço" else "Excluir plantão")
                     }
                 }
             }
@@ -139,7 +160,7 @@ fun EditorTela(
                         )
                     }
                     Button(onClick = onSalvar, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Text(if (novo) "Salvar plantão" else "Salvar alterações")
+                        Text(if (!novo) "Salvar alterações" else if (p.servico) "Salvar horário" else "Salvar plantão")
                     }
                 }
             }
@@ -154,11 +175,19 @@ fun EditorTela(
                 .padding(bottom = 24.dp)
         ) {
             Column(Modifier.padding(horizontal = 20.dp)) {
+                if (p.servico) {
+                    Text(
+                        "O celular sai do mudo e do Não Perturbe nesse horário. O alarme de mensagens fica desligado, mas você pode ligar em Avisos.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                }
                 OutlinedTextField(
                     value = p.nome,
                     onValueChange = { v -> onMudar { it.copy(nome = v.take(40)) } },
                     label = { Text("Nome") },
-                    placeholder = { Text("Ex.: Sobreaviso noturno") },
+                    placeholder = { Text(if (p.servico) "Ex.: Serviço" else "Ex.: Sobreaviso noturno") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth()
@@ -168,7 +197,7 @@ fun EditorTela(
                         Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        MODELOS.forEach { m ->
+                        (if (p.servico) MODELOS_SERVICO else MODELOS).forEach { m ->
                             AssistChip(onClick = { onMudar(m.aplicar) }, label = { Text(m.nome) })
                         }
                     }
@@ -211,64 +240,100 @@ fun EditorTela(
                 if (p.tipo == TipoAgenda.SEMANAL) Semanal(p, onMudar) else Unico(p, onMudar)
             }
 
-            TituloSecao("Durante o plantão")
+            if (p.servico) {
+                TituloSecao("Som do celular")
+                SomDoCelular(p, onMudar)
+                TituloSecao("Quando terminar")
+                AoTerminarBloco(p, onMudar)
+            }
+
+            TituloSecao(if (p.servico) "Avisos" else "Durante o plantão")
             Bloco {
                 LinhaInterruptor(
                     Icons.Rounded.NotificationsActive,
-                    "Ligar os alertas",
-                    "As regras de alerta \"no plantão\" valem neste horário.",
+                    "Alarme de mensagens",
+                    "Toca quando chegar mensagem de trabalho nesse horário.",
                     p.tocarSirene,
                     { v -> onMudar { it.copy(tocarSirene = v) } },
                     corIcone = Extras.cores.sinal
                 )
                 Divisoria()
                 LinhaInterruptor(
-                    Icons.AutoMirrored.Rounded.VolumeUp,
-                    "Tirar do silencioso",
-                    "O toque normal do celular também volta a soar.",
-                    p.tirarDoSilencioso,
-                    { v -> onMudar { it.copy(tirarDoSilencioso = v) } }
+                    Icons.Rounded.Alarm,
+                    "Alarme de começo e fim",
+                    "Opcional. Toca um alarme na hora de começar e de terminar.",
+                    p.alarme,
+                    { v -> onMudar { it.copy(alarme = v) } }
                 )
-                Divisoria()
-                LinhaInterruptor(
-                    Icons.Rounded.DoNotDisturbOn,
-                    "Desligar o Não Perturbe",
-                    "Para nada bloquear os avisos de trabalho.",
-                    p.desligarNaoPerturbe,
-                    { v -> onMudar { it.copy(desligarNaoPerturbe = v) } }
-                )
-                Divisoria()
-                LinhaInterruptor(
-                    Icons.Rounded.Hearing,
-                    "Vigiar o volume",
-                    "Se você baixar o volume do toque, o app pergunta por quanto tempo manter.",
-                    p.vigiarVolume,
-                    { v -> onMudar { it.copy(vigiarVolume = v) } }
-                )
-                if (p.vigiarVolume) {
-                    LinhaComConteudo(Icons.AutoMirrored.Rounded.VolumeUp, "Volume mínimo", "Abaixo disso o app pergunta.") {
-                        Fichas(
-                            listOf(40 to "40%", 55 to "55%", 70 to "70%", 85 to "85%", 100 to "100%"),
-                            p.volumeMinimo,
-                            { v -> onMudar { it.copy(volumeMinimo = v) } }
-                        )
-                    }
+                if (p.alarme) {
+                    Divisoria()
+                    LinhaAjuste(
+                        Icons.Rounded.MusicNote,
+                        "Sons do alarme",
+                        "$resumoAlarmes Toque para trocar ou desligar um deles.",
+                        onClick = onAlarmes
+                    )
                 }
             }
 
-            TituloSecao("Quando o plantão terminar")
+            TituloSecao("Ponto")
             Bloco {
-                OpcaoFim(
-                    "Voltar o som como estava",
-                    "Se o celular estava no silencioso antes, volta para o silencioso.",
-                    p.aoTerminar == AoTerminar.RESTAURAR
-                ) { onMudar { it.copy(aoTerminar = AoTerminar.RESTAURAR) } }
+                LinhaAjuste(
+                    Icons.Rounded.Apps,
+                    "App do ponto",
+                    appPontoNome ?: "Opcional. Escolha o app que você usa para bater o ponto.",
+                    onClick = onEscolherAppPonto
+                )
+                if (appPontoNome != null) {
+                    Divisoria()
+                    LinhaInterruptor(
+                        Icons.AutoMirrored.Rounded.OpenInNew,
+                        "Abrir o app sozinho",
+                        "Na hora de começar. Se o alarme estiver tocando, abre quando você parar.",
+                        p.abrirPonto,
+                        { v -> onMudar { it.copy(abrirPonto = v) } }
+                    )
+                }
                 Divisoria()
-                OpcaoFim(
-                    "Deixar o som ligado",
-                    "Só desliga a sirene. O resto fica como estiver.",
-                    p.aoTerminar == AoTerminar.MANTER
-                ) { onMudar { it.copy(aoTerminar = AoTerminar.MANTER) } }
+                LinhaInterruptor(
+                    Icons.Rounded.Schedule,
+                    "Lembrar antes de começar",
+                    "Um aviso antes da hora, para não esquecer do ponto.",
+                    p.lembrarPonto,
+                    { v -> onMudar { it.copy(lembrarPonto = v) } }
+                )
+                if (p.lembrarPonto) {
+                    LinhaComConteudo(Icons.AutoMirrored.Rounded.Login, "Quanto antes", "Tempo antes do início.") {
+                        Fichas(
+                            listOf(0 to "Na hora", 5 to "5 min", 10 to "10 min", 15 to "15 min", 30 to "30 min"),
+                            p.pontoAntesMin,
+                            { v -> onMudar { it.copy(pontoAntesMin = v) } }
+                        )
+                    }
+                }
+                if (p.lembrarPonto || (appPontoNome != null && p.abrirPonto)) {
+                    Divisoria()
+                    LinhaInterruptor(
+                        Icons.AutoMirrored.Rounded.Logout,
+                        "Também na saída",
+                        "Na hora de terminar, ou quando você encerra antes.",
+                        p.pontoSaida,
+                        { v -> onMudar { it.copy(pontoSaida = v) } }
+                    )
+                }
+            }
+
+            if (!p.servico) {
+                TituloSecao("Som do celular")
+                Bloco {
+                    LinhaExpandir("Mais opções", "Silencioso, Não Perturbe, volume e o que fazer no fim.", mais) { mais = !mais }
+                }
+                if (mais) {
+                    Spacer(Modifier.height(12.dp))
+                    SomDoCelular(p, onMudar)
+                    TituloSecao("Quando o plantão terminar")
+                    AoTerminarBloco(p, onMudar)
+                }
             }
         }
     }
@@ -276,8 +341,13 @@ fun EditorTela(
     if (confirmarExclusao) {
         AlertDialog(
             onDismissRequest = { confirmarExclusao = false },
-            title = { Text("Excluir este plantão?") },
-            text = { Text("\"${p.nome.ifBlank { "Plantão" }}\" sai da escala e a sirene deixa de tocar nesses horários.") },
+            title = { Text(if (p.servico) "Excluir este horário?" else "Excluir este plantão?") },
+            text = {
+                Text(
+                    if (p.servico) "\"${p.nome.ifBlank { "Serviço" }}\" sai da escala e o app deixa de mexer no som nesses horários."
+                    else "\"${p.nome.ifBlank { "Plantão" }}\" sai da escala e a sirene deixa de tocar nesses horários."
+                )
+            },
             confirmButton = {
                 TextButton(onClick = { confirmarExclusao = false; onExcluir() }) {
                     Text("Excluir", color = MaterialTheme.colorScheme.error)
@@ -288,8 +358,66 @@ fun EditorTela(
     }
 }
 
+/** Silencioso, Não Perturbe e volume. */
 @Composable
-private fun Semanal(p: Plantao, onMudar: ((Plantao) -> Plantao) -> Unit) {
+fun SomDoCelular(p: Plantao, onMudar: ((Plantao) -> Plantao) -> Unit) {
+                Bloco {
+                    LinhaInterruptor(
+                        Icons.AutoMirrored.Rounded.VolumeUp,
+                        "Tirar do silencioso",
+                        "O toque do celular volta a funcionar.",
+                        p.tirarDoSilencioso,
+                        { v -> onMudar { it.copy(tirarDoSilencioso = v) } }
+                    )
+                    Divisoria()
+                    LinhaInterruptor(
+                        Icons.Rounded.DoNotDisturbOn,
+                        "Desligar o Não Perturbe",
+                        "As notificações voltam a tocar.",
+                        p.desligarNaoPerturbe,
+                        { v -> onMudar { it.copy(desligarNaoPerturbe = v) } }
+                    )
+                    Divisoria()
+                    LinhaInterruptor(
+                        Icons.Rounded.Hearing,
+                        "Vigiar o volume",
+                        "Se você baixar o volume do toque, o app pergunta por quanto tempo manter.",
+                        p.vigiarVolume,
+                        { v -> onMudar { it.copy(vigiarVolume = v) } }
+                    )
+                    if (p.vigiarVolume) {
+                        LinhaComConteudo(Icons.AutoMirrored.Rounded.VolumeUp, "Volume mínimo", "Abaixo disso o app pergunta.") {
+                            Fichas(
+                                listOf(40 to "40%", 55 to "55%", 70 to "70%", 85 to "85%", 100 to "100%"),
+                                p.volumeMinimo,
+                                { v -> onMudar { it.copy(volumeMinimo = v) } }
+                            )
+                        }
+                    }
+                }
+
+}
+
+@Composable
+private fun AoTerminarBloco(p: Plantao, onMudar: ((Plantao) -> Plantao) -> Unit) {
+                Bloco {
+                    OpcaoFim(
+                        "Voltar o som como estava",
+                        "Se o celular estava no silencioso antes, volta para o silencioso.",
+                        p.aoTerminar == AoTerminar.RESTAURAR
+                    ) { onMudar { it.copy(aoTerminar = AoTerminar.RESTAURAR) } }
+                    Divisoria()
+                    OpcaoFim(
+                        "Deixar o som ligado",
+                        "O som do celular continua como estiver.",
+                        p.aoTerminar == AoTerminar.MANTER
+                    ) { onMudar { it.copy(aoTerminar = AoTerminar.MANTER) } }
+                }
+}
+
+/** Dias da semana, começo e fim. */
+@Composable
+fun Semanal(p: Plantao, onMudar: ((Plantao) -> Plantao) -> Unit) {
     var editando by remember { mutableStateOf<String?>(null) }
 
     Text("Dias", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

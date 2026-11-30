@@ -1,5 +1,6 @@
 package com.plantaoseguro.servico
 
+import com.plantaoseguro.ui.tema.temaEscuro
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -31,8 +32,9 @@ class EscolhaVolumeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val minimo = intent.getIntExtra(EXTRA_MINIMO, 70)
+        val tema = grafo.repo.dados.value.ajustes.tema
         setContent {
-            PlantaoTema {
+            PlantaoTema(temaEscuro(tema)) {
                 Dialog(onDismissRequest = { finish() }) {
                     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface) {
                         Column(Modifier.padding(24.dp)) {

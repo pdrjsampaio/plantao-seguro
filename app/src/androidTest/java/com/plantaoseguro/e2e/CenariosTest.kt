@@ -176,7 +176,7 @@ class CenariosTest {
     private val tocando get() = g.central.tocando.value
 
     private val regraBase = Regra(
-        id = "e2e", nome = "Teste E2E", apps = setOf(SIM),
+        id = "e2e", nome = "Teste E2E", apps = setOf(SIM), somProprio = true,
         toque = Toque(som = SomRef.Embutido("curto_ping"), volume = 10, duracaoSeg = 60, vibracao = Vibracao.NENHUMA)
     )
 

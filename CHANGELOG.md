@@ -3,11 +3,37 @@
 As versões seguem `MAIOR.MENOR.CORREÇÃO`. O APK v1.0.0 publicado em
 Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 
-## 3.0.0-beta.1 — versão de teste
+## 4.0.0
 
-Reescrita completa a partir da auditoria da 2.5.0. É uma versão de teste:
-a v1.0.0 continua sendo a versão principal até a 3.0.0 ser confirmada em
-celulares de verdade.
+**Atenção na instalação:** a assinatura do app mudou. Quem tem uma versão
+anterior precisa desinstalá-la uma vez antes de instalar a 4.0.0.
+
+- **Alarme de começo e de fim do plantão**, em tela cheia, cada um com seu som,
+  volume, vibração e duração. Dá para desligar cada um. Mensagem de trabalho
+  sempre passa na frente.
+- **Aba Sons:** os três sons do app (mensagem, começo e fim) num lugar só, com
+  ouvir e trocar na hora.
+- **Primeira configuração refeita**, em 7 passos, com "Mais opções" para a
+  lista completa de apps e de sons, e guia das configurações restritas.
+- **Modo claro, modo escuro ou igual ao celular**, em Ajustes e na primeira
+  configuração.
+- **Horário de serviço** (opcional): na hora, tira do silencioso e do Não
+  Perturbe, sem ligar os alertas de plantão.
+- **App do ponto abre sozinho** no começo e no fim, ou quando você para o
+  alarme. Usa a permissão opcional "Aparecer sobre outros apps".
+- Alarme de começo e fim com tela e sons novos; dá para desligar por plantão.
+- Aba Alertas sem a parte de som (fica na aba Sons).
+- **80 sons** (eram 22), com filtro por grupo: novos grupos para começar, para
+  terminar e para despertar com calma.
+- Som padrão do app e som próprio por regra.
+- Lembrete antes de bater o ponto.
+- Telas mais simples: opções menos usadas ficam em "Mais opções".
+- Corrigido: letras pretas nos primeiros passos com o celular no tema escuro.
+- Abertura do app com a sirene, sem tela em branco.
+
+## 3.0.0
+
+Reescrita completa a partir da auditoria da 2.5.0.
 
 **Atenção na instalação:** a v1.0.0 foi assinada com uma chave de
 desenvolvimento que não está disponível. A 3.0.0 usa a chave definitiva do
