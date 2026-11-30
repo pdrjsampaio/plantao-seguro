@@ -29,7 +29,7 @@ jobs:
     env:
       PS_CHAVE: ${{ secrets.PS_CHAVE }}
       TAG: ${{ github.event.release.tag_name }}
-      CERT_ESPERADO: f7e877227ac15a26b88eb975f737bdbdab4be0662d2efe15191872dc56635373
+      CERT_ESPERADO: 5edc13c08222bdf4d6ae50896ac30b4d542fc8f1265c3de48994943a42ae6477
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4

@@ -5,6 +5,9 @@ Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 
 ## 4.0.0
 
+**Atenção na instalação:** a assinatura do app mudou. Quem tem uma versão
+anterior precisa desinstalá-la uma vez antes de instalar a 4.0.0.
+
 - **Alarme de começo e de fim do plantão**, em tela cheia, cada um com seu som,
   volume, vibração e duração. Dá para desligar cada um. Mensagem de trabalho
   sempre passa na frente.

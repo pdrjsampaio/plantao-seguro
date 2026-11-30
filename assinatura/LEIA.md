@@ -27,10 +27,10 @@ Nada além disso vai para o repositório: o `.gitignore` bloqueia `*.jks`,
 ## Certificado de produção
 
 - Titular: `CN=Plantao Seguro, O=Plantao Seguro, C=BR`
-- Válido até 2126
-- SHA-256: `F7:E8:77:22:7A:C1:5A:26:B8:8E:B9:75:F7:37:BD:BD:AB:4B:E0:66:2D:2E:FE:15:19:18:72:DC:56:63:53:73`
+- Válido por 100 anos (criada em 29/11/2026)
+- SHA-256: `5E:DC:13:C0:82:22:BD:F4:D6:AE:50:89:6A:C3:0B:4D:54:2F:C8:F1:26:5C:3D:E4:89:94:94:3A:42:AE:64:77`
 
-Qualquer APK oficial do Plantão Seguro a partir da 3.0.0 tem esse
+Qualquer APK oficial do Plantão Seguro a partir da 4.0.0 tem esse
 certificado. Para conferir: `apksigner verify --print-certs arquivo.apk`.
 
 ## Recuperar a chave (por exemplo, para compilar em outro computador)
@@ -44,9 +44,9 @@ Guarde a senha fora do GitHub também (um gerenciador de senhas, por exemplo).
 Se ela for perdida, não há como gerar novas versões que atualizem por cima
 das instaladas: todo mundo teria de desinstalar e instalar de novo.
 
-## A versão 1.0.0
+## Versões anteriores
 
-O APK v1.0.0 foi assinado com a chave de depuração do computador onde foi
-compilado (SHA-256 `E2:73:A8:BC:…:4D:49`). Como essa chave não está disponível,
-a 3.0.0 usa a chave de produção acima, e quem tem a 1.0.0 precisa desinstalá-la
-uma vez antes de instalar a 3.0.0 ou mais nova.
+A senha da chave usada na 3.0.0-beta.1 (certificado `F7:E8:77:22:…:53:73`) não
+foi encontrada, e a 1.0.0 foi assinada com a chave de depuração de outro
+computador. Por isso a 4.0.0 usa a chave nova acima, e quem tem uma versão
+anterior precisa desinstalá-la uma vez.
