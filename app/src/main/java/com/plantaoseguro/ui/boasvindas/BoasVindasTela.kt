@@ -1,15 +1,17 @@
 package com.plantaoseguro.ui.boasvindas
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.animation.core.animateDpAsState
 import com.plantaoseguro.sistema.EstadoRestritas
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.Icons
@@ -180,22 +182,34 @@ private fun Passo(passo: Int, e: EstadoBoasVindas, acoes: AcoesBoasVindas, anima
     }
 }
 
-/** O modo em uso fica pintado; o outro, apagado. */
+/** Sol e lua no mesmo botão: um toque muda, e a bolinha fica no modo em uso. */
 @Composable
-private fun OpcaoTema(icone: ImageVector, texto: String, ativo: Boolean, onClick: () -> Unit) {
-    val cor = if (ativo) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
+private fun BotaoTema(escuro: Boolean, onMudar: () -> Unit) {
+    val lado by animateDpAsState(if (escuro) 36.dp else 0.dp, label = "tema")
+    Box(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (ativo) MaterialTheme.colorScheme.primary else Color.Transparent)
-            .selectable(selected = ativo, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 44.dp)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .toggleable(value = escuro, role = Role.Switch) { onMudar() }
+            .semantics { contentDescription = "Modo escuro" }
+            .padding(4.dp)
+            .size(width = 76.dp, height = 40.dp)
     ) {
-        Icon(icone, contentDescription = null, tint = cor, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(texto, style = MaterialTheme.typography.titleSmall, color = cor)
+        Box(Modifier.offset(x = lado).size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            IconeTema(Icons.Rounded.LightMode, !escuro)
+            IconeTema(Icons.Rounded.DarkMode, escuro)
+        }
+    }
+}
+
+@Composable
+private fun IconeTema(icone: ImageVector, ativo: Boolean) {
+    Box(Modifier.size(width = if (ativo) 40.dp else 36.dp, height = 40.dp), contentAlignment = Alignment.Center) {
+        Icon(
+            icone, contentDescription = null, modifier = Modifier.size(20.dp),
+            tint = if (ativo) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -223,9 +237,7 @@ private fun Progresso(passo: Int, total: Int, onTema: (Tema) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
-            OpcaoTema(Icons.Rounded.LightMode, "Claro", !escuro) { onTema(Tema.CLARO) }
-            Spacer(Modifier.width(4.dp))
-            OpcaoTema(Icons.Rounded.DarkMode, "Escuro", escuro) { onTema(Tema.ESCURO) }
+            BotaoTema(escuro) { onTema(if (escuro) Tema.CLARO else Tema.ESCURO) }
         }
     }
 }

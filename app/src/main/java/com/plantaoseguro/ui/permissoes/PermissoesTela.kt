@@ -1,5 +1,7 @@
 package com.plantaoseguro.ui.permissoes
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import com.plantaoseguro.sistema.EstadoRestritas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -82,29 +84,31 @@ fun GuiaRestritas(
     marcado: Boolean = false
 ) {
     var pedido by rememberSaveable { mutableStateOf(false) }
-    if (estado == EstadoRestritas.LIBERADA) {
-        Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = "Feito", tint = Extras.cores.ok, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.width(14.dp))
-                Text("Configurações restritas permitidas", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (marcado) TextButton(onClick = { onFeito(false) }) { Text("Desfazer") }
-            }
-        }
-        return
-    }
     if (estado == EstadoRestritas.NAO_PRECISA && !pedido) {
         TextButton(onClick = { pedido = true }, modifier = modifier) { Text("Apareceu \"Acesso negado\"?") }
         return
     }
     val aviso = Extras.cores.aviso
-    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = aviso.copy(alpha = 0.14f)) {
-        Column(Modifier.padding(16.dp)) {
+    val feito = estado == EstadoRestritas.LIBERADA
+    val fundo by animateColorAsState(if (feito) MaterialTheme.colorScheme.surfaceContainer else aviso.copy(alpha = 0.14f), label = "fundo")
+    // Um cartão só: ao marcar, a mensagem recolhe e sobra a linha com o check.
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = fundo) {
+        Column(Modifier.animateContentSize().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Lock, contentDescription = null, tint = aviso)
-                Spacer(Modifier.width(10.dp))
-                Text("Libere isto antes", style = MaterialTheme.typography.titleMedium)
+                Icon(
+                    if (feito) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
+                    contentDescription = if (feito) "Feito" else null,
+                    tint = if (feito) Extras.cores.ok else aviso,
+                    modifier = Modifier.size(26.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    if (feito) "Configurações restritas" else "Libere isto antes",
+                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)
+                )
+                if (feito && marcado) TextButton(onClick = { onFeito(false) }) { Text("Desfazer") }
             }
+            if (feito) return@Column
             Text(
                 "Sem isso, o Android não deixa ligar o acesso às notificações.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -127,12 +131,12 @@ fun GuiaRestritas(
     }
 }
 
-/** Abrir a tela do sistema e, como o app não consegue conferir, dizer que já fez. */
+/** Abrir a tela do sistema e, como o app não consegue conferir, marcar como feito. */
 @Composable
 fun BotoesFeito(abrir: String?, onAbrir: () -> Unit, onFeito: () -> Unit) {
     FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (abrir != null) FilledTonalButton(onClick = onAbrir) { Text(abrir) }
-        OutlinedButton(onClick = onFeito) { Text("Já fiz") }
+        OutlinedButton(onClick = onFeito) { Text("Feito") }
     }
 }
 
@@ -242,12 +246,12 @@ fun PermissoesTela(
 @Composable
 private fun LinhaRequisito(r: Requisito, ok: Boolean, onPermitir: () -> Unit, onFeito: () -> Unit) {
     val cor = if (ok) Extras.cores.ok else Extras.cores.aviso
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().animateContentSize().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         IconeRedondo(iconeDe(r), cor, cor.copy(alpha = 0.13f))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(r.titulo, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(r.porque, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!ok) Text(r.porque, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!ok && r == Requisito.SEM_PAUSA) BotoesFeito("Abrir", onPermitir, onFeito)
         }
         Spacer(Modifier.width(10.dp))
@@ -262,12 +266,12 @@ private fun LinhaRequisito(r: Requisito, ok: Boolean, onPermitir: () -> Unit, on
 @Composable
 private fun LinhaDica(d: Dica, feita: Boolean, onAbrir: () -> Unit, onFeito: () -> Unit) {
     val cor = if (feita) Extras.cores.ok else MaterialTheme.colorScheme.primary
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().animateContentSize().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         IconeRedondo(if (feita) Icons.Rounded.CheckCircle else Icons.Rounded.PhoneAndroid, cor, cor.copy(alpha = 0.12f))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(d.titulo, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(d.passos, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!feita) Text(d.passos, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!feita) BotoesFeito("Abrir".takeIf { d.atalhos.isNotEmpty() }, onAbrir, onFeito)
         }
     }

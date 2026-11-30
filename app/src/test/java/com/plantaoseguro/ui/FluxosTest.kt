@@ -1,7 +1,7 @@
 package com.plantaoseguro.ui
 
-import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import com.plantaoseguro.ui.tema.temaEscuro
 import com.plantaoseguro.modelo.Tema
 import androidx.compose.runtime.getValue
@@ -147,11 +147,12 @@ class FluxosTest {
     @Test
     fun trocar_o_tema_na_abertura_e_em_ajustes() {
         abrirApp()
-        compose.onNodeWithText("Claro").assertIsSelected()
-        compose.onNodeWithText("Escuro").performClick()
+        compose.onNodeWithContentDescription("Modo escuro").assertIsOff().performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Escuro").assertIsSelected()
-        compose.onNodeWithText("Claro").assertIsNotSelected()
+        compose.onNodeWithContentDescription("Modo escuro").assertIsOn().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Modo escuro").assertIsOff().performClick()
+        compose.waitForIdle()
         assertTrue(escuroNaTela)
         assertEquals(Tema.ESCURO, grafo.repo.dados.value.ajustes.tema)
         compose.onNodeWithText("Começar").performClick()

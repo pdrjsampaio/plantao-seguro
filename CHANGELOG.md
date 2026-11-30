@@ -10,9 +10,9 @@ Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
   **Abrir o ponto** no Início e no aviso do plantão em andamento.
 - Opcional: dois toques na tela do alarme param e abrem o ponto.
 - Quem quiser que abra sozinho liga em cada plantão.
-- Primeira configuração: o modo claro ou escuro em uso aparece marcado.
+- Primeira configuração: claro e escuro num botão só.
 - Configurações restritas e ajustes do celular mostram o check quando feitos;
-  onde o celular não deixa conferir, há o botão **Já fiz**.
+  onde o celular não deixa conferir, há o botão **Feito**.
 - As permissões se atualizam sozinhas ao voltar, sem precisar tocar de novo.
 - A bateria aparece uma vez só.
 - **Som do celular em destaque:** toques do aparelho, música ou qualquer

@@ -293,6 +293,13 @@ private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.Saved
     val dados by grafo.repo.dados.collectAsStateWithLifecycle()
     val previa by grafo.sirene.previa.collectAsStateWithLifecycle()
     var ouvindo by remember { mutableStateOf<QualSom?>(null) }
+    var somDe by rememberSaveable { mutableStateOf(QualSom.MENSAGEM) }
+    val proprio = rememberSomProprio(somDe.toque(dados.ajustes).som) { s ->
+        val q = somDe
+        escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = q.mudar(d.ajustes) { it.copy(som = s, tocarSom = true) }) } }
+        ouvindo = q
+        grafo.sirene.previa(s, q.toque(dados.ajustes).volume)
+    }
     val mudar: ((Ajustes) -> Ajustes) -> Unit = { f -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = f(d.ajustes)) } } }
     val somDevolvido by estado.getStateFlow<String?>(CHAVE_SOM, null).collectAsStateWithLifecycle()
     LaunchedEffect(somDevolvido) {
@@ -325,7 +332,9 @@ private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.Saved
                 estado[CHAVE_SOM_ATUAL] = Repositorio.JSON.encodeToString(EscolhaSom.serializer(), EscolhaSom(t.som, t.volume))
                 nav.navigate("escolher-som")
             },
-            ajustar = { q -> nav.navigate(rotaSom(q)) }
+            ajustar = { q -> nav.navigate(rotaSom(q)) },
+            toquesDoCelular = { q -> somDe = q; proprio.toques() },
+            arquivoDoCelular = { q -> somDe = q; proprio.arquivo() }
         )
     )
 }

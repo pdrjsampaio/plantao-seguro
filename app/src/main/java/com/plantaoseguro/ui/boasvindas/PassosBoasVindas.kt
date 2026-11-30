@@ -1,5 +1,6 @@
 package com.plantaoseguro.ui.boasvindas
 
+import androidx.compose.animation.animateContentSize
 import com.plantaoseguro.ui.sons.LinhasSomProprio
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.TextButton
@@ -272,7 +273,7 @@ internal fun PassoPermissoes(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
 @Composable
 private fun LinhaPermissao(r: Requisito, ok: Boolean, onPermitir: () -> Unit, onFeito: (() -> Unit)?, onDesfazer: (() -> Unit)?) {
     val cor = if (ok) Extras.cores.ok else Extras.cores.aviso
-    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().animateContentSize().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         IconeRedondo(if (ok) Icons.Rounded.CheckCircle else iconeDe(r), cor, cor.copy(alpha = 0.14f), 44)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -296,7 +297,7 @@ internal fun PassoFabricante(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
     Cabecalho(
         Icons.Rounded.PhoneAndroid, if (feitas == e.dicas.size) Extras.cores.ok else MaterialTheme.colorScheme.primary,
         "Ajustes do celular",
-        "$feitas de ${e.dicas.size} feitos. Se o app não perceber que você fez, toque em Já fiz."
+        "$feitas de ${e.dicas.size} feitos. Ajuste no celular e toque em Feito."
     )
     e.dicas.forEachIndexed { i, d ->
         val feita = Permissoes.chave(d) in e.dicasFeitas
@@ -304,7 +305,7 @@ internal fun PassoFabricante(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
         val cor = if (feita) Extras.cores.ok else MaterialTheme.colorScheme.primary
         if (i > 0) Spacer(Modifier.height(12.dp))
         Cartao {
-            Row(Modifier.padding(16.dp), verticalAlignment = if (feita) Alignment.CenterVertically else Alignment.Top) {
+            Row(Modifier.animateContentSize().padding(16.dp), verticalAlignment = if (feita) Alignment.CenterVertically else Alignment.Top) {
                 Box(Modifier.size(36.dp).background(cor.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
                     if (feita) Icon(Icons.Rounded.CheckCircle, contentDescription = "Feito", tint = cor, modifier = Modifier.size(22.dp))
                     else Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = cor)

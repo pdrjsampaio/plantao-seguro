@@ -1,5 +1,7 @@
 package com.plantaoseguro.ui.som
 
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,7 +81,9 @@ class AcoesCentralSons(
     val ligar: (QualSom, Boolean) -> Unit = { _, _ -> },
     val ouvir: (QualSom) -> Unit = {},
     val trocar: (QualSom) -> Unit = {},
-    val ajustar: (QualSom) -> Unit = {}
+    val ajustar: (QualSom) -> Unit = {},
+    val toquesDoCelular: (QualSom) -> Unit = {},
+    val arquivoDoCelular: (QualSom) -> Unit = {}
 )
 
 /** Aba Sons: tudo que toca, num lugar só. */
@@ -165,8 +169,22 @@ private fun ColumnScope.SomDoMomento(q: QualSom, t: Toque, ouvindo: Boolean, aco
             Text(if (ouvindo) "Parar" else "Ouvir")
         }
     }
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        BotaoDoCelular(Icons.Rounded.PhoneAndroid, "Do celular", Modifier.weight(1f)) { acoes.toquesDoCelular(q) }
+        BotaoDoCelular(Icons.Rounded.LibraryMusic, "Música", Modifier.weight(1f)) { acoes.arquivoDoCelular(q) }
+    }
     TextButton(onClick = { acoes.ajustar(q) }, modifier = Modifier.fillMaxWidth()) {
         Text("Volume, vibração e duração")
+    }
+}
+
+@Composable
+private fun BotaoDoCelular(icone: ImageVector, texto: String, modifier: Modifier, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
+        Icon(icone, contentDescription = null)
+        Spacer(Modifier.width(6.dp))
+        Text(texto)
     }
 }
 
