@@ -6,11 +6,12 @@ Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 ## 4.0.1
 
 - O app do ponto não abre mais sozinho quando o plantão começa. Um botão
-  discreto **Parar e abrir o ponto** fica na tela do alarme e nos avisos, e
+  **Parar e abrir o ponto** fica na tela do alarme e nos avisos, e
   **Abrir o ponto** no Início e no aviso do plantão em andamento.
 - Opcional: dois toques na tela do alarme param e abrem o ponto.
 - Quem quiser que abra sozinho liga em cada plantão.
-- Tela da mensagem mais limpa: só o Parar e, pequeno, o Parar e abrir o ponto.
+- Tela da mensagem mais limpa: só o Parar e o Parar e abrir o ponto,
+  que pode ser grande, pequeno ou não aparecer (Ajustes > App do ponto).
   A conversa abre tocando na notificação.
 - Primeira configuração: claro e escuro num botão só.
 - Configurações restritas e ajustes do celular mostram o check quando feitos;

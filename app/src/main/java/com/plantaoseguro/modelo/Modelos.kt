@@ -197,6 +197,7 @@ data class Ajustes(
     val meusSons: List<SomRef> = emptyList(),
     /** Ajustes do celular que o Android não deixa conferir e a pessoa marcou como feitos. */
     val feitos: Set<String> = emptySet(),
+    val botaoPonto: BotaoPonto = BotaoPonto.GRANDE,
     /** Dois toques rápidos na tela do alarme param e abrem o app do ponto. */
     val doisToquesPonto: Boolean = false,
     val tema: Tema = Tema.SISTEMA,
@@ -211,6 +212,10 @@ data class Ajustes(
 ) {
     fun alarme(m: MomentoPlantao): AlarmePlantao = if (m == MomentoPlantao.COMECO) alarmeComeco else alarmeFim
 }
+
+/** Como o botão do ponto aparece no alarme. */
+@Serializable
+enum class BotaoPonto(val rotulo: String) { GRANDE("Grande"), PEQUENO("Pequeno"), NAO("Não mostrar") }
 
 /** Aparência do app. */
 @Serializable

@@ -1,7 +1,8 @@
 package com.plantaoseguro.ui
 
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.isOff
+import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.hasContentDescription
 import com.plantaoseguro.ui.tema.temaEscuro
 import com.plantaoseguro.modelo.Tema
 import androidx.compose.runtime.getValue
@@ -147,12 +148,16 @@ class FluxosTest {
     @Test
     fun trocar_o_tema_na_abertura_e_em_ajustes() {
         abrirApp()
-        compose.onNodeWithContentDescription("Modo escuro").assertIsOff().performClick()
-        compose.waitForIdle()
-        compose.onNodeWithContentDescription("Modo escuro").assertIsOn().performClick()
-        compose.waitForIdle()
-        compose.onNodeWithContentDescription("Modo escuro").assertIsOff().performClick()
-        compose.waitForIdle()
+        // Cada toque espera a gravação do anterior; esperar a tela evita depender da velocidade do disco.
+        fun tocarNoTema(escuro: Boolean) {
+            compose.onNodeWithContentDescription("Modo escuro").performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasContentDescription("Modo escuro") and if (escuro) isOn() else isOff()).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        tocarNoTema(escuro = true)
+        tocarNoTema(escuro = false)
+        tocarNoTema(escuro = true)
         assertTrue(escuroNaTela)
         assertEquals(Tema.ESCURO, grafo.repo.dados.value.ajustes.tema)
         compose.onNodeWithText("Começar").performClick()
@@ -162,8 +167,8 @@ class FluxosTest {
         compose.onNodeWithText("Ajustes").performClick()
         esperarTexto("Tema")
         compose.onNodeWithText("Claro").performClick()
-        compose.waitForIdle()
-        assertTrue(!escuroNaTela)
+        // A gravação anterior pode ainda segurar a fila: consultar a tela faz o relógio andar.
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Tema").fetchSemanticsNodes(); !escuroNaTela }
         assertEquals(Tema.CLARO, grafo.repo.dados.value.ajustes.tema)
     }
 

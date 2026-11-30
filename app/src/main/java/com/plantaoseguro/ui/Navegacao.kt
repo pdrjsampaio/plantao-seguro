@@ -587,6 +587,8 @@ private fun AppPontoRota(nav: NavController) {
             }
         },
         abreSozinho = abreSozinho || dados.plantoes.none { it.abrirPonto },
+        botaoPonto = dados.ajustes.botaoPonto,
+        onBotaoPonto = { v -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(botaoPonto = v)) } } },
         doisToques = dados.ajustes.doisToquesPonto,
         onDoisToques = { v -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(doisToquesPonto = v)) } } },
         onPermitirAbrir = { Permissoes.abrir(contexto, Requisito.ABRIR_APPS) },

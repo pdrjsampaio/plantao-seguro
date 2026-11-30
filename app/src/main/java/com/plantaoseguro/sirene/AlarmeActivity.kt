@@ -74,6 +74,7 @@ class AlarmeActivity : ComponentActivity() {
                         finish()
                     }),
                     doisToques = dados.ajustes.doisToquesPonto,
+                    botaoPonto = dados.ajustes.botaoPonto,
                     onSoParar = {
                         grafo.central.confirmar("Você parou sem abrir o ponto", abrirPonto = false)
                         finish()

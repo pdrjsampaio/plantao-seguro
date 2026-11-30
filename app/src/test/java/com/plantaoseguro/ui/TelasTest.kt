@@ -1,5 +1,8 @@
 package com.plantaoseguro.ui
 
+import androidx.compose.ui.test.onNodeWithText
+import com.plantaoseguro.ui.apps.AppPontoTela
+import com.plantaoseguro.modelo.BotaoPonto
 import com.plantaoseguro.sistema.EstadoRestritas
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.doubleClick
@@ -311,6 +314,25 @@ class TelasTest {
     @Test
     fun alarme_com_botao_do_ponto() = foto("30_alarme_ponto", escuro = true) {
         AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00."), true, true, {}, animar = false, onPonto = {})
+    }
+
+    @Test
+    fun mensagem_com_botao_pequeno() = foto("34_mensagem_ponto_pequeno", escuro = true) {
+        AlarmeTela(alerta, true, true, {}, animar = false, onPonto = {}, botaoPonto = BotaoPonto.PEQUENO)
+    }
+
+    @Test
+    fun botao_do_ponto_some_quando_a_pessoa_nao_quer() {
+        compose.setContent {
+            PlantaoTema(escuro = true) { AlarmeTela(alerta, true, true, {}, animar = false, onPonto = {}, botaoPonto = BotaoPonto.NAO) }
+        }
+        compose.onNodeWithText("Parar e abrir o ponto").assertDoesNotExist()
+        compose.onNodeWithText("Parar").assertExists()
+    }
+
+    @Test
+    fun app_do_ponto() = foto("35_app_do_ponto", escuro = true) {
+        AppPontoTela(listOf(ItemApp("p", "Meu Ponto", null), ItemApp("g", "Galeria", null)), "p", {}, {})
     }
 
     @Test

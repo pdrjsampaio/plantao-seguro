@@ -1,5 +1,6 @@
 package com.plantaoseguro.agenda
 
+import com.plantaoseguro.modelo.BotaoPonto
 import com.plantaoseguro.dados.Repositorio
 import com.plantaoseguro.modelo.Dados
 import android.app.Application
@@ -128,6 +129,15 @@ class AbrirPontoTest {
         assertEquals(false, "Abrir ponto" in botoes())
         runBlocking { grafo.repo.atualizar { it.copy(ajustes = it.ajustes.copy(appPonto = "br.ponto")) } }
         assertEquals(true, "Abrir ponto" in botoes())
+    }
+
+    @Test
+    fun aviso_do_alarme_segue_a_escolha_do_botao() {
+        runBlocking { grafo.repo.atualizar { it.copy(ajustes = it.ajustes.copy(appPonto = "br.ponto")) } }
+        assertEquals(true, grafo.notificador.pontoNoAlarme())
+        runBlocking { grafo.repo.atualizar { it.copy(ajustes = it.ajustes.copy(botaoPonto = BotaoPonto.NAO)) } }
+        assertEquals(false, grafo.notificador.pontoNoAlarme())
+        assertEquals(true, grafo.notificador.temPonto())
     }
 
     @Test

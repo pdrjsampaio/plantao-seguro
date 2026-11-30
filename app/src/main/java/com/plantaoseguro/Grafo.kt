@@ -1,5 +1,6 @@
 package com.plantaoseguro
 
+import com.plantaoseguro.modelo.BotaoPonto
 import android.content.Context
 import com.plantaoseguro.agenda.Agendador
 import com.plantaoseguro.agenda.Coordenador
@@ -31,6 +32,7 @@ class Grafo(context: Context) {
 
     init {
         notificador.temPonto = { coordenador.temPonto() }
+        notificador.pontoNoAlarme = { coordenador.temPonto() && repo.dados.value.ajustes.botaoPonto != BotaoPonto.NAO }
         sirene.aoTerminarSozinho = { central.tempoEsgotado() }
     }
 }

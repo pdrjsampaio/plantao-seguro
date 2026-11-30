@@ -1,5 +1,8 @@
 package com.plantaoseguro.sirene
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.OutlinedButton
+import com.plantaoseguro.modelo.BotaoPonto
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.LinearEasing
@@ -68,7 +71,8 @@ fun AlarmePlantaoTela(
     animar: Boolean = true,
     /** Para e abre o app do ponto; nulo sem app escolhido. */
     onPonto: (() -> Unit)? = null,
-    doisToques: Boolean = false
+    doisToques: Boolean = false,
+    botaoPonto: BotaoPonto = BotaoPonto.GRANDE
 ) {
     val comeco = alerta.momento == MomentoPlantao.COMECO
     val luz = if (comeco) Color(0xFFFFA63D) else Color(0xFF5FE0B4)
@@ -136,7 +140,7 @@ fun AlarmePlantaoTela(
                     Text("Parar sem abrir o ponto", color = Color.White)
                 }
             }
-            if (alerta.pontoNome == null && onPonto != null) BotaoPonto(onPonto, Color(0xFFD5DEEE))
+            if (alerta.pontoNome == null && onPonto != null) BotaoDoPonto(botaoPonto, onPonto, Modifier.padding(top = 12.dp))
             if (volumePara) {
                 Text(
                     "Os botões de volume também param o alarme.",
@@ -150,13 +154,27 @@ fun AlarmePlantaoTela(
     }
 }
 
-/** Discreto de propósito: fica fora do caminho do botão de parar. */
+/** Grande ou pequeno, como a pessoa escolheu; nunca maior que o Parar. */
 @Composable
-internal fun BotaoPonto(onPonto: () -> Unit, cor: Color) {
-    TextButton(onClick = onPonto, modifier = Modifier.padding(top = 6.dp).heightIn(min = 48.dp)) {
-        Icon(Icons.Rounded.Schedule, contentDescription = null, tint = cor, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text("Parar e abrir o ponto", color = cor, textAlign = TextAlign.Center)
+internal fun BotaoDoPonto(tipo: BotaoPonto, onPonto: () -> Unit, modifier: Modifier = Modifier) {
+    when (tipo) {
+        BotaoPonto.NAO -> Unit
+        BotaoPonto.GRANDE -> OutlinedButton(
+            onClick = onPonto,
+            modifier = modifier.fillMaxWidth().heightIn(min = 64.dp),
+            shape = RoundedCornerShape(32.dp),
+            border = BorderStroke(2.dp, Color.White.copy(alpha = 0.75f)),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White.copy(alpha = 0.14f), contentColor = Color.White)
+        ) {
+            Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Parar e abrir o ponto", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        }
+        BotaoPonto.PEQUENO -> TextButton(onClick = onPonto, modifier = modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Rounded.Schedule, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Parar e abrir o ponto", color = Color.White, textAlign = TextAlign.Center)
+        }
     }
 }
 

@@ -71,6 +71,9 @@ class Notificador(private val context: Context) {
     /** Há um app do ponto para abrir pelos avisos? Preenchido pelo Grafo. */
     var temPonto: () -> Boolean = { false }
 
+    /** O alarme mostra o botão do ponto? */
+    var pontoNoAlarme: () -> Boolean = { false }
+
     // ---------------------------------------------------------------- intents
 
     private fun pararEPonto(codigo: Int): PendingIntent =
@@ -157,9 +160,9 @@ class Notificador(private val context: Context) {
             .addAction(0, "Parar", if (a.pontoNome != null) pararEAbrir(16) else acao(ACAO_CONFIRMAR, 10))
         if (!a.teste && a.pacote != null) {
             // A conversa abre tocando na própria notificação.
-            if (temPonto()) b.addAction(0, "Parar e ponto", pararEPonto(34))
+            if (pontoNoAlarme()) b.addAction(0, "Parar e ponto", pararEPonto(34))
             b.addAction(0, "Silenciar 1 h", acao(ACAO_SILENCIAR, 13) { putExtra(EXTRA_REGRA, a.regraId) })
-        } else if (!a.teste && a.pontoNome == null && temPonto()) {
+        } else if (!a.teste && a.pontoNome == null && pontoNoAlarme()) {
             b.addAction(0, "Parar e ponto", pararEPonto(34))
         }
         nm.notify(ID_ALERTA, b.build())

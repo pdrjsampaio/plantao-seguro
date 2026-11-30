@@ -1,5 +1,6 @@
 package com.plantaoseguro.sirene
 
+import com.plantaoseguro.modelo.BotaoPonto
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -51,10 +52,11 @@ fun AlarmeTela(
     animar: Boolean = true,
     onSoParar: () -> Unit = onParar,
     onPonto: (() -> Unit)? = null,
-    doisToques: Boolean = false
+    doisToques: Boolean = false,
+    botaoPonto: BotaoPonto = BotaoPonto.GRANDE
 ) {
     if (alerta.momento != null) {
-        AlarmePlantaoTela(alerta, volumePara, onParar, onSoParar, animar, onPonto, doisToques)
+        AlarmePlantaoTela(alerta, volumePara, onParar, onSoParar, animar, onPonto, doisToques, botaoPonto)
         return
     }
     val transicao = rememberInfiniteTransition(label = "alarme")
@@ -112,8 +114,7 @@ fun AlarmeTela(
                     Text("Parar", fontFamily = BarlowCondensada, fontWeight = FontWeight.Bold, fontSize = 46.sp)
                 }
                 if (onPonto != null) {
-                    Spacer(Modifier.height(22.dp))
-                    BotaoPonto(onPonto, Color(0xFFF2C7C9))
+                    BotaoDoPonto(botaoPonto, onPonto, Modifier.padding(top = 24.dp))
                 }
             }
         }

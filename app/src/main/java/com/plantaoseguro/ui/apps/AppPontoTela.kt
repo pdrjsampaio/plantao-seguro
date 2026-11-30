@@ -1,5 +1,9 @@
 package com.plantaoseguro.ui.apps
 
+import androidx.compose.material.icons.rounded.SmartButton
+import com.plantaoseguro.ui.comum.Fichas
+import com.plantaoseguro.ui.comum.LinhaComConteudo
+import com.plantaoseguro.modelo.BotaoPonto
 import com.plantaoseguro.ui.comum.LinhaInterruptor
 import androidx.compose.material.icons.rounded.TouchApp
 import com.plantaoseguro.ui.tema.Extras
@@ -70,7 +74,9 @@ fun AppPontoTela(
     abreSozinho: Boolean = true,
     onPermitirAbrir: () -> Unit = {},
     doisToques: Boolean = false,
-    onDoisToques: (Boolean) -> Unit = {}
+    onDoisToques: (Boolean) -> Unit = {},
+    botaoPonto: BotaoPonto = BotaoPonto.GRANDE,
+    onBotaoPonto: (BotaoPonto) -> Unit = {}
 ) {
     var busca by rememberSaveable { mutableStateOf("") }
     Scaffold(
@@ -88,6 +94,10 @@ fun AppPontoTela(
                 )
                 if (escolhido != null) {
                     Bloco {
+                        LinhaComConteudo(Icons.Rounded.SmartButton, "Botão do ponto no alarme", "Fica embaixo do Parar.") {
+                            Fichas(BotaoPonto.entries.map { it to it.rotulo }, botaoPonto, onBotaoPonto)
+                        }
+                        Divisoria()
                         LinhaInterruptor(
                             Icons.Rounded.TouchApp,
                             "Dois toques na tela",
