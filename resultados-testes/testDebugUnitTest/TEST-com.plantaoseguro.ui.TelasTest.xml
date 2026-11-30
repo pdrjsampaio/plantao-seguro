@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.plantaoseguro.ui.TelasTest" tests="50" skipped="0" failures="0" errors="0" timestamp="2026-11-30T02:51:29.192Z" hostname="runnervm3lb7s" time="36.997">
+  <properties/>
+  <testcase name="dois_toques_param_e_abrem_o_ponto_e_um_so_nao" classname="com.plantaoseguro.ui.TelasTest" time="0.298"/>
+  <testcase name="texto_padrao_usa_a_cor_do_tema" classname="com.plantaoseguro.ui.TelasTest" time="0.166"/>
+  <testcase name="servico_editor" classname="com.plantaoseguro.ui.TelasTest" time="3.295"/>
+  <testcase name="boas_vindas_escuro" classname="com.plantaoseguro.ui.TelasTest" time="0.728"/>
+  <testcase name="inicio_em_plantao" classname="com.plantaoseguro.ui.TelasTest" time="0.591"/>
+  <testcase name="plantao_editor" classname="com.plantaoseguro.ui.TelasTest" time="1.334"/>
+  <testcase name="mensagem_com_botao_do_ponto" classname="com.plantaoseguro.ui.TelasTest" time="0.636"/>
+  <testcase name="inicio_tocando" classname="com.plantaoseguro.ui.TelasTest" time="0.622"/>
+  <testcase name="sons_com_som_do_celular" classname="com.plantaoseguro.ui.TelasTest" time="0.656"/>
+  <testcase name="alarme_bloqueado_chamada" classname="com.plantaoseguro.ui.TelasTest" time="0.752"/>
+  <testcase name="boas_vindas_sons_escuro" classname="com.plantaoseguro.ui.TelasTest" time="0.726"/>
+  <testcase name="alarme_com_botao_do_ponto" classname="com.plantaoseguro.ui.TelasTest" time="0.64"/>
+  <testcase name="ajustes" classname="com.plantaoseguro.ui.TelasTest" time="1.507"/>
+  <testcase name="alertas" classname="com.plantaoseguro.ui.TelasTest" time="0.532"/>
+  <testcase name="diagnostico" classname="com.plantaoseguro.ui.TelasTest" time="1.535"/>
+  <testcase name="inicio_letra_grande" classname="com.plantaoseguro.ui.TelasTest" time="0.64"/>
+  <testcase name="permissoes" classname="com.plantaoseguro.ui.TelasTest" time="1.538"/>
+  <testcase name="inicio_primeira_vez" classname="com.plantaoseguro.ui.TelasTest" time="0.581"/>
+  <testcase name="boas_vindas_ponto_escuro" classname="com.plantaoseguro.ui.TelasTest" time="0.572"/>
+  <testcase name="boas_vindas_ajustes_feitos" classname="com.plantaoseguro.ui.TelasTest" time="0.675"/>
+  <testcase name="mensagem_com_botao_pequeno" classname="com.plantaoseguro.ui.TelasTest" time="0.73"/>
+  <testcase name="inicio_com_pendencias" classname="com.plantaoseguro.ui.TelasTest" time="0.654"/>
+  <testcase name="apps" classname="com.plantaoseguro.ui.TelasTest" time="0.6"/>
+  <testcase name="sons" classname="com.plantaoseguro.ui.TelasTest" time="1.669"/>
+  <testcase name="central_de_sons_escuro" classname="com.plantaoseguro.ui.TelasTest" time="0.772"/>
+  <testcase name="ajuda" classname="com.plantaoseguro.ui.TelasTest" time="0.568"/>
+  <testcase name="alarme_de_comeco" classname="com.plantaoseguro.ui.TelasTest" time="0.443"/>
+  <testcase name="app_do_ponto" classname="com.plantaoseguro.ui.TelasTest" time="0.769"/>
+  <testcase name="plantao_novo_unico" classname="com.plantaoseguro.ui.TelasTest" time="0.836"/>
+  <testcase name="boas_vindas_1" classname="com.plantaoseguro.ui.TelasTest" time="0.519"/>
+  <testcase name="boas_vindas_2" classname="com.plantaoseguro.ui.TelasTest" time="0.615"/>
+  <testcase name="boas_vindas_3" classname="com.plantaoseguro.ui.TelasTest" time="0.531"/>
+  <testcase name="boas_vindas_4" classname="com.plantaoseguro.ui.TelasTest" time="0.416"/>
+  <testcase name="boas_vindas_5" classname="com.plantaoseguro.ui.TelasTest" time="0.477"/>
+  <testcase name="boas_vindas_6" classname="com.plantaoseguro.ui.TelasTest" time="0.532"/>
+  <testcase name="boas_vindas_7" classname="com.plantaoseguro.ui.TelasTest" time="0.599"/>
+  <testcase name="central_de_sons" classname="com.plantaoseguro.ui.TelasTest" time="0.654"/>
+  <testcase name="inicio_com_botao_do_ponto" classname="com.plantaoseguro.ui.TelasTest" time="0.922"/>
+  <testcase name="alarme_letra_grande" classname="com.plantaoseguro.ui.TelasTest" time="0.472"/>
+  <testcase name="regra_editor" classname="com.plantaoseguro.ui.TelasTest" time="1.393"/>
+  <testcase name="inicio_escuta_desligada" classname="com.plantaoseguro.ui.TelasTest" time="0.448"/>
+  <testcase name="ajuste_do_alarme" classname="com.plantaoseguro.ui.TelasTest" time="0.558"/>
+  <testcase name="inicio_em_plantao_escuro" classname="com.plantaoseguro.ui.TelasTest" time="0.723"/>
+  <testcase name="alarme_de_fim" classname="com.plantaoseguro.ui.TelasTest" time="0.645"/>
+  <testcase name="boas_vindas_permissoes_escuro" classname="com.plantaoseguro.ui.TelasTest" time="0.546"/>
+  <testcase name="boas_vindas_permissoes_feitas" classname="com.plantaoseguro.ui.TelasTest" time="0.514"/>
+  <testcase name="historico" classname="com.plantaoseguro.ui.TelasTest" time="0.544"/>
+  <testcase name="duracao_curta_aparece_em_segundos" classname="com.plantaoseguro.ui.TelasTest" time="0.121"/>
+  <testcase name="botao_do_ponto_some_quando_a_pessoa_nao_quer" classname="com.plantaoseguro.ui.TelasTest" time="0.125"/>
+  <testcase name="alarme_mensagens" classname="com.plantaoseguro.ui.TelasTest" time="0.565"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

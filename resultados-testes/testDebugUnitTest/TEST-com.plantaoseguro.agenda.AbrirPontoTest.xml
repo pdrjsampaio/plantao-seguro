@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.plantaoseguro.agenda.AbrirPontoTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-30T02:50:42.139Z" hostname="runnervm3lb7s" time="14.659">
+  <properties/>
+  <testcase name="parar_pelo_botao_comum_nao_abre_o_ponto" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="13.396"/>
+  <testcase name="com_alarme_abre_so_depois_de_parar" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.33"/>
+  <testcase name="parar_sem_abrir_o_ponto" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.125"/>
+  <testcase name="plantao_com_alarme_desligado_nao_toca" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.143"/>
+  <testcase name="sem_alarme_abre_na_hora_e_uma_vez_so" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.15"/>
+  <testcase name="alarme_que_para_sozinho_nao_abre" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.097"/>
+  <testcase name="avisos_tem_botao_do_ponto_so_com_app_escolhido" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.11"/>
+  <testcase name="nao_abre_sem_app_escolhido_nem_com_a_opcao_desligada" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.074"/>
+  <testcase name="por_padrao_nada_abre_sozinho" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.106"/>
+  <testcase name="aviso_do_alarme_segue_a_escolha_do_botao" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.065"/>
+  <testcase name="dados_da_versao_4_deixam_de_abrir_sozinho" classname="com.plantaoseguro.agenda.AbrirPontoTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
