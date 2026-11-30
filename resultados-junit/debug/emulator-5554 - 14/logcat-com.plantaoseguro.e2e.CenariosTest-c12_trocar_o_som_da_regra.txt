@@ -1,0 +1,395 @@
+11-30 02:54:42.375  4642  4683 I TestRunner: started: c12_trocar_o_som_da_regra(com.plantaoseguro.e2e.CenariosTest)
+11-30 02:54:42.377  4642  4683 D UiDevice: Executing shell command: cmd notification allow_listener com.plantaoseguro.debug/com.plantaoseguro.sentinela.SentinelaService
+11-30 02:54:42.399  4642  4683 D UiDevice: Executing shell command: am broadcast -n com.plantaoseguro.simulador/.Comando -f 32 --es acao cancelar_tudo
+11-30 02:54:42.425  1751  5819 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796007209758_5e9da2701f510020f2592c1e5b468922569445d7
+11-30 02:54:42.427   520   994 I ActivityManager: Broadcasting: Intent { flg=0x400020 cmp=com.plantaoseguro.simulador/.Comando (has extras) }
+11-30 02:54:42.430   520   538 I ActivityManager: Broadcast completed: result=0
+11-30 02:54:42.431  4642  4683 D UiDevice: Turning on screen.
+11-30 02:54:42.431  4642  4683 D UiDevice: Executing shell command: wm dismiss-keyguard
+11-30 02:54:42.432  1751  5815 D t       : Starting download: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz
+11-30 02:54:42.432  1751  5815 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz)
+11-30 02:54:42.453  4642  4683 D UiDevice: Pressing home button.
+11-30 02:54:42.455  1751  5815 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796007209759_b56351a773b9354cf1ebcacf86f309b6489173ac
+11-30 02:54:42.481   831   831 I vol.VolumeDialogImpl: mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+11-30 02:54:42.491  1085  1085 D TaplTarget: Launcher.onNewIntent: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras) }
+11-30 02:54:42.491   831   857 D KeyguardService: setOccluded(false)
+11-30 02:54:42.492   831   857 D KeyguardViewMediator: setOccluded(false)
+11-30 02:54:42.496   520  1635 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+11-30 02:54:42.496   831   831 D KeyguardViewMediator: handleSetOccluded(false)
+11-30 02:54:42.499  1627  2013 I AiAiEcho: Predicting[0]:
+11-30 02:54:42.499  1627  2013 I AiAiEcho: EchoTargets:
+11-30 02:54:42.499  1627  2013 I AiAiEcho: Filtered by AiAi flag check:
+11-30 02:54:42.500  1627  2013 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+11-30 02:54:42.500  1627  2013 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+11-30 02:54:42.502  1085  2113 D OneSearchSuggestProvider: Established or reuse existing binder channel authority=com.google.android.googlequicksearchbox
+11-30 02:54:42.505   831   831 I vol.VolumeDialogImpl: mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+11-30 02:54:42.505   831   831 D vol.VolumeDialogImpl: dismissH: skipping dismiss because isAnimatingDismiss is true and showingStateInconsistent is false
+11-30 02:54:42.526  1085  1085 D SearchTargetUtil:  query= size=15
+11-30 02:54:42.527  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=supplemental security income,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=supplemental security income searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 87b93981-f1a1-46b1-97fe-25a20ed70a21
+11-30 02:54:42.527  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=canada border crossing,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=canada border crossing searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 26e7cde0-4f12-4336-9f99-d1701ed10b35
+11-30 02:54:42.529  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jj mccarthy 9,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=jj mccarthy 9 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 75e8bad7-54e1-4d65-950e-958fcbc6516c
+11-30 02:54:42.529  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=virgil miller death gayle king,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=virgil miller death gayle king searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 979d814b-1f42-4d0c-bb1a-6a13d4ede700
+11-30 02:54:42.532  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=water cooling,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=water cooling searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 869c69d9-213a-4108-8568-9f9abeb1eebf
+11-30 02:54:42.532  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=israel elections netanyahu,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=israel elections netanyahu searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6c290069-8207-486a-ab97-bbe1a878cba3
+11-30 02:54:42.532  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=johnny depp ebenezer scrooge,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=johnny depp ebenezer scrooge searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d81a0efa-e9d9-4bf6-b8c0-b82d01cf4d50
+11-30 02:54:42.532  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=lil wayne son football game georgia,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=lil wayne son football game georgia searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d28ab360-ccfc-4726-a8ea-185fa1703945
+11-30 02:54:42.532  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=dell trump accounts,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=dell trump accounts searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 378dc8ca-f5d7-4e67-8c2d-180d63a8bd06
+11-30 02:54:42.532  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=uscis visa bulletin december 2026,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=uscis visa bulletin december 2026 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c52031e9-4791-4744-810f-30c924378b12
+11-30 02:54:42.532  1085  1085 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAHwAfAMBIgACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAAGAgMEBQcBAP/EAEIQAAIBAwIDBQMICAMJAAAAAAECAwAEEQUhEjFBBhNRYXEigbEHFDJCcpGh0VJTYnOSssHwI0SCFSQzNDVDouHx/8QAGQEAAwEBAQAAAAAAAAAAAAAAAQMEAgUA/8QAJREAAgICAgEEAgMAAAAAAAAAAAECEQMhBDESBTJBUSJxM4GR/9oADAMBAAIRAxEAPwDTazfXrM6B2mfuxw2Gqt3iY5JP9Ye/+qjpRH2g7Z2GlGWG14b27j2kVZAsUH7yQ7L6bt5UC3N7qvaGQvfSs0B5MVMccf7mPnn9tznwGDVN70KS1stJDmhTtWf96t/3Z+NEzGhjtUM3Nv8AYPxrOf2HsfuKbIr3EK5w0nBqFDzsBHHJ9qnuIeNRYQeEkeNXegaal1I092yrbxHcNyY868wrYqz04NAtzOX4G3VAMcQ9adkujwKkNvHDw7cUZxkdOlQtb1NbmaRYXZIgcBFYjb0qmjuJFfIdmUcw3hQps3dBNDf5wsj5Q9T9U/lSbe7S5kEdxErSd4w4TvgDY1StcxhiS2UIxv4HmPdXrW77qZ7gnLGIY8c59r38zQcQqRe3WmLKTJZfRHNGPwqqK42Ix61aaVfrcRLHsGJy+/3AVF1xVS84o84cZIJ5GhFvpnpJdoiYFdwKY4yK93h862YsMbXSIYeBrjglaPeOMJwxRH9lfHzOT51OZuledqjXFxFAvHNIEGcDPUnoB1PlXT0iTsezk0Pdpv8AmYPsH40WWPZ/W9TgeWKJbCPgJja6X/EkONsJ9UZ6tv8As0D6rdvdpbGdeC5jVo50IwVdWwaTmknGjcF+RD2puU8KH0qQ9tcRwJPJBKkMn0JGQhW9DyNQ7ggRNvuaiQ5i7faFR76napdPaaaLaJgAce/bJJ+/8KgRHCKKVrJLSqOhUNtR+QroqSCZAM58fOrG3tl2zyqtGe9q3tsnGaMjWNWWdno9tcJyP31ZWfZmAuTIWK+ApGiuFkCNyoo79IipOwxipnJ32UqCrop17MWy20wtGkWfGUOdtulDF4ozGQSVK5Ga0izdWIYe6gDWhwahPCMBY5X4QOgzWsbbezGWNIrcCvbV00gnyppOaPpuj6rrJDW8XzS1P+ZuUIyP2I9i3qcD1ow0Tsxp2ksJlV7m8xg3VwQz/wCnovooFXNero/sls9WP/KfovcdpRcWa4N5H3jqOjg4J9/P1zWwUC9vorg6xYywRB1FuwPrxUrL7dG4d7KLtPrMN72E0vRoreRbq3K8ZK4UYHQ+dZpP3qMVY1qOsXJ/2C8kkPC0Qydqz35vc3sXfxwMUbkwG1S40/kZJr4IEbyySKindiAKlTTySvGQuQi8Ck8yPE1xNPvUkDrbyeyQeVcnR4Zjxhlwdx4UZo3jp9nYrbikZmUgA+FTFVzIFgT2c4y1KtzLKHdMhVGfWraxUToCjBX50jJJou48IN7OZutNaNruzZVZeJWxjI8auIb753AJDGSAfpAUjWrmafSwLmQuyjhUt9UU32SmM9tPZMQSd1yPOlPqymagnSJq68Y5O6hsXfh6jFBOu3sp1W5fgK8TluH9HPStRS27+0itpuEJC3GnCmGz61m2uW8h1e+eMHgEzAez0zTMO2TcpRS0yma9k8DSfnrdRSp1lzuh+6o5VieRqlROc2bTEvajWcHQp76WI/5mVljjPmDgZH2QaubHsd2xZQ132q7jO/DHGJSP4gP60eWXCqAeFSWkAoqDj8tlGTkeb1FL+gCXTe1umHD6pY6pGOlxbGFz/qQ4/wDE0Hdt+1N5aX1rFcac9tKIzxAurq+/NSOnqAfKtkndSDyrHflht+PV7Aqv/Yb+anL2kc/sFdV7WteaRPaGMBpBjOKc0LWobfQYoXiBZdqE7mJlZxjlU3S4ne2QA+zXkrFSdLQWR9orTu+FoN+m1VmtQrqpR7aNUlHs7nAYfnUG6hEaGRm4QoySar116RZ4TEAIu8AJI3IyM+lCSXyHHKbegimtvmcENvsWWEiQr1PWqjTLhlkA8Keu9V+cSNhs8xUDTWT5wUZgBvualmrRfCVMuNdu5jEkUa8S83PX0p3sZc4vX44pQcbYXNVkjztct3fCy8hnwoj067mh7uOKzWZyvCSjFQBzycilOP40OUm5WEtrfKTIJSUePOQfjUK2msJ3OFB4t8+NMy95cRzAx93IRw8Oc4qHBay2/JDTMKpNis8raRdtZ6dJkCJDVfLpmnhzlFFQ3uZoMtwmq+41dhJ7WAceNPXkTto3FdUSMbn8aZl1uMZJYADmScYoGju9T1Lazi7mHrPMPgv5/dTsPZyylPHq15NeP4O2V/h2Ue4UcnJxQdLbK8XByzVy0gkfthoyEh9RtyeojbvD9y5oF+UHV7PVL60ksHeRUhZWLxOmDn9oDNGNlZ6VCAlvaoAPEUJ9u7X57qNsumrGwjjKyCM/RbPXw2pWPkvJKqByuLHFjvbYCaoqG148AMV3pvS5QlmozvTus6Ze2yuZ0IXG1VguoYIFX6UmNwDyqqL2ctxtEzV582MwDZBXH40PxxnuMspCOTwk+Ip24vJJcrsFPMCm0nPcLbt9FGJXPnWMmxuJeKo73hY5GzUoS8T5Y4NN44X32B5edTI7WOaLiVjxZwRSm0PSbLTTJYnj9o5YedFmmxxQgSiclwMMM8qDLXS+7/xp5njjUcRKmpFjLNMpZmcRE5x1x5nxpMkmPg30zSdNRFtTdY4jLuCfDpXZJ1YZKgVmY1m7tbpmsrqWOMnPdl8oR4YO1E+j65DqrrbzuILhxtk+yx8j4+VVxhUVRz5zuTsJDBFcQv7I5VnOtIqX7Lw8hR1xXFnbyxsCedAGsOz3rN4gVsyg3u+1UUZPtDC8icACmrbtlpx2nuU9Rkj8KymwcyXkbTMWx+kc/GjWzt1lhUrn3Glcb0yOa7kdjk+uzxe2CouNS1+81MvDomrWcMPD7WM96fLy91M6NrsHZWyni1QT3N3NJ3kQjUYIxjclj1qK+krKuH9oeDKDQ52htPmk0KZOCpIGTgb9PCqJ+nPArTtHOn6pHlKnGpfvX+ErtF2rvtcbhdUt4ByijOc+p60PHnvSuXKm2O9LFHGpODSudeoGh2E8ShHJ8ql2izxzDuQXJGMVAQlWDKSCN6uLNXuE44uJQMDPHgg0nJofidjkr3uoKEKgRIN1Xb3mm7mQwxC2VpFIG4YY2/sVYwWF2HwpOePhB4yMnHL++fnVLeOjTsUJI5ZJySeprOLcjWZ1EYYsd+nhinY5sAHP4U3kncmkkYyVFVp0RtBBp3aW/tPYaUzwEY7uXLY9DzFRr+dbm4MqAqCOXPFVCv4HFOhz5ffiiZqiphbhkUnJAIJFadoEcklqjTRLDxbpEv1V6Z86zvRo0l1O2SQZUvy9K0/T5OWas4Ee5CedLqJbwWgYUFfKLAILyzxzMTfGtBsmGBQN8qX/AFKwx+ob+am8p/gJ4/vAljgU0NzXZGy+K8orlnQ6FxjikwTgDc0tSjHBQZHnTcZwzelKIx7S0Eg3ocAQH6I/GlJIYye7yv2SfzpCkEc69j+x/Wj4pg8mh9bqUcpG/jP50gsAfoJ+NN9a6N99vWjGKPOTfY7xgco092a9xj9Bfxpvb3V0bDwFGkByZ1ow267H1psZ
+11-30 02:54:42.533  1085  1085 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+11-30 02:54:42.533  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=powerball jackpot,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=powerball jackpot searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 846b633e-6da6-4fa6-a890-c0429af7ab63
+11-30 02:54:42.533  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=millie bobby brown kids,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=millie bobby brown kids searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a728a062-f3e7-4795-af8b-d267370ae73e
+11-30 02:54:42.533  1085  1085 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ai encryption,group_id=web107433,response_id=f81b1bf9-9948-4d6a-8c72-33873541d81c,support_query_builder=false,} searchAction=ai encryption searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7a37138f-551a-4367-a91d-b5166885c8a7
+11-30 02:54:42.539  1751  5785 E SingleDataFileGroupPop: Failed to add file group
+11-30 02:54:42.539  1751  5785 E PhFileGroupPop: Failed to add file group
+11-30 02:54:42.539  1751  5785 E PhFileGroupPop: Failed to add file group
+11-30 02:54:42.539  1751  5785 E PhFileGroupPop: Failed to add file group
+11-30 02:54:42.539  1751  5785 E PhFileGroupPop: Failed to add file group
+11-30 02:54:42.539  1751  5785 E PhFileGroupPop: Failed to add file group
+11-30 02:54:42.539  1751  5785 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@e8799e4} with executor MoreExecutors.directExecutor()
+11-30 02:54:42.539  1751  5785 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.android.libraries.mdi.download.gf.apply(Unknown Source:4)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.apps.tiktok.tracing.eo.apply(PG:2)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.common.util.concurrent.do.run(PG:4)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+11-30 02:54:42.539  1751  5785 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-30 02:54:42.539  1751  5785 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+11-30 02:54:42.539  1751  5785 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+11-30 02:54:42.539  1751  5785 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+11-30 02:54:42.540  1751  5785 E PhFileGroupPop: Failed to add file group
+11-30 02:54:42.540  1751  5785 E PhFileGroupPop: Failed to add file group
+11-30 02:54:42.540  1751  5785 E PhFileGroupPop: Failed to add file group
+11-30 02:54:42.540  1751  5785 I A       : Download file group for language pack: en-US
+11-30 02:54:42.540  1751  5785 W A       : Locale en-US is not compatible, please check manifest exists
+11-30 02:54:42.540  1751  5819 I A       : Joining existing batch; batchId=2 corpus=1008
+11-30 02:54:42.541  1751  5815 I A       : Joining existing batch; batchId=2 corpus=1004
+11-30 02:54:42.541  1751  5786 I A       : Joining existing batch; batchId=2 corpus=1014
+11-30 02:54:42.541  1751  5785 I A       : Using proto config with mendel
+11-30 02:54:42.541  1751  2763 I A       : Joining existing batch; batchId=2 corpus=1015
+11-30 02:54:42.542  1751  5785 I A       : Using proto config with mendel
+11-30 02:54:42.542  1751  5785 I A       : Using proto config with mendel
+11-30 02:54:42.542  1751  5785 I A       : Merging legacy hotword config map with new proto.
+11-30 02:54:42.543  1751  5785 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+11-30 02:54:42.543  1751  5785 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+11-30 02:54:42.544  1751  5785 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+11-30 02:54:42.544  1751  5785 I A       : Skipping. Expected model: 2 Found: 1
+11-30 02:54:42.544  1751  5785 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+11-30 02:54:42.544  1751  5785 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+11-30 02:54:42.545  1751  5785 I A       : Using proto config with mendel
+11-30 02:54:42.545  1751  5785 I A       : Using proto config with mendel
+11-30 02:54:42.545  1751  5785 I A       : Merging legacy hotword config map with new proto.
+11-30 02:54:42.545  1751  5785 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+11-30 02:54:42.546  1751  5785 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+11-30 02:54:42.546  1751  5785 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+11-30 02:54:42.546  1751  5785 I A       : Skipping. Expected model: 2 Found: 1
+11-30 02:54:42.546  1751  5785 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+11-30 02:54:42.546  1751  5785 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+11-30 02:54:42.547  1751  5785 I A       : Using proto config with mendel
+11-30 02:54:42.547  1751  5785 I A       : Merging legacy hotword config map with new proto.
+11-30 02:54:42.547  1751  5785 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+11-30 02:54:42.547  1751  5785 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+11-30 02:54:42.547  1751  5785 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+11-30 02:54:42.547  1751  5785 I A       : Skipping. Expected model: 2 Found: 1
+11-30 02:54:42.547  1751  5785 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+11-30 02:54:42.548  1751  5785 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+11-30 02:54:42.548  1751  5785 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+11-30 02:54:42.548  1751  5785 D PhFileGroupPop: Added file groups fedass_policy_config_group
+11-30 02:54:42.549  1751  5785 D PhFileGroupPop: Added file groups tapas_cortex
+11-30 02:54:42.550  1751  2272 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796007209752]
+11-30 02:54:42.550  1751  2271 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796007209752]
+11-30 02:54:42.551  1751  2272 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+11-30 02:54:42.551  1751  2270 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796007209752]
+11-30 02:54:42.551  1751  2271 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+11-30 02:54:42.552  1751  2270 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+11-30 02:54:42.787   476  4865 D BufferPoolAccessor2.0: bufferpool2 0x7230f4313628 : 0(0 size) total buffers - 0(0 size) used buffers - 94/102 (recycle/alloc) - 8/198 (fetch/transfer)
+11-30 02:54:42.787   476  4865 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+11-30 02:54:42.788   480   829 D BufferPoolAccessor2.0: bufferpool2 0x73eea20a7508 : 0(0 size) total buffers - 0(0 size) used buffers - 93/97 (recycle/alloc) - 4/96 (fetch/transfer)
+11-30 02:54:42.788   480   829 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+11-30 02:54:43.248  1751  5785 I A       : Scheduled one-off task for batch; batchId=2 taskId=-1000008 corpora=[1004,1008,1014,1015]
+11-30 02:54:43.248  1751  5785 I A       : Pending callbacks: 1
+11-30 02:54:43.489  4642  4683 W InteractionController: Timed out waiting 1000ms for command and events.
+11-30 02:54:43.501   831   969 V WallpaperService: Setting wallpaper dimming: 0
+11-30 02:54:43.510   831   831 D Tonal   : Tonal Palette - index: 4. Main color: ff343e65
+11-30 02:54:43.510   831   831 D Tonal   : Colors: ff0b0c16, ff141627, ff1d2138, ff272d4c, ff343e65, ff41477e, ff4e5597, ff8184a4, ff898cc3, ff9e9ecd, ffb7b6d9, ffd9d7eb, ffefeef7
+11-30 02:54:43.510   831   831 D Tonal   : Gradients:
+11-30 02:54:43.510   831   831 D Tonal   : 	Normal GradientColors(ff343e65, ff343e65)
+11-30 02:54:43.510   831   831 D Tonal   : 	Dark GradientColors(ff272d4c, ff272d4c)
+11-30 02:54:43.510   831   831 D Tonal   : 	Extra dark: GradientColors(ff1d2138, ff1d2138)
+11-30 02:54:43.512  1627  2013 I AiAiEcho: Predicting[0]:
+11-30 02:54:43.512  1627  2013 I AiAiEcho: EchoTargets:
+11-30 02:54:43.512  1627  2013 I AiAiEcho: Filtered by AiAi flag check:
+11-30 02:54:43.512  1627  2013 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+11-30 02:54:43.512  1627  2013 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+11-30 02:54:43.515  4642  4683 D UiDevice: Executing shell command: am broadcast -n com.plantaoseguro.simulador/.Comando -f 32 --es acao postar --ei id 1201 --es texto Som_msg1201 --el quando 1796007283515 --es conversa Equipe_UTI --ez chamada false
+11-30 02:54:43.521   335   335 I netd    : tetherGetStats() -> {[]} <0.25ms>
+11-30 02:54:43.524   831   969 V WallpaperService: Setting wallpaper dimming: 0
+11-30 02:54:43.525   831   831 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+11-30 02:54:43.527   831   831 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.screen.ui.GrayscaleTileService}(0)
+11-30 02:54:43.528   520  2467 I ActivityManager: Broadcasting: Intent { flg=0x400020 cmp=com.plantaoseguro.simulador/.Comando (has extras) }
+11-30 02:54:43.532   335   335 I netd    : bandwidthSetGlobalAlert(2097152) <0.08ms>
+11-30 02:54:43.532   520   538 I ActivityManager: Broadcast completed: result=0
+11-30 02:54:43.534  1627  2254 D androidtc: Initializing SystemTextClassifier, type = System
+11-30 02:54:43.535  1627  1627 I AiAiTextClassifier: onCreateTextClassificationSession = TextClassificationSessionId {d3d54cd0-2a53-425d-ab2d-5c55a60c3513}
+11-30 02:54:43.537  1627  1627 I AiAiTextClassifier: onDestroyTextClassificationSession = TextClassificationSessionId {d3d54cd0-2a53-425d-ab2d-5c55a60c3513}
+11-30 02:54:43.543   831   831 D Tonal   : Tonal Palette - index: 4. Main color: ff343e65
+11-30 02:54:43.543   831   831 D Tonal   : Colors: ff0b0c16, ff141627, ff1d2138, ff272d4c, ff343e65, ff41477e, ff4e5597, ff8184a4, ff898cc3, ff9e9ecd, ffb7b6d9, ffd9d7eb, ffefeef7
+11-30 02:54:43.543   831   831 D Tonal   : Gradients:
+11-30 02:54:43.543   831   831 D Tonal   : 	Normal GradientColors(ff343e65, ff343e65)
+11-30 02:54:43.543   831   831 D Tonal   : 	Dark GradientColors(ff272d4c, ff272d4c)
+11-30 02:54:43.543   831   831 D Tonal   : 	Extra dark: GradientColors(ff1d2138, ff1d2138)
+11-30 02:54:43.543  1627  2013 I AiAiEcho: Predicting[0]:
+11-30 02:54:43.543  1627  2013 I AiAiEcho: EchoTargets:
+11-30 02:54:43.543  1627  2013 I AiAiEcho: Filtered by AiAi flag check:
+11-30 02:54:43.543  1627  2013 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+11-30 02:54:43.544  1627  2013 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+11-30 02:54:43.553   831   910 E OpenGLRenderer: Unable to match the desired swap behavior.
+11-30 02:54:43.559   831   831 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+11-30 02:54:43.559   831   831 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.screen.ui.GrayscaleTileService}(0)
+11-30 02:54:43.708  1627  2096 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+11-30 02:54:43.708  1627  2096 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+11-30 02:54:43.711  1627  2096 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+11-30 02:54:43.711  1627  2096 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+11-30 02:54:43.716  1627  2096 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+11-30 02:54:43.716  1627  2096 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+11-30 02:54:43.730   831   910 D EGL_emulation: app_time_stats: avg=658.73ms min=18.77ms max=2850.85ms count=5
+11-30 02:54:43.730   831   908 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+11-30 02:54:43.733   831   908 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+11-30 02:54:43.733   520   520 D FlashNotifController: requestStartFlashNotification
+11-30 02:54:43.734   520   520 I FlashNotifController: startFlashNotification: type=1, tag=android
+11-30 02:54:43.734   520   520 D FlashNotifController: Flash notification is disabled
+11-30 02:54:43.738  1627  2096 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+11-30 02:54:43.738  1627  2096 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+11-30 02:54:43.741   476   476 D NuPlayerDriver: NuPlayerDriver(0x72307430cf50) created, clientPid(831)
+11-30 02:54:43.758  1085  1827 D EGL_emulation: app_time_stats: avg=2773.63ms min=67.05ms max=5480.20ms count=2
+11-30 02:54:43.759   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.media.omx@1.0::IOmx/default in either framework or device VINTF manifest.
+11-30 02:54:43.759   476   476 D MediaPlayerService: OMX service is not available
+11-30 02:54:43.770   476  6684 D GenericSource: FileSource remote
+11-30 02:54:43.787   476  4865 D BufferPoolAccessor2.0: bufferpool2 0x7230f4310c88 : 0(0 size) total buffers - 0(0 size) used buffers - 91/99 (recycle/alloc) - 8/196 (fetch/transfer)
+11-30 02:54:43.787   476  4865 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+11-30 02:54:43.788   480   829 D BufferPoolAccessor2.0: bufferpool2 0x73eea20a9a08 : 0(0 size) total buffers - 0(0 size) used buffers - 92/96 (recycle/alloc) - 4/95 (fetch/transfer)
+11-30 02:54:43.788   480   829 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+11-30 02:54:43.801   520   994 I MediaFocusControl: requestAudioFocus() from uid/pid 10168/831 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@4fc4e73 callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+11-30 02:54:43.802   520   994 I AudioService.FadeOutManager: unfadeOutUid() uid:10168
+11-30 02:54:43.805   476   476 D NuPlayerDriver: NuPlayerDriver(0x72307430a1d0) created, clientPid(4642)
+11-30 02:54:43.822   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.media.omx@1.0::IOmx/default in either framework or device VINTF manifest.
+11-30 02:54:43.823   476   476 D MediaPlayerService: OMX service is not available
+11-30 02:54:43.845   831   831 W TouchableRegionManager: onHeadsUpPinnedModeChanged
+11-30 02:54:43.846   476  6688 D GenericSource: FileSource remote
+11-30 02:54:43.851   831   831 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+11-30 02:54:43.851   831   831 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+11-30 02:54:43.852   831   831 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+11-30 02:54:43.855   520  1775 I MediaFocusControl: requestAudioFocus() from uid/pid 10193/4642 AA=USAGE_ALARM/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@90eb3e8com.plantaoseguro.sirene.Sirene$$ExternalSyntheticLambda4@7ed6a2a callingPack=com.plantaoseguro.debug req=2 flags=0x0 sdk=35
+11-30 02:54:43.855   520  1775 I AudioService.FadeOutManager: unfadeOutUid() uid:10193
+11-30 02:54:43.855   520   626 D FlashNotifController: alarm state changed: true
+11-30 02:54:43.855   520   626 D FlashNotifController: requestStartFlashNotification
+11-30 02:54:43.855   520   626 I FlashNotifController: startFlashNotification: type=2, tag=alarm
+11-30 02:54:43.855   520   626 D FlashNotifController: Flash notification is disabled
+11-30 02:54:43.856   476  6687 I GenericSource: start
+11-30 02:54:43.856   831  1142 I vol.Events: writeEvent level_changed STREAM_ALARM 1
+11-30 02:54:43.896   476  6694 D CCodec  : allocate(c2.android.vorbis.decoder)
+11-30 02:54:43.897   476  6694 I CCodec  : setting up 'default' as default (vendor) store
+11-30 02:54:43.898   476  6694 I CCodec  : Created component [c2.android.vorbis.decoder]
+11-30 02:54:43.898   476  6694 D CCodecConfig: read media type: audio/vorbis
+11-30 02:54:43.898   476  6694 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-30 02:54:43.898   476  6694 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-30 02:54:43.898   476  6694 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-30 02:54:43.898   476  6694 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-30 02:54:43.898   476  6694 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-30 02:54:43.899   476  6694 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-30 02:54:43.899   476  6694 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-30 02:54:43.899   476  6694 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+11-30 02:54:43.899   476  6694 D CCodecConfig: c2 config diff is Dict {
+11-30 02:54:43.899   476  6694 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-30 02:54:43.899   476  6694 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+11-30 02:54:43.899   476  6694 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-30 02:54:43.899   476  6694 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+11-30 02:54:43.899   476  6694 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-30 02:54:43.899   476  6694 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+11-30 02:54:43.899   476  6694 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+11-30 02:54:43.899   476  6694 D CCodecConfig: }
+11-30 02:54:43.900   476  6694 D MediaCodec: flushMediametrics
+11-30 02:54:43.900   476  6694 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+11-30 02:54:43.900   476  6694 D CCodecConfig: no c2 equivalents for durationUs
+11-30 02:54:43.900   476  6694 D CCodecConfig: no c2 equivalents for csd-1
+11-30 02:54:43.900   476  6694 D CCodecConfig: no c2 equivalents for flags
+11-30 02:54:43.900   476  6694 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 86000
+11-30 02:54:43.900   476  6694 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-30 02:54:43.900   476  6694 W Codec2Client: query -- param skipped: index = 1107298332.
+11-30 02:54:43.900   476  6694 D CCodec  : encoding statistics level = 0
+11-30 02:54:43.900   476  6694 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-30 02:54:43.900   476  6694 D CCodec  :   int32_t bitrate = 86000
+11-30 02:54:43.900   476  6694 D CCodec  :   int32_t channel-count = 1
+11-30 02:54:43.900   476  6694 D CCodec  :   int32_t max-input-size = 32768
+11-30 02:54:43.900   476  6694 D CCodec  :   string mime = "audio/vorbis"
+11-30 02:54:43.900   476  6694 D CCodec  :   int32_t sample-rate = 44100
+11-30 02:54:43.900   476  6694 D CCodec  : }
+11-30 02:54:43.900   476  6694 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-30 02:54:43.900   476  6694 D CCodec  :   int32_t channel-count = 1
+11-30 02:54:43.900   476  6694 D CCodec  :   string mime = "audio/raw"
+11-30 02:54:43.900   476  6694 D CCodec  :   int32_t sample-rate = 44100
+11-30 02:54:43.900   476  6694 D CCodec  :   int32_t channel-mask = 1
+11-30 02:54:43.900   476  6694 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-30 02:54:43.900   476  6694 D CCodec  : }
+11-30 02:54:43.900   476  6694 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+11-30 02:54:43.900   476  6694 I MediaCodec: MediaCodec will operate in async mode
+11-30 02:54:43.900   476  6693 D MediaCodec: keep callback message for reclaim
+11-30 02:54:43.900   476  6694 W Codec2Client: query -- param skipped: index = 1342179345.
+11-30 02:54:43.900   476  6694 W Codec2Client: query -- param skipped: index = 2415921170.
+11-30 02:54:43.901   480   867 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x73eea20a8098 cached: 0/0M, 0/0% in use; allocs: 66, 92% recycled; transfers: 65, 92% unfetched
+11-30 02:54:43.901   480   867 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x73eea20a7508 cached: 0/0M, 0/0% in use; allocs: 97, 96% recycled; transfers: 96, 96% unfetched
+11-30 02:54:43.901   480   867 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x73eea20a6038 cached: 0/0M, 0/0% in use; allocs: 8, 63% recycled; transfers: 7, 57% unfetched
+11-30 02:54:43.901   480   867 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x73eea20a9a08 cached: 0/0M, 0/0% in use; allocs: 96, 96% recycled; transfers: 95, 96% unfetched
+11-30 02:54:43.902   476  6694 D CCodecBufferChannel: [c2.android.vorbis.decoder#31] Created input block pool with allocatorID 16 => poolID 39 - OK (0)
+11-30 02:54:43.902   476  5308 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7230f431ae68 cached: 0/0M, 0/0% in use; allocs: 69, 83% recycled; transfers: 136, 89% unfetched
+11-30 02:54:43.902   476  5566 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7230f4310c88 cached: 0/0M, 0/0% in use; allocs: 99, 92% recycled; transfers: 196, 96% unfetched
+11-30 02:54:43.902   476  5308 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7230f4313628 cached: 0/0M, 0/0% in use; allocs: 102, 92% recycled; transfers: 198, 96% unfetched
+11-30 02:54:43.902   476  5308 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7230f4314af8 cached: 0/0M, 0/0% in use; allocs: 11, 55% recycled; transfers: 20, 75% unfetched
+11-30 02:54:43.902   476  6694 I CCodecBufferChannel: [c2.android.vorbis.decoder#31] Created output block pool with allocatorID 16 => poolID 48 - OK
+11-30 02:54:43.903   476  6694 D CCodecBufferChannel: [c2.android.vorbis.decoder#31] Configured output block pool ids 48 => OK
+11-30 02:54:43.903   480  6695 D SimpleC2Component: Using output block pool with poolID 48 => got 48 - 0
+11-30 02:54:43.923   397  4469 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+11-30 02:54:43.927   397  4469 D AudioFlinger: Client defaulted notificationFrames to 11488 for frameCount 22977
+11-30 02:54:43.928   397  4469 D AF::TrackHandle: OpPlayAudio: track:80 usage:4 not muted
+11-30 02:54:43.939   476   476 D NuPlayerDriver: stop(0x72307430a1d0)
+11-30 02:54:43.940   397  4469 D audioserver: FGS Logger Transaction failed
+11-30 02:54:43.940   397  4469 D audioserver: -129
+11-30 02:54:43.944   520   626 D FlashNotifController: alarm state changed: false
+11-30 02:54:43.947  4642  4642 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+11-30 02:54:43.947  4642  4642 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+11-30 02:54:43.947   476  3573 D NuPlayerDriver: reset(0x72307430a1d0) at state 8
+11-30 02:54:43.948   520   626 I FlashNotifController: stopFlashNotification: tag=alarm
+11-30 02:54:43.992   476  6691 W AudioTrack: pauseAndWait: timeout expired state:7 still pausing:7 after 41 ms
+11-30 02:54:43.996   476  6694 D CCodecBuffers: [c2.android.vorbis.decoder#31:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 0
+11-30 02:54:43.996   476  6694 D CCodecBuffers: [c2.android.vorbis.decoder#31:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 1
+11-30 02:54:43.996   476  6694 D CCodecBuffers: [c2.android.vorbis.decoder#31:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 2
+11-30 02:54:44.108  1627  2096 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+11-30 02:54:44.109  1627  2096 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+11-30 02:54:44.113   476  6698 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-30 02:54:44.113   480   480 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-30 02:54:44.113   480   480 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-30 02:54:44.118   476  6693 D MediaCodec: flushMediametrics
+11-30 02:54:44.119   476  6687 D NuPlayerDriver: notifyResetComplete(0x72307430a1d0)
+11-30 02:54:44.120   476  6693 W AMessage: failed to post message as target looper for handler 0 is gone.
+11-30 02:54:44.125   397   506 D audioserver: FGS Logger Transaction failed
+11-30 02:54:44.125   397   506 D audioserver: -129
+11-30 02:54:44.135   520  1406 I MediaFocusControl: abandonAudioFocus() from uid/pid 10193/4642 clientId=android.media.AudioManager@90eb3e8com.plantaoseguro.sirene.Sirene$$ExternalSyntheticLambda4@7ed6a2a
+11-30 02:54:44.135   520  1406 I AudioService.FadeOutManager: unfadeOutUid() uid:10168
+11-30 02:54:44.138   831  1142 I vol.Events: writeEvent level_changed STREAM_ALARM 6
+11-30 02:54:44.146   397   506 D audioserver: FGS Logger Transaction failed
+11-30 02:54:44.146   397   506 D audioserver: -129
+11-30 02:54:44.154   831   831 D DLObserver: add listener: com.android.systemui.dock.DockManagerExtensionsKt$retrieveIsDocked$1$callback$1@7eba7cb
+11-30 02:54:44.155   831   831 D DLObserver: add listener: com.android.systemui.dock.DockManagerExtensionsKt$retrieveIsDocked$1$callback$1@e787ba8
+11-30 02:54:44.155   831   831 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+11-30 02:54:44.155   831   831 D DLObserver: onDockEvent mDockState = 0
+11-30 02:54:44.155   831   831 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+11-30 02:54:44.155   831   831 D DLObserver: onDockEvent mDockState = 0
+11-30 02:54:44.155   831   831 D DLObserver: add listener: com.android.systemui.dock.DockManagerExtensionsKt$retrieveIsDocked$1$callback$1@aea06c1
+11-30 02:54:44.155   831   831 D DLObserver: add listener: com.android.systemui.dock.DockManagerExtensionsKt$retrieveIsDocked$1$callback$1@df9de66
+11-30 02:54:44.155   831   831 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+11-30 02:54:44.155   831   831 D DLObserver: onDockEvent mDockState = 0
+11-30 02:54:44.155   831   831 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+11-30 02:54:44.155   831   831 D DLObserver: onDockEvent mDockState = 0
+11-30 02:54:44.156   831   831 D DLObserver: add listener: com.android.systemui.dock.DockManagerExtensionsKt$retrieveIsDocked$1$callback$1@e0af5a7
+11-30 02:54:44.156   831   831 D DLObserver: add listener: com.android.systemui.dock.DockManagerExtensionsKt$retrieveIsDocked$1$callback$1@7adaa54
+11-30 02:54:44.156   831   831 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+11-30 02:54:44.156   831   831 D DLObserver: onDockEvent mDockState = 0
+11-30 02:54:44.158  4642  4642 W MediaPlayer: mediaplayer went away with unhandled events
+11-30 02:54:44.164   831   831 D BiometricsRepositoryImpl: currentUser authFlags changed, new value: AuthenticationFlags(userId=0, flag=0)
+11-30 02:54:44.164   831   831 D DLObserver: onDockEvent mDockState = 0
+11-30 02:54:44.165   831   908 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+11-30 02:54:44.165   831   908 D ControlsListingControllerImpl: Subscribing callback, service count: 0
+11-30 02:54:44.183   831   908 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+11-30 02:54:44.184   831   908 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+11-30 02:54:44.185   831   908 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+11-30 02:54:44.188   831   908 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+11-30 02:54:44.189   831   908 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+11-30 02:54:44.190   831   908 D ControlsListingControllerImpl: Subscribing callback, service count: 0
+11-30 02:54:44.190   831   908 E QuickAccessWalletKeyguardQuickAffordanceConfig: Wallet card retrieval error, message: "null"
+11-30 02:54:44.190   831   908 D ControlsListingControllerImpl: Subscribing callback, service count: 0
+11-30 02:54:44.333  1627  2096 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+11-30 02:54:44.333  1627  2096 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+11-30 02:54:44.335   476  6683 I GenericSource: start
+11-30 02:54:44.344  1627  2096 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+11-30 02:54:44.344  1627  2096 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+11-30 02:54:44.346   476  6701 D CCodec  : allocate(c2.android.vorbis.decoder)
+11-30 02:54:44.347   476  6701 I CCodec  : setting up 'default' as default (vendor) store
+11-30 02:54:44.351   476  6701 I CCodec  : Created component [c2.android.vorbis.decoder]
+11-30 02:54:44.351   476  6701 D CCodecConfig: read media type: audio/vorbis
+11-30 02:54:44.353   476  6701 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-30 02:54:44.353   476  6701 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-30 02:54:44.353   476  6701 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-30 02:54:44.353   476  6701 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-30 02:54:44.353   476  6701 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-30 02:54:44.353   476  6701 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-30 02:54:44.353   476  6701 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-30 02:54:44.355   476  6701 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+11-30 02:54:44.355   476  6701 D CCodecConfig: c2 config diff is Dict {
+11-30 02:54:44.355   476  6701 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-30 02:54:44.355   476  6701 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+11-30 02:54:44.355   476  6701 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-30 02:54:44.355   476  6701 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
+11-30 02:54:44.355   476  6701 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-30 02:54:44.355   476  6701 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+11-30 02:54:44.355   476  6701 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
+11-30 02:54:44.355   476  6701 D CCodecConfig: }
+11-30 02:54:44.357   476  6701 D MediaCodec: flushMediametrics
+11-30 02:54:44.357   476  6701 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+11-30 02:54:44.357   476  6701 D CCodecConfig: no c2 equivalents for durationUs
+11-30 02:54:44.357   476  6701 D CCodecConfig: no c2 equivalents for csd-1
+11-30 02:54:44.357   476  6701 D CCodecConfig: no c2 equivalents for flags
+11-30 02:54:44.357   476  6701 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 70000
+11-30 02:54:44.357   476  6701 W Codec2Client: query -- param skipped: index = 1107298332.
+11-30 02:54:44.357   476  6701 D CCodec  : encoding statistics level = 0
+11-30 02:54:44.357   476  6701 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-30 02:54:44.357   476  6701 D CCodec  :   int32_t bitrate = 70000
+11-30 02:54:44.357   476  6701 D CCodec  :   int32_t channel-count = 1
+11-30 02:54:44.357   476  6701 D CCodec  :   int32_t max-input-size = 32768
+11-30 02:54:44.357   476  6701 D CCodec  :   string mime = "audio/vorbis"
+11-30 02:54:44.357   476  6701 D CCodec  :   int32_t sample-rate = 48000
+11-30 02:54:44.357   476  6701 D CCodec  : }
+11-30 02:54:44.357   476  6701 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-30 02:54:44.357   476  6701 D CCodec  :   int32_t channel-count = 1
+11-30 02:54:44.357   476  6701 D CCodec  :   string mime = "audio/raw"
+11-30 02:54:44.357   476  6701 D CCodec  :   int32_t sample-rate = 48000
+11-30 02:54:44.357   476  6701 D CCodec  :   int32_t channel-mask = 1
+11-30 02:54:44.357   476  6701 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-30 02:54:44.357   476  6701 D CCodec  : }
+11-30 02:54:44.357   476  6701 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+11-30 02:54:44.357   476  6701 I MediaCodec: MediaCodec will operate in async mode
+11-30 02:54:44.358   476  6700 D MediaCodec: keep callback message for reclaim
+11-30 02:54:44.367   831   831 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+11-30 02:54:44.367   831   831 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+11-30 02:54:44.375   476  6701 W Codec2Client: query -- param skipped: index = 1342179345.
+11-30 02:54:44.375   476  6701 W Codec2Client: query -- param skipped: index = 2415921170.
+11-30 02:54:44.375   476  6701 D CCodecBufferChannel: [c2.android.vorbis.decoder#439] Created input block pool with allocatorID 16 => poolID 40 - OK (0)
+11-30 02:54:44.376   476  6701 I CCodecBufferChannel: [c2.android.vorbis.decoder#439] Created output block pool with allocatorID 16 => poolID 49 - OK
+11-30 02:54:44.376   476  6701 D CCodecBufferChannel: [c2.android.vorbis.decoder#439] Configured output block pool ids 49 => OK
+11-30 02:54:44.385   480  6702 D SimpleC2Component: Using output block pool with poolID 49 => got 49 - 0
+11-30 02:54:44.417   397   397 D AudioFlinger: Client defaulted notificationFrames to 12512 for frameCount 25024
+11-30 02:54:44.419   397   397 D AF::TrackHandle: OpPlayAudio: track:81 usage:5 not muted
+11-30 02:54:44.421   397   397 D audioserver: FGS Logger Transaction failed
+11-30 02:54:44.422   397   397 D audioserver: -129
+11-30 02:54:44.444   476  6699 D AudioTrack: getTimestamp_l(41): device stall time corrected using current time 154992872457
+11-30 02:54:44.867  4642  4683 D UiDevice: Pressing back button.
+11-30 02:54:44.878  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.onKeyDown():2444 Received KEYCODE_BACK. isAllViewsInvisible=false
+11-30 02:54:44.878  1085  1085 D TaplEvents: Main / Key event: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=155416000000, downTime=155416000000, deviceId=-1, source=0x101, displayId=-1 }
+11-30 02:54:44.882  1085  1085 D TaplEvents: Main / Key event: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=155416000000, downTime=155416000000, deviceId=-1, source=0x101, displayId=-1 }
+11-30 02:54:45.768   476  6701 D CCodecBufferChannel: [c2.android.vorbis.decoder#439] buffers after EOS ignored (0 us)
+11-30 02:54:45.768   476  6701 D CCodecBufferChannel: [c2.android.vorbis.decoder#439] buffers after EOS ignored (0 us)
+11-30 02:54:45.768   476  6701 D CCodecBufferChannel: [c2.android.vorbis.decoder#439] buffers after EOS ignored (0 us)
+11-30 02:54:45.768   476  6699 D AudioTrack: stop(41): called with 82980 frames delivered
+11-30 02:54:45.893  4642  4683 W InteractionController: Timed out waiting 1000ms for command and events.
+11-30 02:54:45.893  4642  4683 I E2E     : | c12_trocar_o_som_da_regra | passou | A regra com outro som do app tocou com esse som. |
+11-30 02:54:45.893  4642  4683 I TestRunner: finished: c12_trocar_o_som_da_regra(com.plantaoseguro.e2e.CenariosTest)

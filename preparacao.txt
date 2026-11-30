@@ -1,0 +1,8 @@
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 2 days
+	for: CN=Teste do emulador
+From https://github.com/pdrjsampaio/plantao-seguro
+ * branch            publicacao -> FETCH_HEAD
+ * [new branch]      publicacao -> origin/publicacao
+fatal: path 'v4.0.1/plantao-seguro-4.0.1.apk' does not exist in 'FETCH_HEAD'
+Nenhum APK publicado da v4.0.1.
+-rw-r--r-- 1 runner runner 6427118 Nov 30 02:51 release-atual.apk
