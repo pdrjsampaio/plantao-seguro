@@ -1,7 +1,7 @@
 package com.plantaoseguro.ui.boasvindas
 
+import com.plantaoseguro.ui.sons.LinhaAdicionarSom
 import androidx.compose.animation.animateContentSize
-import com.plantaoseguro.ui.sons.LinhasSomProprio
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.TextButton
 import com.plantaoseguro.ui.permissoes.BotoesFeito
@@ -382,8 +382,6 @@ private fun CartaoSom(q: QualSom, e: EstadoBoasVindas, aberto: Boolean, acoes: A
             (iniciais + listOfNotNull(escolhidoFora)).forEach { LinhaSom(it, som, e.ouvindo, cor) { s -> acoes.escolherSom(q, s) } }
             if (som !is SomRef.Embutido) LinhaSomEscolhido(som, e.ouvindo, cor) { acoes.escolherSom(q, som) }
             Divisoria()
-            LinhasSomProprio({ acoes.toquesDoCelular(q) }, { acoes.arquivoDoCelular(q) })
-            Divisoria()
             LinhaExpandir("Mais sons", "Todos os ${Catalogo.sons.size} sons do app, por grupo", mais) { mais = !mais }
             if (mais) {
                 for (cat in CategoriaSom.entries) {
@@ -397,6 +395,8 @@ private fun CartaoSom(q: QualSom, e: EstadoBoasVindas, aberto: Boolean, acoes: A
                 }
                 Spacer(Modifier.height(12.dp))
             }
+            Divisoria()
+            LinhaAdicionarSom { acoes.adicionarSom(q) }
         }
     }
 }

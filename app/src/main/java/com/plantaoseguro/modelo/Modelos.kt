@@ -193,6 +193,8 @@ data class Ajustes(
     val boasVindasConcluida: Boolean = false,
     /** Pacote do app usado para bater o ponto (abre pelo lembrete e pela tela inicial). */
     val appPonto: String? = null,
+    /** Sons que a pessoa adicionou: ficam na lista para qualquer momento. */
+    val meusSons: List<SomRef> = emptyList(),
     /** Ajustes do celular que o Android não deixa conferir e a pessoa marcou como feitos. */
     val feitos: Set<String> = emptySet(),
     /** Dois toques rápidos na tela do alarme param e abrem o app do ponto. */

@@ -474,7 +474,7 @@ class TelasTest {
     @Test fun boas_vindas_7() = boasVindas(6)
     @Test
     fun sons_com_som_do_celular() = foto("33_sons_do_celular", escuro = true) {
-        SonsTela(SomRef.Arquivo("file:///x", "Minha música favorita"), null, 80, emptyList(), AcoesSons())
+        SonsTela(SomRef.Arquivo("file:///x", "Minha música favorita"), null, 80, emptyList(), AcoesSons(), listOf(SomRef.Arquivo("file:///x", "Minha música favorita"), SomRef.Arquivo("file:///y", "Sirene da guarita")))
     }
 
     @Test fun boas_vindas_permissoes_feitas() =

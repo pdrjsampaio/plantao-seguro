@@ -1,7 +1,6 @@
 package com.plantaoseguro.ui.som
 
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.PhoneAndroid
+import com.plantaoseguro.ui.sons.LinhaAdicionarSom
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,8 +81,7 @@ class AcoesCentralSons(
     val ouvir: (QualSom) -> Unit = {},
     val trocar: (QualSom) -> Unit = {},
     val ajustar: (QualSom) -> Unit = {},
-    val toquesDoCelular: (QualSom) -> Unit = {},
-    val arquivoDoCelular: (QualSom) -> Unit = {}
+    val adicionar: () -> Unit = {}
 )
 
 /** Aba Sons: tudo que toca, num lugar só. */
@@ -98,7 +96,7 @@ fun CentralSonsTela(a: Ajustes, ouvindo: QualSom?, acoes: AcoesCentralSons) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp)) {
                 Text("Sons", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Escolha o que toca em cada momento: som do app, do celular ou uma música.",
+                    "Escolha o que toca em cada momento.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -106,6 +104,13 @@ fun CentralSonsTela(a: Ajustes, ouvindo: QualSom?, acoes: AcoesCentralSons) {
         }
         items(QualSom.entries, key = { it.name }) { q ->
             CartaoMomento(q, q.toque(a), q.ligado(a), ouvindo == q, acoes)
+        }
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainer
+            ) { LinhaAdicionarSom(acoes.adicionar) }
         }
     }
 }
@@ -169,22 +174,8 @@ private fun ColumnScope.SomDoMomento(q: QualSom, t: Toque, ouvindo: Boolean, aco
             Text(if (ouvindo) "Parar" else "Ouvir")
         }
     }
-    Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        BotaoDoCelular(Icons.Rounded.PhoneAndroid, "Do celular", Modifier.weight(1f)) { acoes.toquesDoCelular(q) }
-        BotaoDoCelular(Icons.Rounded.LibraryMusic, "Música", Modifier.weight(1f)) { acoes.arquivoDoCelular(q) }
-    }
     TextButton(onClick = { acoes.ajustar(q) }, modifier = Modifier.fillMaxWidth()) {
         Text("Volume, vibração e duração")
-    }
-}
-
-@Composable
-private fun BotaoDoCelular(icone: ImageVector, texto: String, modifier: Modifier, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
-        Icon(icone, contentDescription = null)
-        Spacer(Modifier.width(6.dp))
-        Text(texto)
     }
 }
 

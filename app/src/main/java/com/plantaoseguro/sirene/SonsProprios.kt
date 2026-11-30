@@ -79,7 +79,7 @@ object SonsProprios {
     fun emUso(d: Dados): Set<String> {
         val toques: List<Toque> = d.regras.map { it.toque } +
             listOf(d.ajustes.toquePadrao, d.ajustes.alarmeComeco.toque, d.ajustes.alarmeFim.toque)
-        return toques.mapNotNull { (it.som as? SomRef.Arquivo)?.uri }.toSet()
+        return (toques.map { it.som } + d.ajustes.meusSons).mapNotNull { (it as? SomRef.Arquivo)?.uri }.toSet()
     }
 
     /** Apaga cópias que ninguém usa mais. As de menos de um dia ficam: podem estar sendo escolhidas agora. */

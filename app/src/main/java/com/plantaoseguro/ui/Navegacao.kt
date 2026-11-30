@@ -1,5 +1,7 @@
 package com.plantaoseguro.ui
 
+import com.plantaoseguro.ui.sons.DialogoUsarSom
+import com.plantaoseguro.ui.sons.DialogoAdicionarSom
 import androidx.core.net.toUri
 import androidx.core.content.IntentCompat
 import android.content.ActivityNotFoundException
@@ -293,13 +295,8 @@ private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.Saved
     val dados by grafo.repo.dados.collectAsStateWithLifecycle()
     val previa by grafo.sirene.previa.collectAsStateWithLifecycle()
     var ouvindo by remember { mutableStateOf<QualSom?>(null) }
-    var somDe by rememberSaveable { mutableStateOf(QualSom.MENSAGEM) }
-    val proprio = rememberSomProprio(somDe.toque(dados.ajustes).som) { s ->
-        val q = somDe
-        escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = q.mudar(d.ajustes) { it.copy(som = s, tocarSom = true) }) } }
-        ouvindo = q
-        grafo.sirene.previa(s, q.toque(dados.ajustes).volume)
-    }
+    var novo by remember { mutableStateOf<SomRef?>(null) }
+    val proprio = rememberSomProprio { novo = it }
     val mudar: ((Ajustes) -> Ajustes) -> Unit = { f -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = f(d.ajustes)) } } }
     val somDevolvido by estado.getStateFlow<String?>(CHAVE_SOM, null).collectAsStateWithLifecycle()
     LaunchedEffect(somDevolvido) {
@@ -312,6 +309,19 @@ private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.Saved
         estado[CHAVE_SOM] = null
     }
     DisposableEffect(Unit) { onDispose { grafo.sirene.pararPrevia() } }
+    novo?.let { som ->
+        DialogoUsarSom(
+            nome = Catalogo.nome(som),
+            opcoes = QualSom.entries.map { q ->
+                q.titulo to {
+                    mudar { a -> q.mudar(a) { it.copy(som = som, tocarSom = true) } }
+                    ouvindo = q
+                    grafo.sirene.previa(som, q.toque(dados.ajustes).volume)
+                }
+            },
+            onFechar = { novo = null }
+        )
+    }
     CentralSonsTela(
         a = dados.ajustes,
         ouvindo = ouvindo.takeIf { previa != null },
@@ -333,8 +343,7 @@ private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.Saved
                 nav.navigate("escolher-som")
             },
             ajustar = { q -> nav.navigate(rotaSom(q)) },
-            toquesDoCelular = { q -> somDe = q; proprio.toques() },
-            arquivoDoCelular = { q -> somDe = q; proprio.arquivo() }
+            adicionar = proprio.adicionar
         )
     )
 }
@@ -643,12 +652,15 @@ private fun SonsRota(nav: NavController) {
     val doCelular by produceState(initialValue = emptyList<SomRef.Sistema>()) {
         value = withContext(Dispatchers.IO) { Catalogo.alarmesDoCelular(contexto) }
     }
-    val proprio = rememberSomProprio(som) { escolhido ->
+    val proprio = rememberSomProprio { escolhido ->
         som = escolhido
         grafo.sirene.previa(escolhido, volume)
     }
     DisposableEffect(Unit) { onDispose { grafo.sirene.pararPrevia() } }
+    val dados by grafo.repo.dados.collectAsStateWithLifecycle()
+    val escopo = rememberCoroutineScope()
     SonsTela(
+        meusSons = dados.ajustes.meusSons,
         selecionado = som,
         previa = previa,
         volume = volume,
@@ -658,8 +670,12 @@ private fun SonsRota(nav: NavController) {
             previa = { grafo.sirene.previa(it, volume) },
             pararPrevia = { grafo.sirene.pararPrevia() },
             volume = { volume = it },
-            toques = proprio.toques,
-            arquivo = proprio.arquivo,
+            adicionar = proprio.adicionar,
+            remover = { s ->
+                if (som == s) som = SomRef.Embutido(Catalogo.padrao.id)
+                grafo.sirene.pararPrevia()
+                escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(meusSons = d.ajustes.meusSons - s)) } }
+            },
             usar = {
                 anterior?.set(CHAVE_SOM, Repositorio.JSON.encodeToString(EscolhaSom.serializer(), EscolhaSom(som, volume)))
                 nav.popBackStack()
@@ -669,19 +685,23 @@ private fun SonsRota(nav: NavController) {
     )
 }
 
-private class SomProprio(val toques: () -> Unit, val arquivo: () -> Unit)
+private class SomProprio(val adicionar: () -> Unit)
 
-/** Abre a lista de toques do celular ou a escolha de arquivo e devolve um som pronto para usar. */
+/** "Adicionar som": pergunta de onde, guarda em Meus sons e devolve pronto para usar. */
 @Composable
-private fun rememberSomProprio(atual: SomRef, onEscolhido: (SomRef) -> Unit): SomProprio {
+private fun rememberSomProprio(onEscolhido: (SomRef) -> Unit): SomProprio {
     val contexto = LocalContext.current
     val escopo = rememberCoroutineScope()
+    val grafo = LocalGrafo.current
     val devolver by rememberUpdatedState(onEscolhido)
+    var perguntando by rememberSaveable { mutableStateOf(false) }
     fun guardar(uri: Uri, nome: () -> String) {
         escopo.launch {
             val som = withContext(Dispatchers.IO) { SonsProprios.guardar(contexto, uri, nome()) }
-            if (som != null) devolver(som)
-            else Toast.makeText(contexto, "Não consegui usar esse som. Tente outro, ou escolha em Música ou arquivo.", Toast.LENGTH_LONG).show()
+            if (som != null) {
+                grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(meusSons = (d.ajustes.meusSons + som).distinct())) }
+                devolver(som)
+            } else Toast.makeText(contexto, "Não consegui usar esse som. Tente outro, ou escolha em Música ou arquivo.", Toast.LENGTH_LONG).show()
         }
     }
     val toques = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -698,21 +718,24 @@ private fun rememberSomProprio(atual: SomRef, onEscolhido: (SomRef) -> Unit): So
             Toast.makeText(contexto, "Este celular não tem um app para isso.", Toast.LENGTH_LONG).show()
         }
     }
-    return SomProprio(
-        toques = {
-            abrir {
-                toques.launch(
-                    Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Escolha o som")
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, (atual as? SomRef.Sistema)?.uri?.toUri())
-                )
-            }
-        },
-        arquivo = { abrir { arquivo.launch(arrayOf("audio/*", "application/ogg")) } }
-    )
+    if (perguntando) {
+        DialogoAdicionarSom(
+            onToques = {
+                abrir {
+                    toques.launch(
+                        Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Escolha o som")
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+                    )
+                }
+            },
+            onArquivo = { abrir { arquivo.launch(arrayOf("audio/*", "application/ogg")) } },
+            onFechar = { perguntando = false }
+        )
+    }
+    return SomProprio { perguntando = true }
 }
 
 // ------------------------------------------------------------------ proteção
@@ -917,7 +940,7 @@ private fun BoasVindasRota() {
     }
     // Qual dos três sons está recebendo o som do celular.
     var somDe by rememberSaveable { mutableStateOf(QualSom.MENSAGEM) }
-    val proprio = rememberSomProprio(somDe.toque(dados.ajustes).som) { s ->
+    val proprio = rememberSomProprio { s ->
         mudar { a -> somDe.mudar(a) { it.copy(som = s, tocarSom = true) } }
         grafo.sirene.previa(s, somDe.toque(dados.ajustes).volume)
     }
@@ -955,8 +978,7 @@ private fun BoasVindasRota() {
                     grafo.sirene.previa(s, q.toque(dados.ajustes).volume)
                 }
             },
-            toquesDoCelular = { q -> somDe = q; proprio.toques() },
-            arquivoDoCelular = { q -> somDe = q; proprio.arquivo() },
+            adicionarSom = { q -> somDe = q; proprio.adicionar() },
             ligarSom = { q, v -> mudar { q.ligar(it, v) } },
             escolherPonto = { pkg -> mudar { it.copy(appPonto = pkg) } },
             ligarServico = { v ->
