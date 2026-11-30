@@ -156,10 +156,9 @@ class Notificador(private val context: Context) {
             // Para abrir o app do ponto em seguida, o botão precisa passar por uma tela (regra do Android).
             .addAction(0, "Parar", if (a.pontoNome != null) pararEAbrir(16) else acao(ACAO_CONFIRMAR, 10))
         if (!a.teste && a.pacote != null) {
-            b.addAction(0, "Abrir conversa", pararEAbrir(4))
-            // O Android mostra no máximo três botões; silenciar continua na tela do alarme.
+            // A conversa abre tocando na própria notificação.
             if (temPonto()) b.addAction(0, "Parar e ponto", pararEPonto(34))
-            else b.addAction(0, "Silenciar 1 h", acao(ACAO_SILENCIAR, 13) { putExtra(EXTRA_REGRA, a.regraId) })
+            b.addAction(0, "Silenciar 1 h", acao(ACAO_SILENCIAR, 13) { putExtra(EXTRA_REGRA, a.regraId) })
         } else if (!a.teste && a.pontoNome == null && temPonto()) {
             b.addAction(0, "Parar e ponto", pararEPonto(34))
         }

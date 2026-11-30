@@ -530,19 +530,10 @@ class CenariosTest {
         configurar()
         postar(2301, "Abrir_msg2301")
         assertTrue(esperar { tocando != null })
-        device.openNotification()
-        val botao = device.wait(Until.findObject(By.text(Pattern.compile("Abrir conversa", Pattern.CASE_INSENSITIVE))), 8_000)
-        val como = if (botao != null) {
-            botao.click()
-            "pelo botão da notificação"
-        } else {
-            val nm = app.getSystemService(NotificationManager::class.java)
-            val n = nm.activeNotifications.first { it.id == Notificador.ID_ALERTA }.notification
-            n.actions.first { it.title.toString() == "Abrir conversa" }.actionIntent.send()
-            "pela ação da notificação"
-        }
+        val nm = app.getSystemService(NotificationManager::class.java)
+        nm.activeNotifications.first { it.id == Notificador.ID_ALERTA }.notification.contentIntent.send()
         assertTrue("o alerta parou", esperar { tocando == null })
         assertTrue("a conversa de origem abriu", device.wait(Until.hasObject(By.textStartsWith("Conversa aberta")), 10_000))
-        nota = "\"Abrir conversa\" ($como) parou o alerta e abriu a conversa usando o atalho da notificação original."
+        nota = "Tocar na notificação do alerta parou o som e abriu a conversa usando o atalho da notificação original."
     }
 }

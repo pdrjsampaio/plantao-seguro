@@ -136,7 +136,7 @@ fun AlarmePlantaoTela(
                     Text("Parar sem abrir o ponto", color = Color.White)
                 }
             }
-            if (alerta.pontoNome == null && onPonto != null) BotaoPonto(onPonto, doisToques, Color(0xFFD5DEEE))
+            if (alerta.pontoNome == null && onPonto != null) BotaoPonto(onPonto, Color(0xFFD5DEEE))
             if (volumePara) {
                 Text(
                     "Os botões de volume também param o alarme.",
@@ -152,11 +152,11 @@ fun AlarmePlantaoTela(
 
 /** Discreto de propósito: fica fora do caminho do botão de parar. */
 @Composable
-internal fun BotaoPonto(onPonto: () -> Unit, doisToques: Boolean, cor: Color) {
+internal fun BotaoPonto(onPonto: () -> Unit, cor: Color) {
     TextButton(onClick = onPonto, modifier = Modifier.padding(top = 6.dp).heightIn(min = 48.dp)) {
         Icon(Icons.Rounded.Schedule, contentDescription = null, tint = cor, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(if (doisToques) "Parar e abrir o ponto (2 toques)" else "Parar e abrir o ponto", color = cor, textAlign = TextAlign.Center)
+        Text("Parar e abrir o ponto", color = cor, textAlign = TextAlign.Center)
     }
 }
 

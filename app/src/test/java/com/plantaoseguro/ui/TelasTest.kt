@@ -224,19 +224,19 @@ class TelasTest {
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, fontScale = 1.3f)
     fun alarme_letra_grande() = foto("08b_alarme_letra_grande", escuro = true) {
-        AlarmeTela(alerta, mostrarConversa = true, volumePara = true, onParar = {}, onAbrir = {}, onSilenciar = {}, animar = false)
+        AlarmeTela(alerta, mostrarConversa = true, volumePara = true, onParar = {}, animar = false, onPonto = {})
     }
 
     @Test
     fun alarme_mensagens() = foto("07_alarme_mensagens", escuro = true) {
-        AlarmeTela(alerta, mostrarConversa = true, volumePara = true, onParar = {}, onAbrir = {}, onSilenciar = {}, animar = false)
+        AlarmeTela(alerta, mostrarConversa = true, volumePara = true, onParar = {}, animar = false, onPonto = {})
     }
 
     @Test
     fun alarme_bloqueado_chamada() = foto("08_alarme_chamada_bloqueado", escuro = true) {
         AlarmeTela(
             alerta.copy(chamada = true, quantidade = 1), mostrarConversa = false, volumePara = false,
-            onParar = {}, onAbrir = {}, onSilenciar = {}, animar = false
+            onParar = {}, animar = false
         )
     }
 
@@ -300,22 +300,22 @@ class TelasTest {
 
     @Test
     fun alarme_de_comeco() = foto("27_alarme_comeco", escuro = true) {
-        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00.").copy(pontoNome = "Meu Ponto"), true, true, {}, null, null, animar = false)
+        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00.").copy(pontoNome = "Meu Ponto"), true, true, {}, animar = false)
     }
 
     @Test
     fun alarme_de_fim() = foto("28_alarme_fim", escuro = true) {
-        AlarmeTela(alarmePlantao(MomentoPlantao.FIM, "Seu plantão acabou."), true, true, {}, null, null, animar = false)
+        AlarmeTela(alarmePlantao(MomentoPlantao.FIM, "Seu plantão acabou."), true, true, {}, animar = false)
     }
 
     @Test
     fun alarme_com_botao_do_ponto() = foto("30_alarme_ponto", escuro = true) {
-        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00."), true, true, {}, null, null, animar = false, onPonto = {})
+        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00."), true, true, {}, animar = false, onPonto = {})
     }
 
     @Test
     fun mensagem_com_botao_do_ponto() = foto("31_mensagem_ponto", escuro = true) {
-        AlarmeTela(alerta, true, true, {}, {}, {}, animar = false, onPonto = {}, doisToques = true)
+        AlarmeTela(alerta, true, true, {}, animar = false, onPonto = {}, doisToques = true)
     }
 
     @Test
@@ -328,7 +328,7 @@ class TelasTest {
         var abriu = 0
         compose.setContent {
             PlantaoTema(escuro = true) {
-                AlarmeTela(alerta, true, true, {}, null, null, animar = false, onPonto = { abriu++ }, doisToques = true)
+                AlarmeTela(alerta, true, true, {}, animar = false, onPonto = { abriu++ }, doisToques = true)
             }
         }
         compose.mainClock.autoAdvance = false

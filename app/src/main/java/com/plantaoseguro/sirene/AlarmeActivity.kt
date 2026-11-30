@@ -16,13 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import com.plantaoseguro.PlantaoApp
-import com.plantaoseguro.nucleo.AlertaAtivo
-import com.plantaoseguro.sentinela.SentinelaService
-import com.plantaoseguro.sistema.Apps
 import com.plantaoseguro.ui.tema.PlantaoTema
-import kotlinx.coroutines.launch
 
 /** Tela cheia do alerta: aparece por cima da tela bloqueada e acende o display. */
 class AlarmeActivity : ComponentActivity() {
@@ -82,13 +77,7 @@ class AlarmeActivity : ComponentActivity() {
                     onSoParar = {
                         grafo.central.confirmar("Você parou sem abrir o ponto", abrirPonto = false)
                         finish()
-                    },
-                    onAbrir = if (a.teste || a.pacote == null) null else ({ pararEAbrir(a) }),
-                    onSilenciar = if (a.cedeParaMensagem) null else ({
-                        grafo.central.confirmar("Você silenciou a regra por 1 hora")
-                        grafo.escopo.launch { grafo.coordenador.silenciarRegra(a.regraId, 60) }
-                        finish()
-                    })
+                    }
                 )
             }
         }
@@ -97,30 +86,6 @@ class AlarmeActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         bloqueado = getSystemService(KeyguardManager::class.java).isKeyguardLocked
-    }
-
-    private fun pararEAbrir(a: AlertaAtivo) {
-        grafo.central.confirmar("Você abriu a conversa pela tela do alerta")
-        val abrir = {
-            if (!SentinelaService.abrirConversa(this, a.chaves.keys.reversed())) {
-                a.pacote?.let { Apps.abrir(this, it) }
-            }
-            finish()
-        }
-        val km = getSystemService(KeyguardManager::class.java)
-        if (km.isKeyguardLocked) {
-            km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
-                override fun onDismissSucceeded() {
-                    lifecycleScope.launch { abrir() }
-                }
-
-                override fun onDismissCancelled() {
-                    finish()
-                }
-            })
-        } else {
-            abrir()
-        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
