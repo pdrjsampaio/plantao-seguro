@@ -205,9 +205,9 @@ class FluxosTest {
         compose.onNodeWithText("Escolher som").performScrollTo().performClick()
 
         esperarTexto("Escolha o som")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Sirene rápida"))
-        compose.onNodeWithText("Sirene rápida").performClick()
-        compose.onNodeWithText("Usar Sirene rápida").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Ambulância"))
+        compose.onNodeWithText("Ambulância").performClick()
+        compose.onNodeWithText("Usar Ambulância").performClick()
 
         // De volta ao editor, com o som escolhido.
         esperarTexto("Salvar regra")
@@ -215,7 +215,7 @@ class FluxosTest {
 
         compose.waitUntil(10_000) { grafo.repo.dados.value.regras.any { it.nome == "Chefia" } }
         val regra = grafo.repo.dados.value.regras.first { it.nome == "Chefia" }
-        assertEquals(SomRef.Embutido("sirene_rapida"), regra.toque.som)
+        assertEquals(SomRef.Embutido("sirene_ambulancia"), regra.toque.som)
         esperarTexto("Chefia")
     }
 

@@ -86,7 +86,7 @@ import com.plantaoseguro.ui.tema.Extras
 import com.plantaoseguro.util.Formato
 
 /** Sons mostrados de saída; os outros aparecem em "Mais sons". */
-val SONS_INICIAIS = listOf("sirene_classica", "alarme_incendio", "chamada_enfermagem", "bipe_pager")
+val SONS_INICIAIS = listOf("sirene_classica", "sirene_aerea", "alarme_evacuar", "bipe_pager")
 
 private fun sonsIniciais(q: QualSom): List<SomEmbutido> = when (q) {
     QualSom.MENSAGEM -> SONS_INICIAIS.mapNotNull { Catalogo.porId(it) }

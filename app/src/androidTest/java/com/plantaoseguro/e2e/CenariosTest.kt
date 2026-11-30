@@ -391,10 +391,10 @@ class CenariosTest {
 
     @Test
     fun c12_trocar_o_som_da_regra() {
-        configurar(regraBase.copy(toque = regraBase.toque.copy(som = SomRef.Embutido("sirene_rapida"))))
+        configurar(regraBase.copy(toque = regraBase.toque.copy(som = SomRef.Embutido("sirene_ambulancia"))))
         postar(1201, "Som_msg1201")
         assertTrue(esperar { tocando != null })
-        assertEquals(SomRef.Embutido("sirene_rapida"), tocando!!.toque.som)
+        assertEquals(SomRef.Embutido("sirene_ambulancia"), tocando!!.toque.som)
         assertTrue(naPrincipal { g.sirene.tocando() })
         nota = "A regra com a Sirene rápida tocou com esse som."
     }
@@ -403,7 +403,7 @@ class CenariosTest {
     fun c13_som_de_arquivo_e_arquivo_apagado() {
         val dir = File(app.cacheDir, "exportacoes").apply { mkdirs() }
         val f = File(dir, "meu_som.ogg")
-        app.resources.openRawResource(R.raw.gota).use { i -> f.outputStream().use { i.copyTo(it) } }
+        app.resources.openRawResource(R.raw.passarinho).use { i -> f.outputStream().use { i.copyTo(it) } }
         val uri = FileProvider.getUriForFile(app, "$pkg.arquivos", f)
         configurar(regraBase.copy(toque = regraBase.toque.copy(som = SomRef.Arquivo(uri.toString(), "Meu som"))))
         postar(1301, "Arquivo_msg1301")
