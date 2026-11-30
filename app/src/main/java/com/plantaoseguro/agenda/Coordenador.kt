@@ -166,6 +166,9 @@ class Coordenador(
         )
     }
 
+    /** Há um app do ponto escolhido e instalado? */
+    fun temPonto(): Boolean = pontoInstalado(repo.dados.value.ajustes) != null
+
     private fun pontoInstalado(a: Ajustes): String? = a.appPonto?.takeIf { Apps.instalado(context, it) }
 
     /**

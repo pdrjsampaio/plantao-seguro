@@ -55,10 +55,12 @@ fun AlarmeTela(
     onAbrir: (() -> Unit)?,
     onSilenciar: (() -> Unit)?,
     animar: Boolean = true,
-    onSoParar: () -> Unit = onParar
+    onSoParar: () -> Unit = onParar,
+    onPonto: (() -> Unit)? = null,
+    doisToques: Boolean = false
 ) {
     if (alerta.momento != null) {
-        AlarmePlantaoTela(alerta, volumePara, onParar, onSoParar, animar)
+        AlarmePlantaoTela(alerta, volumePara, onParar, onSoParar, animar, onPonto, doisToques)
         return
     }
     val transicao = rememberInfiniteTransition(label = "alarme")
@@ -87,6 +89,7 @@ fun AlarmeTela(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(topo, base)))
+            .doisToques(onPonto.takeIf { doisToques })
     ) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 28.dp, vertical = 24.dp),
@@ -138,6 +141,7 @@ fun AlarmeTela(
                         Text("Parar e abrir a conversa", style = MaterialTheme.typography.titleMedium)
                     }
                 }
+                if (onPonto != null) BotaoPonto(onPonto, doisToques, Color(0xFFF2C7C9))
                 if (onSilenciar != null) {
                     TextButton(onClick = onSilenciar, modifier = Modifier.padding(top = 4.dp)) {
                         Text("Silenciar esta regra por 1 hora", color = Color(0xFFF2C7C9))

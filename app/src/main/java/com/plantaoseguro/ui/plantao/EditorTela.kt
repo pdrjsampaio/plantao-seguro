@@ -289,7 +289,7 @@ fun EditorTela(
                     LinhaInterruptor(
                         Icons.AutoMirrored.Rounded.OpenInNew,
                         "Abrir o app sozinho",
-                        "Na hora de começar. Se o alarme estiver tocando, abre quando você parar.",
+                        "Opcional. Abre na hora de começar, ou quando você parar o alarme. Desligado, use o botão do ponto.",
                         p.abrirPonto,
                         { v -> onMudar { it.copy(abrirPonto = v) } }
                     )

@@ -1,5 +1,7 @@
 package com.plantaoseguro.sirene
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -63,7 +65,10 @@ fun AlarmePlantaoTela(
     volumePara: Boolean,
     onParar: () -> Unit,
     onSoParar: () -> Unit,
-    animar: Boolean = true
+    animar: Boolean = true,
+    /** Para e abre o app do ponto; nulo sem app escolhido. */
+    onPonto: (() -> Unit)? = null,
+    doisToques: Boolean = false
 ) {
     val comeco = alerta.momento == MomentoPlantao.COMECO
     val luz = if (comeco) Color(0xFFFFA63D) else Color(0xFF5FE0B4)
@@ -74,7 +79,7 @@ fun AlarmePlantaoTela(
         0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "onda"
     )
 
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(ceu))) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(ceu)).doisToques(onPonto.takeIf { doisToques })) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -131,6 +136,7 @@ fun AlarmePlantaoTela(
                     Text("Parar sem abrir o ponto", color = Color.White)
                 }
             }
+            if (alerta.pontoNome == null && onPonto != null) BotaoPonto(onPonto, doisToques, Color(0xFFD5DEEE))
             if (volumePara) {
                 Text(
                     "Os botões de volume também param o alarme.",
@@ -143,6 +149,19 @@ fun AlarmePlantaoTela(
         }
     }
 }
+
+/** Discreto de propósito: fica fora do caminho do botão de parar. */
+@Composable
+internal fun BotaoPonto(onPonto: () -> Unit, doisToques: Boolean, cor: Color) {
+    TextButton(onClick = onPonto, modifier = Modifier.padding(top = 6.dp).heightIn(min = 48.dp)) {
+        Icon(Icons.Rounded.Schedule, contentDescription = null, tint = cor, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(if (doisToques) "Parar e abrir o ponto (2 toques)" else "Parar e abrir o ponto", color = cor, textAlign = TextAlign.Center)
+    }
+}
+
+internal fun Modifier.doisToques(acao: (() -> Unit)?): Modifier =
+    if (acao == null) this else pointerInput(Unit) { detectTapGestures(onDoubleTap = { acao() }) }
 
 @Composable
 private fun Relogio(hora: String, comeco: Boolean, luz: Color, onda: Float) {

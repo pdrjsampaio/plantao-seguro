@@ -224,6 +224,7 @@ private fun NavGraphBuilder.aba(aba: Aba, conteudo: @Composable () -> Unit) {
 
 @Composable
 private fun InicioRota(nav: NavController) {
+    val grafo = LocalGrafo.current
     val app = LocalContext.current.applicationContext as Application
     val vm = vm { g -> InicioViewModel(g, app) }
     val e by vm.estado.collectAsStateWithLifecycle()
@@ -247,7 +248,7 @@ private fun InicioRota(nav: NavController) {
             resolver = { nav.navigate(MainActivity.DESTINO_DIAGNOSTICO) },
             abrirPonto = {
                 // Se o app do ponto foi desinstalado, cai na escolha de outro.
-                val pacote = e.ponto?.appPonto
+                val pacote = grafo.repo.dados.value.ajustes.appPonto
                 if (pacote == null || !Apps.abrir(app, pacote)) nav.navigate(MainActivity.DESTINO_APP_PONTO)
             }
         )
@@ -550,11 +551,13 @@ private fun AppPontoRota(nav: NavController) {
         onEscolher = { pacote ->
             escopo.launch {
                 grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(appPonto = pacote)) }
-                // Falta deixar abrir sozinho: fica na tela para mostrar o aviso.
-                if (pacote == null || abreSozinho) nav.popBackStack()
+                // Com app escolhido, fica na tela: as opções dele aparecem aqui.
+                if (pacote == null) nav.popBackStack()
             }
         },
-        abreSozinho = abreSozinho,
+        abreSozinho = abreSozinho || dados.plantoes.none { it.abrirPonto },
+        doisToques = dados.ajustes.doisToquesPonto,
+        onDoisToques = { v -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(doisToquesPonto = v)) } } },
         onPermitirAbrir = { Permissoes.abrir(contexto, Requisito.ABRIR_APPS) },
         onVoltar = { nav.popBackStack() }
     )
@@ -667,7 +670,7 @@ private fun rememberPedirNotificacoes(): () -> Unit {
 private fun PermissoesRota(nav: NavController) {
     val contexto = LocalContext.current
     val grafo = LocalGrafo.current
-    val comPonto = remember { grafo.repo.dados.value.ajustes.appPonto != null }
+    val comPonto = remember { grafo.repo.dados.value.let { d -> d.ajustes.appPonto != null && d.plantoes.any { it.abrirPonto } } }
     var tentouEscuta by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf(Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it) }) }
     var restritas by remember { mutableStateOf(Permissoes.precisaConfiguracoesRestritas(contexto)) }
@@ -794,12 +797,10 @@ private fun BoasVindasRota() {
     var status by remember { mutableStateOf(Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }) }
     var restritas by remember { mutableStateOf(Permissoes.precisaConfiguracoesRestritas(contexto)) }
     var acessoNegado by remember { mutableStateOf(Permissoes.podeTerAcessoNegado(contexto)) }
-    var abrirAppsOk by remember { mutableStateOf(Permissoes.ok(contexto, Requisito.ABRIR_APPS)) }
     LifecycleResumeEffect(passo) {
         status = Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }
         restritas = Permissoes.precisaConfiguracoesRestritas(contexto) || tentouEscuta
         acessoNegado = Permissoes.podeTerAcessoNegado(contexto)
-        abrirAppsOk = Permissoes.ok(contexto, Requisito.ABRIR_APPS)
         onPauseOrDispose { }
     }
     val pedirNotificacoes = rememberPedirNotificacoes()
@@ -827,7 +828,6 @@ private fun BoasVindasRota() {
             dicas = remember { Permissoes.dicas(contexto, fabricante) },
             ajustes = dados.ajustes,
             ouvindo = previa,
-            abrirAppsOk = abrirAppsOk,
             servico = servico
         ),
         acoes = AcoesBoasVindas(

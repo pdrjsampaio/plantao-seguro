@@ -1,5 +1,9 @@
 package com.plantaoseguro.ui
 
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import com.plantaoseguro.ui.boasvindas.EstadoBoasVindas
 import com.plantaoseguro.ui.som.duracaoToque
 import org.junit.Assert.assertEquals
@@ -301,6 +305,38 @@ class TelasTest {
     @Test
     fun alarme_de_fim() = foto("28_alarme_fim", escuro = true) {
         AlarmeTela(alarmePlantao(MomentoPlantao.FIM, "Seu plantão acabou."), true, true, {}, null, null, animar = false)
+    }
+
+    @Test
+    fun alarme_com_botao_do_ponto() = foto("30_alarme_ponto", escuro = true) {
+        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00."), true, true, {}, null, null, animar = false, onPonto = {})
+    }
+
+    @Test
+    fun mensagem_com_botao_do_ponto() = foto("31_mensagem_ponto", escuro = true) {
+        AlarmeTela(alerta, true, true, {}, {}, {}, animar = false, onPonto = {}, doisToques = true)
+    }
+
+    @Test
+    fun inicio_com_botao_do_ponto() = foto("32_inicio_ponto") {
+        InicioTela(montarInicio(dados.copy(ajustes = dados.ajustes.copy(appPonto = "p")), null, null, agora, emptyList(), nomeDoApp, true, sp), AcoesInicio(), animar = false)
+    }
+
+    @Test
+    fun dois_toques_param_e_abrem_o_ponto_e_um_so_nao() {
+        var abriu = 0
+        compose.setContent {
+            PlantaoTema(escuro = true) {
+                AlarmeTela(alerta, true, true, {}, null, null, animar = false, onPonto = { abriu++ }, doisToques = true)
+            }
+        }
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput { click(topCenter + Offset(0f, 5f)) }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(0, abriu)
+        compose.onRoot().performTouchInput { doubleClick(topCenter + Offset(0f, 5f)) }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(1, abriu)
     }
 
     /** O defeito da beta.1: no tema escuro os primeiros passos saíam com letra preta. */

@@ -1,5 +1,11 @@
 package com.plantaoseguro.ui.boasvindas
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
@@ -69,7 +75,6 @@ data class EstadoBoasVindas(
     val dicas: List<Dica>,
     val ajustes: Ajustes,
     val ouvindo: SomRef? = null,
-    val abrirAppsOk: Boolean = false,
     val servico: Plantao? = null
 ) {
     val appPonto: String? get() = ajustes.appPonto
@@ -166,6 +171,25 @@ private fun Passo(passo: Int, e: EstadoBoasVindas, acoes: AcoesBoasVindas, anima
     }
 }
 
+/** O modo em uso fica pintado; o outro, apagado. */
+@Composable
+private fun OpcaoTema(icone: ImageVector, texto: String, ativo: Boolean, onClick: () -> Unit) {
+    val cor = if (ativo) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (ativo) MaterialTheme.colorScheme.primary else Color.Transparent)
+            .selectable(selected = ativo, role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icone, contentDescription = null, tint = cor, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(texto, style = MaterialTheme.typography.titleSmall, color = cor)
+    }
+}
+
 @Composable
 private fun Progresso(passo: Int, onTema: (Tema) -> Unit) {
     val escuro = LocalEscuro.current
@@ -190,14 +214,9 @@ private fun Progresso(passo: Int, onTema: (Tema) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = { onTema(if (escuro) Tema.CLARO else Tema.ESCURO) }) {
-                Icon(
-                    if (escuro) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                    contentDescription = null, modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(if (escuro) "Modo claro" else "Modo escuro")
-            }
+            OpcaoTema(Icons.Rounded.LightMode, "Claro", !escuro) { onTema(Tema.CLARO) }
+            Spacer(Modifier.width(4.dp))
+            OpcaoTema(Icons.Rounded.DarkMode, "Escuro", escuro) { onTema(Tema.ESCURO) }
         }
     }
 }

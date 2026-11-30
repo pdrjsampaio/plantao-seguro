@@ -211,7 +211,7 @@ internal fun PassoIntro(animar: Boolean) {
     Cartao {
         Vantagem(Icons.Rounded.NotificationsActive, Extras.cores.sinal, "Você escolhe os horários e os apps", "Fora do plantão, o celular fica normal.")
         Divisoria()
-        Vantagem(Icons.Rounded.WbSunny, Extras.cores.aviso, "Avisa quando começa e termina", "E pode abrir o app do ponto.")
+        Vantagem(Icons.Rounded.WbSunny, Extras.cores.aviso, "Avisa quando começa e termina", "E tem um botão para abrir o ponto.")
         Divisoria()
         Vantagem(Icons.Rounded.Lock, Extras.cores.ok, "Privacidade", "O app não guarda nem envia suas mensagens.")
     }
@@ -410,7 +410,7 @@ internal fun PassoPonto(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
     )
     Text("App do ponto", style = MaterialTheme.typography.titleMedium)
     Text(
-        "Abre quando o plantão ou o serviço começa e termina.",
+        "Um botão na tela do alarme abre esse app.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -426,10 +426,6 @@ internal fun PassoPonto(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (!e.abrirAppsOk) {
-            Spacer(Modifier.height(10.dp))
-            Cartao { LinhaPermissao(Requisito.ABRIR_APPS, false) { acoes.permitir(Requisito.ABRIR_APPS) } }
-        }
     }
     Spacer(Modifier.height(26.dp))
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {

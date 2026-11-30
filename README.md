@@ -13,7 +13,7 @@ para o alerta. Fora do plantão ele não faz nada.
 
 | Versão | Situação | Link |
 |---|---|---|
-| **4.0.0** | Versão oficial. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v4.0.0) |
+| **4.0.1** | Versão oficial. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v4.0.1) |
 
 Todas as versões: https://github.com/pdrjsampaio/plantao-seguro/releases
 

@@ -30,6 +30,7 @@ class Grafo(context: Context) {
     val coordenador = Coordenador(context, repo, historico, controleSom, central, notificador, agendador, escopo)
 
     init {
+        notificador.temPonto = { coordenador.temPonto() }
         sirene.aoTerminarSozinho = { central.tempoEsgotado() }
     }
 }

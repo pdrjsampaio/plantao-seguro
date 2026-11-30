@@ -89,9 +89,13 @@ class Repositorio(private val arquivoDados: File) {
             var r = d
             if (r.regras.isEmpty()) r = r.copy(regras = listOf(Regra.padrao()))
             if (r.versao < 4) r = migrarParaSomPadrao(r)
+            if (r.versao < 5) r = semAbrirPontoSozinho(r)
             if (r.versao < VERSAO_DADOS) r = r.copy(versao = VERSAO_DADOS)
             return r
         }
+
+        /** No formato 4 todo plantão nascia abrindo o ponto sozinho; agora isso é escolha de cada um. */
+        fun semAbrirPontoSozinho(d: Dados): Dados = d.copy(plantoes = d.plantoes.map { it.copy(abrirPonto = false) })
 
         /**
          * Até o formato 3 cada regra tinha o próprio som. O som da regra padrão

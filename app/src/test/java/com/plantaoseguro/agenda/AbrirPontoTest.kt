@@ -1,5 +1,7 @@
 package com.plantaoseguro.agenda
 
+import com.plantaoseguro.dados.Repositorio
+import com.plantaoseguro.modelo.Dados
 import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
@@ -43,7 +45,7 @@ class AbrirPontoTest {
 
     private fun configurar(alarme: Boolean, ponto: String? = "br.ponto", p: (Plantao) -> Plantao = { it }) = runBlocking {
         val agora = System.currentTimeMillis()
-        val plantao = p(Plantao(id = "p", nome = "Noturno", tipo = TipoAgenda.UNICO, inicioMs = agora - 5_000, fimMs = agora + 3_600_000))
+        val plantao = p(Plantao(id = "p", nome = "Noturno", tipo = TipoAgenda.UNICO, inicioMs = agora - 5_000, fimMs = agora + 3_600_000, abrirPonto = true))
         grafo.repo.atualizar {
             it.copy(
                 plantoes = listOf(plantao),
@@ -99,12 +101,41 @@ class AbrirPontoTest {
     }
 
     @Test
-    fun comecar_agora_tambem_abre() {
+    fun por_padrao_nada_abre_sozinho() {
+        configurar(alarme = false) { it.copy(abrirPonto = Plantao(id = "x", nome = "x").abrirPonto) }
+        assertNull(abriu())
         runBlocking {
-            grafo.repo.atualizar { it.copy(ajustes = Ajustes(boasVindasConcluida = true, appPonto = "br.ponto")) }
+            grafo.repo.atualizar { it.copy(plantoes = emptyList(), ajustes = Ajustes(boasVindasConcluida = true, appPonto = "br.ponto")) }
             grafo.coordenador.comecarAgora(60)
         }
-        assertNotNull(abriu())
+        assertNull(abriu())
+    }
+
+    @Test
+    fun parar_pelo_botao_comum_nao_abre_o_ponto() {
+        configurar(alarme = true) { it.copy(abrirPonto = false) }
+        assertNotNull(grafo.central.tocando.value)
+        assertNull(grafo.central.tocando.value!!.pontoNome)
+        grafo.central.confirmar("Parar")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(abriu())
+    }
+
+    @Test
+    fun avisos_tem_botao_do_ponto_so_com_app_escolhido() {
+        grafo.notificador.criarCanais()
+        fun botoes() = grafo.notificador.notificacaoPlantao("Noturno", 0L, true).actions.map { it.title.toString() }
+        assertEquals(false, "Abrir ponto" in botoes())
+        runBlocking { grafo.repo.atualizar { it.copy(ajustes = it.ajustes.copy(appPonto = "br.ponto")) } }
+        assertEquals(true, "Abrir ponto" in botoes())
+    }
+
+    @Test
+    fun dados_da_versao_4_deixam_de_abrir_sozinho() {
+        val antigo = Dados(versao = 4, plantoes = listOf(Plantao(id = "p", nome = "P", abrirPonto = true)))
+        assertEquals(false, Repositorio.corrigir(antigo).plantoes.single().abrirPonto)
+        val atual = antigo.copy(versao = 5)
+        assertEquals(true, Repositorio.corrigir(atual).plantoes.single().abrirPonto)
     }
 
     @Test

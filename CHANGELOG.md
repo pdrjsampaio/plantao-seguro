@@ -3,6 +3,15 @@
 As versões seguem `MAIOR.MENOR.CORREÇÃO`. O APK v1.0.0 publicado em
 Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 
+## 4.0.1
+
+- O app do ponto não abre mais sozinho quando o plantão começa. Um botão
+  discreto **Parar e abrir o ponto** fica na tela do alarme e nos avisos, e
+  **Abrir o ponto** no Início e no aviso do plantão em andamento.
+- Opcional: dois toques na tela do alarme param e abrem o ponto.
+- Quem quiser que abra sozinho liga em cada plantão.
+- Primeira configuração: o modo claro ou escuro em uso aparece marcado.
+
 ## 4.0.0
 
 **Atenção na instalação:** a assinatura do app mudou. Quem tem uma versão

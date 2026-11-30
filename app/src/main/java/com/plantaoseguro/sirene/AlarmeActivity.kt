@@ -1,5 +1,6 @@
 package com.plantaoseguro.sirene
 
+import com.plantaoseguro.servico.AbrirPontoActivity
 import android.app.KeyguardManager
 import android.graphics.Color
 import android.os.Build
@@ -72,6 +73,12 @@ class AlarmeActivity : ComponentActivity() {
                         grafo.central.confirmar("Você tocou em Parar na tela do alerta")
                         finish()
                     },
+                    onPonto = if (a.teste || !grafo.coordenador.temPonto()) null else ({
+                        grafo.central.confirmar("Você parou e abriu o ponto", abrirPonto = false)
+                        AbrirPontoActivity.abrir(this)
+                        finish()
+                    }),
+                    doisToques = dados.ajustes.doisToquesPonto,
                     onSoParar = {
                         grafo.central.confirmar("Você parou sem abrir o ponto", abrirPonto = false)
                         finish()
