@@ -1,5 +1,14 @@
 package com.plantaoseguro.ui.sons
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.FilterChipDefaults
@@ -24,7 +33,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
@@ -62,7 +70,8 @@ class AcoesSons(
     val previa: (SomRef) -> Unit = {},
     val pararPrevia: () -> Unit = {},
     val volume: (Int) -> Unit = {},
-    val arquivo: () -> Unit = {},
+    val adicionar: () -> Unit = {},
+    val remover: (SomRef) -> Unit = {},
     val usar: () -> Unit = {},
     val voltar: () -> Unit = {}
 )
@@ -77,27 +86,51 @@ fun SonsTela(
     previa: SomRef?,
     volume: Int,
     doCelular: List<SomRef.Sistema>,
-    acoes: AcoesSons
+    acoes: AcoesSons,
+    meusSons: List<SomRef> = emptyList()
 ) {
+    // Um som escolhido antes de existir a lista também aparece nela.
+    val meus = if (selecionado is SomRef.Embutido || selecionado in meusSons || selecionado in doCelular) meusSons else meusSons + selecionado
     // Nulo mostra tudo; senão, o nome do grupo.
     var grupo by rememberSaveable { mutableStateOf<String?>(null) }
     Scaffold(
         topBar = { BarraTopo("Escolha o som", acoes.voltar) },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
-                Button(
-                    onClick = acoes.usar,
-                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).height(52.dp)
-                ) { Text("Usar ${Catalogo.nome(selecionado)}") }
+                Column(Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+                    TextButton(onClick = acoes.adicionar, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.Add, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Adicionar som")
+                    }
+                    Button(onClick = acoes.usar, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                        Text("Usar ${Catalogo.nome(selecionado)}", maxLines = 1)
+                    }
+                }
             }
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item {
-                Filtros(grupo) { grupo = it }
-            }
+            item { Filtros(grupo, meus.isNotEmpty()) { grupo = it } }
             item { Volume(volume, acoes.volume) }
+            if (meus.isNotEmpty() && (grupo == null || grupo == GRUPO_MEUS)) item {
+                TituloSecao("Meus sons")
+                Bloco {
+                    meus.forEachIndexed { i, s ->
+                        if (i > 0) Divisoria()
+                        LinhaSom(
+                            nome = Catalogo.nome(s),
+                            descricao = "Adicionado por você",
+                            selecionado = selecionado == s,
+                            tocando = previa == s,
+                            onSelecionar = { acoes.escolher(s); acoes.previa(s) },
+                            onTocar = { if (previa == s) acoes.pararPrevia() else acoes.previa(s) },
+                            onRemover = { acoes.remover(s) }
+                        )
+                    }
+                }
+            }
             for (cat in CategoriaSom.entries.filter { grupo == null || grupo == it.name }) {
                 item {
                     TituloSecao(cat.titulo)
@@ -117,22 +150,11 @@ fun SonsTela(
                     }
                 }
             }
-            if (grupo == null || grupo == GRUPO_CELULAR) item {
-                TituloSecao("Do seu celular")
+            if (doCelular.isNotEmpty() && (grupo == null || grupo == GRUPO_CELULAR)) item {
+                TituloSecao("Alarmes do celular")
                 Bloco {
-                    val arquivo = selecionado as? SomRef.Arquivo
-                    if (arquivo != null) {
-                        LinhaSom(
-                            nome = arquivo.nome,
-                            descricao = "Arquivo escolhido por você",
-                            selecionado = true,
-                            tocando = previa == arquivo,
-                            onSelecionar = { acoes.previa(arquivo) },
-                            onTocar = { if (previa == arquivo) acoes.pararPrevia() else acoes.previa(arquivo) }
-                        )
-                        Divisoria()
-                    }
-                    doCelular.forEach { s ->
+                    doCelular.forEachIndexed { i, s ->
+                        if (i > 0) Divisoria()
                         LinhaSom(
                             nome = s.nome,
                             descricao = "Alarme do celular",
@@ -141,27 +163,73 @@ fun SonsTela(
                             onSelecionar = { acoes.escolher(s); acoes.previa(s) },
                             onTocar = { if (previa == s) acoes.pararPrevia() else acoes.previa(s) }
                         )
-                        Divisoria()
                     }
-                    LinhaAjuste(
-                        Icons.Rounded.FolderOpen,
-                        "Importar um arquivo de áudio",
-                        "MP3, OGG, WAV ou outro som salvo no celular.",
-                        onClick = acoes.arquivo
-                    )
                 }
             }
         }
     }
 }
 
+@Composable
+fun LinhaAdicionarSom(onClick: () -> Unit) {
+    LinhaAjuste(Icons.Rounded.Add, "Adicionar som", "Um toque do celular, uma música ou um arquivo.", corIcone = Extras.cores.sinal, onClick = onClick)
+}
+
+/** De onde vem o som novo. */
+@Composable
+fun DialogoAdicionarSom(onToques: () -> Unit, onArquivo: () -> Unit, onFechar: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onFechar,
+        title = { Text("Adicionar som") },
+        text = {
+            Column {
+                OpcaoAdicionar(Icons.Rounded.PhoneAndroid, "Toque do celular") { onFechar(); onToques() }
+                OpcaoAdicionar(Icons.Rounded.LibraryMusic, "Música ou arquivo") { onFechar(); onArquivo() }
+            }
+        },
+        confirmButton = { TextButton(onClick = onFechar) { Text("Cancelar") } }
+    )
+}
+
+@Composable
+private fun OpcaoAdicionar(icone: ImageVector, texto: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icone, contentDescription = null, tint = Extras.cores.sinal)
+        Spacer(Modifier.width(16.dp))
+        Text(texto, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** O som foi guardado: onde usar? */
+@Composable
+fun DialogoUsarSom(nome: String, opcoes: List<Pair<String, () -> Unit>>, onFechar: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onFechar,
+        title = { Text(nome, maxLines = 2) },
+        text = {
+            Column {
+                Text("Usar em:", style = MaterialTheme.typography.bodyMedium)
+                opcoes.forEach { (texto, acao) ->
+                    TextButton(onClick = { acao(); onFechar() }, modifier = Modifier.fillMaxWidth()) { Text(texto) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onFechar) { Text("Só guardar") } }
+    )
+}
+
+private const val GRUPO_MEUS = "meus"
 private const val GRUPO_CELULAR = "celular"
 
 /** Grupos de sons numa faixa que desliza, para não procurar na lista inteira. */
 @Composable
-private fun Filtros(grupo: String?, onGrupo: (String?) -> Unit) {
+private fun Filtros(grupo: String?, comMeus: Boolean, onGrupo: (String?) -> Unit) {
     val opcoes = buildList<Pair<String?, String>> {
         add(null to "Todos")
+        if (comMeus) add(GRUPO_MEUS to "Meus")
         CategoriaSom.entries.forEach { add(it.name to it.curto) }
         add(GRUPO_CELULAR to "Do celular")
     }
@@ -214,7 +282,8 @@ private fun LinhaSom(
     selecionado: Boolean,
     tocando: Boolean,
     onSelecionar: () -> Unit,
-    onTocar: (() -> Unit)?
+    onTocar: (() -> Unit)?,
+    onRemover: (() -> Unit)? = null
 ) {
     Row(
         Modifier
@@ -228,6 +297,11 @@ private fun LinhaSom(
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
             Text(nome, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(descricao, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (onRemover != null) {
+            IconButton(onClick = onRemover) {
+                Icon(Icons.Rounded.Delete, contentDescription = "Remover $nome", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         if (onTocar != null) {
             IconButton(onClick = onTocar) {

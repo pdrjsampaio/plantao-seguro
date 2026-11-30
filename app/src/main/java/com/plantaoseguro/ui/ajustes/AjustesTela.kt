@@ -88,7 +88,7 @@ fun AjustesTela(a: Ajustes, pendencias: Int, versao: String, acoes: AcoesAjustes
                 LinhaAjuste(
                     Icons.Rounded.Schedule,
                     "App do ponto",
-                    appPontoNome ?: "Nenhum escolhido. O app abre sozinho quando o plantão começa.",
+                    appPontoNome ?: "Nenhum escolhido. Opcional.",
                     onClick = acoes.appPonto
                 )
             }

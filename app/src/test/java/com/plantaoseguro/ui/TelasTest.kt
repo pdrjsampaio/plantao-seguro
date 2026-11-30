@@ -1,5 +1,13 @@
 package com.plantaoseguro.ui
 
+import androidx.compose.ui.test.onNodeWithText
+import com.plantaoseguro.ui.apps.AppPontoTela
+import com.plantaoseguro.modelo.BotaoPonto
+import com.plantaoseguro.sistema.EstadoRestritas
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import com.plantaoseguro.ui.boasvindas.EstadoBoasVindas
 import com.plantaoseguro.ui.som.duracaoToque
 import org.junit.Assert.assertEquals
@@ -219,19 +227,19 @@ class TelasTest {
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, fontScale = 1.3f)
     fun alarme_letra_grande() = foto("08b_alarme_letra_grande", escuro = true) {
-        AlarmeTela(alerta, mostrarConversa = true, volumePara = true, onParar = {}, onAbrir = {}, onSilenciar = {}, animar = false)
+        AlarmeTela(alerta, mostrarConversa = true, volumePara = true, onParar = {}, animar = false, onPonto = {})
     }
 
     @Test
     fun alarme_mensagens() = foto("07_alarme_mensagens", escuro = true) {
-        AlarmeTela(alerta, mostrarConversa = true, volumePara = true, onParar = {}, onAbrir = {}, onSilenciar = {}, animar = false)
+        AlarmeTela(alerta, mostrarConversa = true, volumePara = true, onParar = {}, animar = false, onPonto = {})
     }
 
     @Test
     fun alarme_bloqueado_chamada() = foto("08_alarme_chamada_bloqueado", escuro = true) {
         AlarmeTela(
             alerta.copy(chamada = true, quantidade = 1), mostrarConversa = false, volumePara = false,
-            onParar = {}, onAbrir = {}, onSilenciar = {}, animar = false
+            onParar = {}, animar = false
         )
     }
 
@@ -295,12 +303,63 @@ class TelasTest {
 
     @Test
     fun alarme_de_comeco() = foto("27_alarme_comeco", escuro = true) {
-        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00.").copy(pontoNome = "Meu Ponto"), true, true, {}, null, null, animar = false)
+        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00.").copy(pontoNome = "Meu Ponto"), true, true, {}, animar = false)
     }
 
     @Test
     fun alarme_de_fim() = foto("28_alarme_fim", escuro = true) {
-        AlarmeTela(alarmePlantao(MomentoPlantao.FIM, "Seu plantão acabou."), true, true, {}, null, null, animar = false)
+        AlarmeTela(alarmePlantao(MomentoPlantao.FIM, "Seu plantão acabou."), true, true, {}, animar = false)
+    }
+
+    @Test
+    fun alarme_com_botao_do_ponto() = foto("30_alarme_ponto", escuro = true) {
+        AlarmeTela(alarmePlantao(MomentoPlantao.COMECO, "Vai até amanhã às 07:00."), true, true, {}, animar = false, onPonto = {})
+    }
+
+    @Test
+    fun mensagem_com_botao_pequeno() = foto("34_mensagem_ponto_pequeno", escuro = true) {
+        AlarmeTela(alerta, true, true, {}, animar = false, onPonto = {}, botaoPonto = BotaoPonto.PEQUENO)
+    }
+
+    @Test
+    fun botao_do_ponto_some_quando_a_pessoa_nao_quer() {
+        compose.setContent {
+            PlantaoTema(escuro = true) { AlarmeTela(alerta, true, true, {}, animar = false, onPonto = {}, botaoPonto = BotaoPonto.NAO) }
+        }
+        compose.onNodeWithText("Parar e abrir o ponto").assertDoesNotExist()
+        compose.onNodeWithText("Parar").assertExists()
+    }
+
+    @Test
+    fun app_do_ponto() = foto("35_app_do_ponto", escuro = true) {
+        AppPontoTela(listOf(ItemApp("p", "Meu Ponto", null), ItemApp("g", "Galeria", null)), "p", {}, {})
+    }
+
+    @Test
+    fun mensagem_com_botao_do_ponto() = foto("31_mensagem_ponto", escuro = true) {
+        AlarmeTela(alerta, true, true, {}, animar = false, onPonto = {}, doisToques = true)
+    }
+
+    @Test
+    fun inicio_com_botao_do_ponto() = foto("32_inicio_ponto") {
+        InicioTela(montarInicio(dados.copy(ajustes = dados.ajustes.copy(appPonto = "p")), null, null, agora, emptyList(), nomeDoApp, true, sp), AcoesInicio(), animar = false)
+    }
+
+    @Test
+    fun dois_toques_param_e_abrem_o_ponto_e_um_so_nao() {
+        var abriu = 0
+        compose.setContent {
+            PlantaoTema(escuro = true) {
+                AlarmeTela(alerta, true, true, {}, animar = false, onPonto = { abriu++ }, doisToques = true)
+            }
+        }
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput { click(topCenter + Offset(0f, 5f)) }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(0, abriu)
+        compose.onRoot().performTouchInput { doubleClick(topCenter + Offset(0f, 5f)) }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(1, abriu)
     }
 
     /** O defeito da beta.1: no tema escuro os primeiros passos saíam com letra preta. */
@@ -404,8 +463,8 @@ class TelasTest {
 
     @Test fun boas_vindas_escuro() = boasVindas(0, escuro = true)
 
-    private fun boasVindas(passo: Int, escuro: Boolean = false) =
-        foto("2${passo}_boas_vindas_passo_${passo + 1}" + if (escuro) "_escuro" else "", escuro) {
+    private fun boasVindas(passo: Int, escuro: Boolean = false, feitos: Set<String> = emptySet(), restritas: EstadoRestritas = EstadoRestritas.FALTA) =
+        foto("2${passo}_boas_vindas_passo_${passo + 1}" + (if (escuro) "_escuro" else "") + (if (feitos.isNotEmpty()) "_feito" else ""), escuro) {
         val contexto = ApplicationProvider.getApplicationContext<Context>()
         val apps = listOf(ItemApp(PKG_WHATSAPP_BUSINESS, "WhatsApp Business", null), ItemApp("com.whatsapp", "WhatsApp", null))
         BoasVindasTela(
@@ -415,11 +474,12 @@ class TelasTest {
                 todosApps = apps + ItemApp("ponto", "Meu Ponto", null) + ItemApp("foto", "Galeria", null),
                 appsEscolhidos = setOf(PKG_WHATSAPP_BUSINESS),
                 permissoes = Requisito.entries.filter { it != Requisito.ABRIR_APPS }.map { it to (it == Requisito.NOTIFICACOES) },
-                restritas = true,
+                restritas = restritas,
                 acessoNegadoPossivel = true,
                 fabricante = Fabricante.XIAOMI,
                 dicas = Permissoes.dicas(contexto, Fabricante.XIAOMI),
-                ajustes = Ajustes(appPonto = "ponto"),
+                ajustes = Ajustes(appPonto = "ponto", feitos = feitos),
+                dicasFeitas = feitos,
                 servico = com.plantaoseguro.ui.plantao.EditorViewModel.comoServico(Plantao(id = "s", nome = "Serviço"))
             ),
             acoes = AcoesBoasVindas(),
@@ -434,6 +494,14 @@ class TelasTest {
     @Test fun boas_vindas_5() = boasVindas(4)
     @Test fun boas_vindas_6() = boasVindas(5)
     @Test fun boas_vindas_7() = boasVindas(6)
+    @Test
+    fun sons_com_som_do_celular() = foto("33_sons_do_celular", escuro = true) {
+        SonsTela(SomRef.Arquivo("file:///x", "Minha música favorita"), null, 80, emptyList(), AcoesSons(), listOf(SomRef.Arquivo("file:///x", "Minha música favorita"), SomRef.Arquivo("file:///y", "Sirene da guarita")))
+    }
+
+    @Test fun boas_vindas_permissoes_feitas() =
+        boasVindas(2, escuro = true, feitos = setOf(Permissoes.FEITO_RESTRITAS, Permissoes.FEITO_SEM_PAUSA), restritas = EstadoRestritas.LIBERADA)
+    @Test fun boas_vindas_ajustes_feitos() = boasVindas(3, escuro = true, feitos = setOf("dica:Inicialização automática", "dica:Outras permissões"))
     @Test fun boas_vindas_permissoes_escuro() = boasVindas(2, escuro = true)
     @Test fun boas_vindas_sons_escuro() = boasVindas(4, escuro = true)
     @Test fun boas_vindas_ponto_escuro() = boasVindas(5, escuro = true)

@@ -3,6 +3,27 @@
 As versões seguem `MAIOR.MENOR.CORREÇÃO`. O APK v1.0.0 publicado em
 Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 
+## 4.0.1
+
+- O app do ponto não abre mais sozinho quando o plantão começa. Um botão
+  **Parar e abrir o ponto** fica na tela do alarme e nos avisos, e
+  **Abrir o ponto** no Início e no aviso do plantão em andamento.
+- Opcional: dois toques na tela do alarme param e abrem o ponto.
+- Quem quiser que abra sozinho liga em cada plantão.
+- Tela da mensagem mais limpa: só o Parar e o Parar e abrir o ponto,
+  que pode ser grande, pequeno ou não aparecer (Ajustes > App do ponto).
+  A conversa abre tocando na notificação.
+- Primeira configuração: claro e escuro num botão só.
+- **Sons novos:** 62 gravações reais (sirene de guerra, ambulância, polícia,
+  evacuação, pager, monitor cardíaco, despertador) no lugar dos sons gerados.
+  Quem usava um som antigo passa para o mais parecido.
+- Configurações restritas e ajustes do celular mostram o check quando feitos;
+  onde o celular não deixa conferir, há o botão **Feito**.
+- As permissões se atualizam sozinhas ao voltar, sem precisar tocar de novo.
+- A bateria aparece uma vez só.
+- **Adicionar som:** um toque do celular, uma música ou um arquivo vira um dos
+  **Meus sons**, para usar em qualquer momento. O app guarda uma cópia.
+
 ## 4.0.0
 
 **Atenção na instalação:** a assinatura do app mudou. Quem tem uma versão

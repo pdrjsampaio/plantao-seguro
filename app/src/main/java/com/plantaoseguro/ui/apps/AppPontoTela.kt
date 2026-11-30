@@ -1,5 +1,11 @@
 package com.plantaoseguro.ui.apps
 
+import androidx.compose.material.icons.rounded.SmartButton
+import com.plantaoseguro.ui.comum.Fichas
+import com.plantaoseguro.ui.comum.LinhaComConteudo
+import com.plantaoseguro.modelo.BotaoPonto
+import com.plantaoseguro.ui.comum.LinhaInterruptor
+import androidx.compose.material.icons.rounded.TouchApp
 import com.plantaoseguro.ui.tema.Extras
 import com.plantaoseguro.ui.comum.LinhaAjuste
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -66,7 +72,11 @@ fun AppPontoTela(
     onEscolher: (String?) -> Unit,
     onVoltar: () -> Unit,
     abreSozinho: Boolean = true,
-    onPermitirAbrir: () -> Unit = {}
+    onPermitirAbrir: () -> Unit = {},
+    doisToques: Boolean = false,
+    onDoisToques: (Boolean) -> Unit = {},
+    botaoPonto: BotaoPonto = BotaoPonto.GRANDE,
+    onBotaoPonto: (BotaoPonto) -> Unit = {}
 ) {
     var busca by rememberSaveable { mutableStateOf("") }
     Scaffold(
@@ -76,12 +86,27 @@ fun AppPontoTela(
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
                 Text(
-                    "Escolha o app que você usa para bater o ponto. Ele abre quando o plantão ou o serviço começa e termina. " +
+                    "Escolha o app que você usa para bater o ponto. Um botão na tela do alarme, no Início e no aviso do plantão abre esse app. " +
                         "O ponto não é batido sozinho.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
+                if (escolhido != null) {
+                    Bloco {
+                        LinhaComConteudo(Icons.Rounded.SmartButton, "Botão do ponto no alarme", "Fica embaixo do Parar.") {
+                            Fichas(BotaoPonto.entries.map { it to it.rotulo }, botaoPonto, onBotaoPonto)
+                        }
+                        Divisoria()
+                        LinhaInterruptor(
+                            Icons.Rounded.TouchApp,
+                            "Dois toques na tela",
+                            "Na tela do alarme, dois toques rápidos param e abrem o ponto.",
+                            doisToques,
+                            onDoisToques
+                        )
+                    }
+                }
                 if (escolhido != null && !abreSozinho) {
                     Bloco {
                         LinhaAjuste(

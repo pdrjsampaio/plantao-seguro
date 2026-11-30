@@ -223,3 +223,11 @@ jobs:
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
             commit -qm "Cenários no emulador para ${GITHUB_SHA::7} (execução $GITHUB_RUN_ID)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-e2e
+
+      # Sem isto o emulador ficava verde mesmo com cenário falhando.
+      - name: Falhar se algum cenário falhou
+        if: always()
+        run: |
+          if [ -f e2e-falhou ]; then echo "::error::Algum cenário no emulador falhou (veja o branch ci-e2e)."; grep -E "FAILED|falhou" e2e-gradle.log | head -20; fi
+          if [ -f release-falhou ]; then echo "::error::O teste de fumaça do APK de release falhou."; fi
+          [ ! -f e2e-falhou ] && [ ! -f release-falhou ]

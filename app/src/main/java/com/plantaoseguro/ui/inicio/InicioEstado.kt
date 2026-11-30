@@ -54,7 +54,9 @@ data class InicioEstado(
     val regrasSempre: Int = 0,
     val escutaLigada: Boolean = true,
     val duracaoRapidoMin: Int = 12 * 60,
-    val ponto: CartaoPonto? = null
+    val ponto: CartaoPonto? = null,
+    /** Nome do app do ponto, se houver um escolhido. */
+    val pontoNome: String? = null
 ) {
     val emPlantao: Boolean get() = ativas.isNotEmpty()
 
@@ -159,7 +161,8 @@ fun montarInicio(
         regrasSempre = regrasLigadas.count { it.quando == QuandoVale.SEMPRE },
         escutaLigada = escutaLigada,
         duracaoRapidoMin = dados.ajustes.duracaoRapidoMin,
-        ponto = ponto
+        ponto = ponto,
+        pontoNome = dados.ajustes.appPonto?.let(nomeDoApp)
     )
 }
 

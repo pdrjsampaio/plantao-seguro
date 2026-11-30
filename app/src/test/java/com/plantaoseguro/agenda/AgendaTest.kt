@@ -17,7 +17,7 @@ class AgendaTest {
 
     @Test
     fun ponto_abre_no_comeco_e_no_fim_so_com_app_escolhido() {
-        val p = Plantao(id = "p", nome = "P")
+        val p = Plantao(id = "p", nome = "P", abrirPonto = true)
         assertTrue(Agenda.abrePonto(p, MomentoPlantao.COMECO, "app"))
         assertTrue(Agenda.abrePonto(p, MomentoPlantao.FIM, "app"))
         assertFalse(Agenda.abrePonto(p, MomentoPlantao.COMECO, null))

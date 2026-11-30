@@ -1,5 +1,6 @@
 package com.plantaoseguro.sirene
 
+import com.plantaoseguro.modelo.BotaoPonto
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -20,9 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -40,11 +38,10 @@ import com.plantaoseguro.nucleo.AlertaAtivo
 import com.plantaoseguro.ui.comum.EstadoGiroflex
 import com.plantaoseguro.ui.comum.Giroflex
 import com.plantaoseguro.ui.tema.BarlowCondensada
-import com.plantaoseguro.util.Formato
 
 /**
- * Tela do alerta, feita para ser usada meio dormindo: um botão enorme para
- * parar e um caminho direto para a conversa.
+ * Tela do alerta, feita para ser usada meio dormindo: de onde veio, um botão
+ * enorme para parar e, discreto, o do ponto. Nada além disso.
  */
 @Composable
 fun AlarmeTela(
@@ -52,13 +49,14 @@ fun AlarmeTela(
     mostrarConversa: Boolean,
     volumePara: Boolean,
     onParar: () -> Unit,
-    onAbrir: (() -> Unit)?,
-    onSilenciar: (() -> Unit)?,
     animar: Boolean = true,
-    onSoParar: () -> Unit = onParar
+    onSoParar: () -> Unit = onParar,
+    onPonto: (() -> Unit)? = null,
+    doisToques: Boolean = false,
+    botaoPonto: BotaoPonto = BotaoPonto.GRANDE
 ) {
     if (alerta.momento != null) {
-        AlarmePlantaoTela(alerta, volumePara, onParar, onSoParar, animar)
+        AlarmePlantaoTela(alerta, volumePara, onParar, onSoParar, animar, onPonto, doisToques, botaoPonto)
         return
     }
     val transicao = rememberInfiniteTransition(label = "alarme")
@@ -87,6 +85,7 @@ fun AlarmeTela(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(topo, base)))
+            .doisToques(onPonto.takeIf { doisToques })
     ) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 28.dp, vertical = 24.dp),
@@ -94,7 +93,7 @@ fun AlarmeTela(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(40.dp))
                 Giroflex(EstadoGiroflex.TOCANDO, tamanho = 156.dp, animar = animar)
                 Spacer(Modifier.height(18.dp))
                 Text(titulo, style = MaterialTheme.typography.displayMedium, color = Color.White, textAlign = TextAlign.Center)
@@ -102,19 +101,6 @@ fun AlarmeTela(
                 Text(linha, style = MaterialTheme.typography.titleLarge, color = Color.White, textAlign = TextAlign.Center)
                 if (mostrarConversa && alerta.conversa != null) {
                     Text(alerta.conversa, style = MaterialTheme.typography.titleMedium, color = Color(0xFFFFD6D8), textAlign = TextAlign.Center)
-                }
-                if (!alerta.teste) {
-                    Text(
-                        buildString {
-                            append("Regra ").append(alerta.regraNome)
-                            alerta.plantaoNome?.let { append(", ").append(it) }
-                            append(", desde ").append(Formato.hora(alerta.inicio))
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color(0xFFF2C7C9),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
                 }
             }
 
@@ -127,29 +113,8 @@ fun AlarmeTela(
                 ) {
                     Text("Parar", fontFamily = BarlowCondensada, fontWeight = FontWeight.Bold, fontSize = 46.sp)
                 }
-                Spacer(Modifier.height(18.dp))
-                if (onAbrir != null) {
-                    OutlinedButton(
-                        onClick = onAbrir,
-                        modifier = Modifier.fillMaxWidth().height(54.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.6f))
-                    ) {
-                        Text("Parar e abrir a conversa", style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-                if (onSilenciar != null) {
-                    TextButton(onClick = onSilenciar, modifier = Modifier.padding(top = 4.dp)) {
-                        Text("Silenciar esta regra por 1 hora", color = Color(0xFFF2C7C9))
-                    }
-                }
-                if (volumePara) {
-                    Text(
-                        "Os botões de volume também param o alerta.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFE3A5A9),
-                        textAlign = TextAlign.Center
-                    )
+                if (onPonto != null) {
+                    BotaoDoPonto(botaoPonto, onPonto, Modifier.padding(top = 24.dp))
                 }
             }
         }

@@ -1,8 +1,17 @@
 package com.plantaoseguro.ui.boasvindas
 
-import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.animation.core.animateDpAsState
+import com.plantaoseguro.sistema.EstadoRestritas
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.Icons
@@ -62,25 +71,31 @@ data class EstadoBoasVindas(
     val todosApps: List<ItemApp>?,
     val appsEscolhidos: Set<String>,
     val permissoes: List<Pair<Requisito, Boolean>>,
-    /** Precisa liberar "configurações restritas" antes do acesso às notificações. */
-    val restritas: Boolean,
+    val restritas: EstadoRestritas,
     val acessoNegadoPossivel: Boolean,
     val fabricante: Fabricante,
     val dicas: List<Dica>,
     val ajustes: Ajustes,
     val ouvindo: SomRef? = null,
-    val abrirAppsOk: Boolean = false,
-    val servico: Plantao? = null
+    val servico: Plantao? = null,
+    /** Dicas já feitas (confirmadas pelo celular ou marcadas). */
+    val dicasFeitas: Set<String> = emptySet()
 ) {
+    /** Os passos que aparecem: sem ajustes do fabricante, o 3 não existe. */
+    val passos: List<Int> get() = passosVisiveis(dicas.isNotEmpty())
     val appPonto: String? get() = ajustes.appPonto
 }
+
+fun passosVisiveis(temDicas: Boolean): List<Int> = (0 until PASSOS_BOAS_VINDAS).filter { it != 3 || temDicas }
 
 class AcoesBoasVindas(
     val alternarApp: (String, Boolean) -> Unit = { _, _ -> },
     val permitir: (Requisito) -> Unit = {},
     val restritas: () -> Unit = {},
+    val feito: (String, Boolean) -> Unit = { _, _ -> },
     val dica: (Dica) -> Unit = {},
     val escolherSom: (QualSom, SomRef) -> Unit = { _, _ -> },
+    val adicionarSom: (QualSom) -> Unit = {},
     val ligarSom: (QualSom, Boolean) -> Unit = { _, _ -> },
     val escolherPonto: (String?) -> Unit = {},
     val ligarServico: (Boolean) -> Unit = {},
@@ -104,7 +119,7 @@ fun BoasVindasTela(e: EstadoBoasVindas, acoes: AcoesBoasVindas, animar: Boolean 
             .navigationBarsPadding()
             .imePadding()
     ) {
-        Progresso(e.passo, acoes.mudarTema)
+        Progresso(e.passos.indexOf(e.passo), e.passos.size, acoes.mudarTema)
         Box(Modifier.weight(1f)) {
             if (animar) {
                 AnimatedContent(
@@ -166,12 +181,43 @@ private fun Passo(passo: Int, e: EstadoBoasVindas, acoes: AcoesBoasVindas, anima
     }
 }
 
+/** Sol e lua no mesmo botão: um toque muda, e a bolinha fica no modo em uso. */
 @Composable
-private fun Progresso(passo: Int, onTema: (Tema) -> Unit) {
+private fun BotaoTema(escuro: Boolean, onMudar: () -> Unit) {
+    val lado by animateDpAsState(if (escuro) 36.dp else 0.dp, label = "tema")
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .toggleable(value = escuro, role = Role.Switch) { onMudar() }
+            .semantics { contentDescription = "Modo escuro" }
+            .padding(4.dp)
+            .size(width = 76.dp, height = 40.dp)
+    ) {
+        Box(Modifier.offset(x = lado).size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            IconeTema(Icons.Rounded.LightMode, !escuro)
+            IconeTema(Icons.Rounded.DarkMode, escuro)
+        }
+    }
+}
+
+@Composable
+private fun IconeTema(icone: ImageVector, ativo: Boolean) {
+    Box(Modifier.size(width = if (ativo) 40.dp else 36.dp, height = 40.dp), contentAlignment = Alignment.Center) {
+        Icon(
+            icone, contentDescription = null, modifier = Modifier.size(20.dp),
+            tint = if (ativo) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun Progresso(passo: Int, total: Int, onTema: (Tema) -> Unit) {
     val escuro = LocalEscuro.current
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 2.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (i in 0 until PASSOS_BOAS_VINDAS) {
+            for (i in 0 until total) {
                 Box(
                     Modifier
                         .weight(1f)
@@ -183,21 +229,14 @@ private fun Progresso(passo: Int, onTema: (Tema) -> Unit) {
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Passo ${passo + 1} de $PASSOS_BOAS_VINDAS",
+                "Passo ${passo + 1} de $total",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = { onTema(if (escuro) Tema.CLARO else Tema.ESCURO) }) {
-                Icon(
-                    if (escuro) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                    contentDescription = null, modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(if (escuro) "Modo claro" else "Modo escuro")
-            }
+            BotaoTema(escuro) { onTema(if (escuro) Tema.CLARO else Tema.ESCURO) }
         }
     }
 }

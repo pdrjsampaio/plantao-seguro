@@ -42,7 +42,7 @@ enum class Requisito(
     ),
     BATERIA(
         "Bateria sem restrição",
-        "Para o celular não fechar o app."
+        "Para o celular não fechar o app. Escolha Sem restrições, se perguntar."
     ),
     ALARMES(
         "Alarmes no horário exato",
@@ -50,7 +50,7 @@ enum class Requisito(
     ),
     SEM_PAUSA(
         "Não pausar o app",
-        "Desligue \"Pausar atividade do app quando sem uso\". Se ficar ligado, o Android pode tirar as permissões.",
+        "Deixe desligado \"Pausar atividade do app quando sem uso\". Se ficar ligado, o Android pode tirar as permissões.",
         essencial = false
     ),
     ABRIR_APPS(
@@ -72,7 +72,16 @@ enum class Fabricante(val nome: String) {
 }
 
 /** Um ajuste do fabricante que o Android não deixa o app conferir. */
-data class Dica(val titulo: String, val passos: String, val atalhos: List<Intent>)
+data class Dica(
+    val titulo: String,
+    val passos: String,
+    val atalhos: List<Intent>,
+    /** Permissões da Xiaomi que, quando dá para ler, dizem se o ajuste foi feito. */
+    val ops: List<Int> = emptyList()
+)
+
+/** "Permitir configurações restritas" (Android 13+, app instalado por arquivo). */
+enum class EstadoRestritas { NAO_PRECISA, FALTA, LIBERADA }
 
 object Permissoes {
 
@@ -114,13 +123,59 @@ object Permissoes {
      * Do Android 13 em diante, app instalado por arquivo só recebe o acesso às
      * notificações depois de "Permitir configurações restritas".
      */
-    fun precisaConfiguracoesRestritas(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 33 || ok(context, Requisito.ESCUTA)) return false
+    fun estadoRestritas(context: Context, feito: Boolean, viuFaltar: Boolean, tentou: Boolean): EstadoRestritas = decidirRestritas(
+        Build.VERSION.SDK_INT, ok(context, Requisito.ESCUTA), opRestritas(context), feito, viuFaltar, tentou, fabricante() == Fabricante.XIAOMI
+    )
+
+    /** Nulo = o celular não deixa ler. */
+    private fun opRestritas(context: Context): Boolean? {
+        if (Build.VERSION.SDK_INT < 33) return null
         return runCatching {
             context.getSystemService(AppOpsManager::class.java)
-                .unsafeCheckOpNoThrow("android:access_restricted_settings", Process.myUid(), context.packageName) != AppOpsManager.MODE_ALLOWED
-        }.getOrDefault(true)
+                .unsafeCheckOpNoThrow("android:access_restricted_settings", Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+        }.getOrNull()
     }
+
+    /**
+     * O "permitido" do Android só é prova se o app viu a mudança acontecer: em
+     * alguns celulares ele já responde "permitido" com a opção desligada.
+     */
+    fun decidirRestritas(
+        sdk: Int, escutaOk: Boolean, op: Boolean?, feito: Boolean, viuFaltar: Boolean, tentou: Boolean, xiaomi: Boolean
+    ): EstadoRestritas = when {
+        sdk < 33 -> EstadoRestritas.NAO_PRECISA
+        escutaOk || feito -> EstadoRestritas.LIBERADA
+        op != true -> EstadoRestritas.FALTA
+        viuFaltar -> EstadoRestritas.LIBERADA
+        tentou || xiaomi -> EstadoRestritas.FALTA
+        else -> EstadoRestritas.NAO_PRECISA
+    }
+
+    /** Marca guardada em Ajustes.feitos. */
+    const val FEITO_RESTRITAS = "restritas"
+    const val FEITO_SEM_PAUSA = "sem-pausa"
+
+    fun chave(d: Dica): String = "dica:" + d.titulo
+
+    /** Como [ok], contando o que a pessoa marcou onde o celular não responde direito. */
+    fun ok(context: Context, r: Requisito, feitos: Set<String>): Boolean = when {
+        r != Requisito.SEM_PAUSA -> ok(context, r)
+        FEITO_SEM_PAUSA in feitos -> true
+        // Na Xiaomi a resposta do Android não acompanha o botão da tela.
+        fabricante() == Fabricante.XIAOMI -> false
+        else -> ok(context, r)
+    }
+
+    fun feita(context: Context, d: Dica, feitos: Set<String>): Boolean =
+        chave(d) in feitos || (d.ops.isNotEmpty() && d.ops.all { opXiaomi(context, it) })
+
+    /** Lê uma permissão própria da Xiaomi. Qualquer dúvida conta como "não sei" (falso). */
+    private fun opXiaomi(context: Context, op: Int): Boolean = runCatching {
+        val m = AppOpsManager::class.java.getMethod(
+            "checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java
+        )
+        m.invoke(context.getSystemService(AppOpsManager::class.java), op, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
 
     /** Pode aparecer "Acesso negado" ao ligar o acesso às notificações. */
     fun podeTerAcessoNegado(context: Context): Boolean = Build.VERSION.SDK_INT >= 33 && !ok(context, Requisito.ESCUTA)
@@ -212,17 +267,8 @@ object Permissoes {
                 Dica(
                     "Inicialização automática",
                     "Ative o Plantão Seguro na lista, para ele voltar sozinho depois que o celular reiniciar.",
-                    listOf(comp("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"), detalhes)
-                ),
-                Dica(
-                    "Economia de bateria do app",
-                    "Escolha Sem restrições.",
-                    listOf(
-                        Intent("miui.intent.action.HIDDEN_APPS_CONFIG_ACTIVITY")
-                            .putExtra("package_name", pkg)
-                            .putExtra("package_label", "Plantão Seguro"),
-                        detalhes
-                    )
+                    listOf(comp("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"), detalhes),
+                    ops = listOf(10008)
                 ),
                 Dica(
                     "Outras permissões",
@@ -231,7 +277,8 @@ object Permissoes {
                         comp("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
                             .setAction("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", pkg),
                         detalhes
-                    )
+                    ),
+                    ops = listOf(10020, 10021)
                 ),
                 Dica(
                     "Travar nos apps recentes",
@@ -291,13 +338,8 @@ object Permissoes {
                     listOf(comp("com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity"), detalhes)
                 )
             )
-            Fabricante.MOTOROLA, Fabricante.OUTRO -> listOf(
-                Dica(
-                    "Bateria do app",
-                    "Nos detalhes do app, abra Bateria e escolha Sem restrições.",
-                    listOf(detalhes)
-                )
-            )
+            // Aqui só há a bateria, que já está nas permissões.
+            Fabricante.MOTOROLA, Fabricante.OUTRO -> emptyList()
         }
     }
 }

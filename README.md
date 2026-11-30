@@ -13,7 +13,7 @@ para o alerta. Fora do plantão ele não faz nada.
 
 | Versão | Situação | Link |
 |---|---|---|
-| **4.0.0** | Versão oficial. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v4.0.0) |
+| **4.0.1** | Versão oficial. | [Página da versão](https://github.com/pdrjsampaio/plantao-seguro/releases/tag/v4.0.1) |
 
 Todas as versões: https://github.com/pdrjsampaio/plantao-seguro/releases
 
@@ -48,7 +48,7 @@ assinadas com o certificado SHA-256
   celular ou um arquivo seu; volume, volume crescente, duração, repetições,
   6 padrões de vibração e lanterna.
 - **Parar o alerta:** botão Parar (tela cheia ou notificação), botões de
-  volume, tocar ou dispensar a notificação original, "Parar e abrir a conversa".
+  volume, tocar ou dispensar a notificação original, "Parar e abrir o ponto".
 - **Um alarme por vez**, sem tocar de novo uma mensagem já confirmada; alerta
   sem confirmação pode tocar de novo a cada X minutos.
 - **No começo do plantão** tira do silencioso e do Não Perturbe; **no fim**

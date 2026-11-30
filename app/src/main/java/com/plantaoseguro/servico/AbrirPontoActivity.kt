@@ -18,6 +18,9 @@ class AbrirPontoActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent.getBooleanExtra(EXTRA_PARAR, false)) {
+            (application as PlantaoApp).grafo.central.confirmar("Você parou e abriu o ponto pela notificação", abrirPonto = false)
+        }
         val km = getSystemService(KeyguardManager::class.java)
         if (!km.isKeyguardLocked) {
             abrirEFechar()
@@ -38,8 +41,11 @@ class AbrirPontoActivity : Activity() {
     }
 
     companion object {
-        fun intent(context: Context): Intent =
-            Intent(context, AbrirPontoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        private const val EXTRA_PARAR = "parar"
+
+        /** Com [parar], também para o alarme que estiver tocando. */
+        fun intent(context: Context, parar: Boolean = false): Intent =
+            Intent(context, AbrirPontoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(EXTRA_PARAR, parar)
 
         /** O Android pode barrar em silêncio; por isso a notificação fica sempre lá. */
         fun abrir(context: Context) {

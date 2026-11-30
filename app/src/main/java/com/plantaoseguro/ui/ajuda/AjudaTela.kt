@@ -123,7 +123,7 @@ fun AjudaTela(tipo: TipoAjuda, versao: String, onVoltar: () -> Unit, onPrivacida
                         TextButton(onClick = onPrivacidade) { Text("Ler a política de privacidade") }
                     }
                     Text(
-                        "Plantão Seguro $versao. Sons próprios gerados para o projeto. Fonte Barlow, licença SIL Open Font License 1.1.",
+                        "Plantão Seguro $versao. Sons: gravações de BigSoundBank e Wikimedia Commons (CC0 e domínio público) e melodias feitas para o projeto. Fonte Barlow, licença SIL Open Font License 1.1.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

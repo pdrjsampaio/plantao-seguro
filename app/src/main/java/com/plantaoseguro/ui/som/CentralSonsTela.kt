@@ -1,5 +1,6 @@
 package com.plantaoseguro.ui.som
 
+import com.plantaoseguro.ui.sons.LinhaAdicionarSom
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,7 +80,8 @@ class AcoesCentralSons(
     val ligar: (QualSom, Boolean) -> Unit = { _, _ -> },
     val ouvir: (QualSom) -> Unit = {},
     val trocar: (QualSom) -> Unit = {},
-    val ajustar: (QualSom) -> Unit = {}
+    val ajustar: (QualSom) -> Unit = {},
+    val adicionar: () -> Unit = {}
 )
 
 /** Aba Sons: tudo que toca, num lugar só. */
@@ -102,6 +104,13 @@ fun CentralSonsTela(a: Ajustes, ouvindo: QualSom?, acoes: AcoesCentralSons) {
         }
         items(QualSom.entries, key = { it.name }) { q ->
             CartaoMomento(q, q.toque(a), q.ligado(a), ouvindo == q, acoes)
+        }
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainer
+            ) { LinhaAdicionarSom(acoes.adicionar) }
         }
     }
 }

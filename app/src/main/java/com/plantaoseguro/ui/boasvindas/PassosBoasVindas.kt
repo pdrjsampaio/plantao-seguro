@@ -1,5 +1,10 @@
 package com.plantaoseguro.ui.boasvindas
 
+import com.plantaoseguro.ui.sons.LinhaAdicionarSom
+import androidx.compose.animation.animateContentSize
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material3.TextButton
+import com.plantaoseguro.ui.permissoes.BotoesFeito
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -81,7 +86,7 @@ import com.plantaoseguro.ui.tema.Extras
 import com.plantaoseguro.util.Formato
 
 /** Sons mostrados de saída; os outros aparecem em "Mais sons". */
-val SONS_INICIAIS = listOf("sirene_classica", "alarme_incendio", "chamada_enfermagem", "bipe_pager")
+val SONS_INICIAIS = listOf("sirene_classica", "sirene_aerea", "alarme_evacuar", "bipe_pager")
 
 private fun sonsIniciais(q: QualSom): List<SomEmbutido> = when (q) {
     QualSom.MENSAGEM -> SONS_INICIAIS.mapNotNull { Catalogo.porId(it) }
@@ -211,7 +216,7 @@ internal fun PassoIntro(animar: Boolean) {
     Cartao {
         Vantagem(Icons.Rounded.NotificationsActive, Extras.cores.sinal, "Você escolhe os horários e os apps", "Fora do plantão, o celular fica normal.")
         Divisoria()
-        Vantagem(Icons.Rounded.WbSunny, Extras.cores.aviso, "Avisa quando começa e termina", "E pode abrir o app do ponto.")
+        Vantagem(Icons.Rounded.WbSunny, Extras.cores.aviso, "Avisa quando começa e termina", "E tem um botão para abrir o ponto.")
         Divisoria()
         Vantagem(Icons.Rounded.Lock, Extras.cores.ok, "Privacidade", "O app não guarda nem envia suas mensagens.")
     }
@@ -245,59 +250,75 @@ internal fun PassoPermissoes(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
         "$feitas de ${essenciais.size} liberadas. Toque em Permitir, ligue a opção e volte."
     )
     if (e.acessoNegadoPossivel) {
-        GuiaRestritas(e.restritas, Permissoes.passosRestritas(e.fabricante), acoes.restritas)
+        GuiaRestritas(
+            e.restritas, Permissoes.passosRestritas(e.fabricante), acoes.restritas,
+            { acoes.feito(Permissoes.FEITO_RESTRITAS, it) },
+            marcado = Permissoes.FEITO_RESTRITAS in e.ajustes.feitos
+        )
         Spacer(Modifier.height(14.dp))
     }
     Cartao {
-        // O que falta vem em cima.
-        e.permissoes.sortedBy { it.second }.forEachIndexed { i, (r, ok) ->
+        // Ordem fixa: se a lista mudasse ao liberar, o próximo toque cairia em outro item.
+        e.permissoes.forEachIndexed { i, (r, ok) ->
             if (i > 0) Divisoria()
-            LinhaPermissao(r, ok) { acoes.permitir(r) }
+            LinhaPermissao(
+                r, ok, { acoes.permitir(r) },
+                onFeito = if (r == Requisito.SEM_PAUSA) ({ acoes.feito(Permissoes.FEITO_SEM_PAUSA, true) }) else null,
+                onDesfazer = if (r == Requisito.SEM_PAUSA && Permissoes.FEITO_SEM_PAUSA in e.ajustes.feitos) ({ acoes.feito(Permissoes.FEITO_SEM_PAUSA, false) }) else null
+            )
         }
     }
 }
 
 @Composable
-private fun LinhaPermissao(r: Requisito, ok: Boolean, onPermitir: () -> Unit) {
+private fun LinhaPermissao(r: Requisito, ok: Boolean, onPermitir: () -> Unit, onFeito: (() -> Unit)?, onDesfazer: (() -> Unit)?) {
     val cor = if (ok) Extras.cores.ok else Extras.cores.aviso
-    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().animateContentSize().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         IconeRedondo(if (ok) Icons.Rounded.CheckCircle else iconeDe(r), cor, cor.copy(alpha = 0.14f), 44)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(r.titulo, style = MaterialTheme.typography.titleMedium)
             if (!ok) {
                 Text(r.porque, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                FilledTonalButton(onClick = onPermitir, modifier = Modifier.padding(top = 8.dp)) {
-                    Text(if (r.essencial) "Permitir" else "Abrir")
+                if (onFeito != null) {
+                    BotoesFeito("Abrir", onPermitir, onFeito)
+                } else {
+                    FilledTonalButton(onClick = onPermitir, modifier = Modifier.padding(top = 8.dp)) { Text("Permitir") }
                 }
             }
         }
+        if (ok && onDesfazer != null) TextButton(onClick = onDesfazer) { Text("Desfazer") }
     }
 }
 
 @Composable
 internal fun PassoFabricante(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
+    val feitas = e.dicas.count { Permissoes.chave(it) in e.dicasFeitas }
     Cabecalho(
-        iconeDe(Requisito.BATERIA), Extras.cores.ok,
-        "Bateria",
-        "Ajustes do ${e.fabricante.nome} para o celular não fechar o app. Só precisa fazer uma vez."
+        Icons.Rounded.PhoneAndroid, if (feitas == e.dicas.size) Extras.cores.ok else MaterialTheme.colorScheme.primary,
+        "Ajustes do celular",
+        "$feitas de ${e.dicas.size} feitos. Ajuste no celular e toque em Feito."
     )
     e.dicas.forEachIndexed { i, d ->
+        val feita = Permissoes.chave(d) in e.dicasFeitas
+        val marcada = Permissoes.chave(d) in e.ajustes.feitos
+        val cor = if (feita) Extras.cores.ok else MaterialTheme.colorScheme.primary
         if (i > 0) Spacer(Modifier.height(12.dp))
         Cartao {
-            Row(Modifier.padding(16.dp)) {
-                Box(
-                    Modifier.size(34.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) { Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }
+            Row(Modifier.animateContentSize().padding(16.dp), verticalAlignment = if (feita) Alignment.CenterVertically else Alignment.Top) {
+                Box(Modifier.size(36.dp).background(cor.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+                    if (feita) Icon(Icons.Rounded.CheckCircle, contentDescription = "Feito", tint = cor, modifier = Modifier.size(22.dp))
+                    else Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = cor)
+                }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(d.titulo, style = MaterialTheme.typography.titleMedium)
-                    Text(d.passos, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (d.atalhos.isNotEmpty()) {
-                        FilledTonalButton(onClick = { acoes.dica(d) }, modifier = Modifier.padding(top = 8.dp)) { Text("Abrir") }
+                    if (!feita) {
+                        Text(d.passos, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        BotoesFeito("Abrir".takeIf { d.atalhos.isNotEmpty() }, { acoes.dica(d) }) { acoes.feito(Permissoes.chave(d), true) }
                     }
                 }
+                if (feita && marcada) TextButton(onClick = { acoes.feito(Permissoes.chave(d), false) }) { Text("Desfazer") }
             }
         }
     }
@@ -359,8 +380,9 @@ private fun CartaoSom(q: QualSom, e: EstadoBoasVindas, aberto: Boolean, acoes: A
             val iniciais = sonsIniciais(q)
             val escolhidoFora = (som as? SomRef.Embutido)?.let { s -> Catalogo.porId(s.id) }?.takeIf { it !in iniciais }
             (iniciais + listOfNotNull(escolhidoFora)).forEach { LinhaSom(it, som, e.ouvindo, cor) { s -> acoes.escolherSom(q, s) } }
+            if (som !is SomRef.Embutido) LinhaSomEscolhido(som, e.ouvindo, cor) { acoes.escolherSom(q, som) }
             Divisoria()
-            LinhaExpandir("Mais sons", "Todos os ${Catalogo.sons.size} sons, por grupo", mais) { mais = !mais }
+            LinhaExpandir("Mais sons", "Todos os ${Catalogo.sons.size} sons do app, por grupo", mais) { mais = !mais }
             if (mais) {
                 for (cat in CategoriaSom.entries) {
                     Text(
@@ -373,7 +395,30 @@ private fun CartaoSom(q: QualSom, e: EstadoBoasVindas, aberto: Boolean, acoes: A
                 }
                 Spacer(Modifier.height(12.dp))
             }
+            Divisoria()
+            LinhaAdicionarSom { acoes.adicionarSom(q) }
         }
+    }
+}
+
+@Composable
+private fun LinhaSomEscolhido(som: SomRef, ouvindo: SomRef?, cor: Color, onTocar: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(cor.copy(alpha = 0.10f))
+            .selectable(selected = true, role = Role.RadioButton, onClick = onTocar)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .heightIn(min = 44.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = true, onClick = null)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(Catalogo.nome(som), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text("Do seu celular", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(if (ouvindo == som) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, contentDescription = null, tint = cor)
     }
 }
 
@@ -410,7 +455,7 @@ internal fun PassoPonto(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
     )
     Text("App do ponto", style = MaterialTheme.typography.titleMedium)
     Text(
-        "Abre quando o plantão ou o serviço começa e termina.",
+        "Um botão na tela do alarme abre esse app.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -426,10 +471,6 @@ internal fun PassoPonto(e: EstadoBoasVindas, acoes: AcoesBoasVindas) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (!e.abrirAppsOk) {
-            Spacer(Modifier.height(10.dp))
-            Cartao { LinhaPermissao(Requisito.ABRIR_APPS, false) { acoes.permitir(Requisito.ABRIR_APPS) } }
-        }
     }
     Spacer(Modifier.height(26.dp))
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {

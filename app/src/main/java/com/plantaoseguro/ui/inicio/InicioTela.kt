@@ -277,6 +277,13 @@ private fun Palco(e: InicioEstado, animar: Boolean, onComecar: () -> Unit, acoes
                     }
                 }
             }
+            if (emPlantao && e.pontoNome != null && e.ponto == null) {
+                TextButton(onClick = acoes.abrirPonto, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    Icon(Icons.Rounded.Schedule, contentDescription = null, tint = textoSuave)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Abrir o ponto", color = texto)
+                }
+            }
         }
     }
 }

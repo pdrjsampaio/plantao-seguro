@@ -1,5 +1,20 @@
 package com.plantaoseguro.ui
 
+import com.plantaoseguro.ui.sons.DialogoUsarSom
+import com.plantaoseguro.ui.sons.DialogoAdicionarSom
+import androidx.core.net.toUri
+import androidx.core.content.IntentCompat
+import android.content.ActivityNotFoundException
+import android.media.RingtoneManager
+import com.plantaoseguro.sirene.SonsProprios
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
+import kotlinx.coroutines.delay
+import android.content.pm.PackageManager
+import com.plantaoseguro.ui.boasvindas.passosVisiveis
+import com.plantaoseguro.sistema.EstadoRestritas
 import java.util.UUID
 import com.plantaoseguro.modelo.Plantao
 import com.plantaoseguro.ui.boasvindas.EstadoBoasVindas
@@ -224,6 +239,7 @@ private fun NavGraphBuilder.aba(aba: Aba, conteudo: @Composable () -> Unit) {
 
 @Composable
 private fun InicioRota(nav: NavController) {
+    val grafo = LocalGrafo.current
     val app = LocalContext.current.applicationContext as Application
     val vm = vm { g -> InicioViewModel(g, app) }
     val e by vm.estado.collectAsStateWithLifecycle()
@@ -247,7 +263,7 @@ private fun InicioRota(nav: NavController) {
             resolver = { nav.navigate(MainActivity.DESTINO_DIAGNOSTICO) },
             abrirPonto = {
                 // Se o app do ponto foi desinstalado, cai na escolha de outro.
-                val pacote = e.ponto?.appPonto
+                val pacote = grafo.repo.dados.value.ajustes.appPonto
                 if (pacote == null || !Apps.abrir(app, pacote)) nav.navigate(MainActivity.DESTINO_APP_PONTO)
             }
         )
@@ -279,6 +295,8 @@ private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.Saved
     val dados by grafo.repo.dados.collectAsStateWithLifecycle()
     val previa by grafo.sirene.previa.collectAsStateWithLifecycle()
     var ouvindo by remember { mutableStateOf<QualSom?>(null) }
+    var novo by remember { mutableStateOf<SomRef?>(null) }
+    val proprio = rememberSomProprio { novo = it }
     val mudar: ((Ajustes) -> Ajustes) -> Unit = { f -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = f(d.ajustes)) } } }
     val somDevolvido by estado.getStateFlow<String?>(CHAVE_SOM, null).collectAsStateWithLifecycle()
     LaunchedEffect(somDevolvido) {
@@ -291,6 +309,19 @@ private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.Saved
         estado[CHAVE_SOM] = null
     }
     DisposableEffect(Unit) { onDispose { grafo.sirene.pararPrevia() } }
+    novo?.let { som ->
+        DialogoUsarSom(
+            nome = Catalogo.nome(som),
+            opcoes = QualSom.entries.map { q ->
+                q.titulo to {
+                    mudar { a -> q.mudar(a) { it.copy(som = som, tocarSom = true) } }
+                    ouvindo = q
+                    grafo.sirene.previa(som, q.toque(dados.ajustes).volume)
+                }
+            },
+            onFechar = { novo = null }
+        )
+    }
     CentralSonsTela(
         a = dados.ajustes,
         ouvindo = ouvindo.takeIf { previa != null },
@@ -311,7 +342,8 @@ private fun CentralSonsRota(nav: NavController, estado: androidx.lifecycle.Saved
                 estado[CHAVE_SOM_ATUAL] = Repositorio.JSON.encodeToString(EscolhaSom.serializer(), EscolhaSom(t.som, t.volume))
                 nav.navigate("escolher-som")
             },
-            ajustar = { q -> nav.navigate(rotaSom(q)) }
+            ajustar = { q -> nav.navigate(rotaSom(q)) },
+            adicionar = proprio.adicionar
         )
     )
 }
@@ -550,11 +582,15 @@ private fun AppPontoRota(nav: NavController) {
         onEscolher = { pacote ->
             escopo.launch {
                 grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(appPonto = pacote)) }
-                // Falta deixar abrir sozinho: fica na tela para mostrar o aviso.
-                if (pacote == null || abreSozinho) nav.popBackStack()
+                // Com app escolhido, fica na tela: as opções dele aparecem aqui.
+                if (pacote == null) nav.popBackStack()
             }
         },
-        abreSozinho = abreSozinho,
+        abreSozinho = abreSozinho || dados.plantoes.none { it.abrirPonto },
+        botaoPonto = dados.ajustes.botaoPonto,
+        onBotaoPonto = { v -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(botaoPonto = v)) } } },
+        doisToques = dados.ajustes.doisToquesPonto,
+        onDoisToques = { v -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(doisToquesPonto = v)) } } },
         onPermitirAbrir = { Permissoes.abrir(contexto, Requisito.ABRIR_APPS) },
         onVoltar = { nav.popBackStack() }
     )
@@ -618,18 +654,15 @@ private fun SonsRota(nav: NavController) {
     val doCelular by produceState(initialValue = emptyList<SomRef.Sistema>()) {
         value = withContext(Dispatchers.IO) { Catalogo.alarmesDoCelular(contexto) }
     }
-    val arquivo = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            runCatching {
-                contexto.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            val escolhido = SomRef.Arquivo(uri.toString(), Exportar.nomeDoArquivo(contexto, uri))
-            som = escolhido
-            grafo.sirene.previa(escolhido, volume)
-        }
+    val proprio = rememberSomProprio { escolhido ->
+        som = escolhido
+        grafo.sirene.previa(escolhido, volume)
     }
     DisposableEffect(Unit) { onDispose { grafo.sirene.pararPrevia() } }
+    val dados by grafo.repo.dados.collectAsStateWithLifecycle()
+    val escopo = rememberCoroutineScope()
     SonsTela(
+        meusSons = dados.ajustes.meusSons,
         selecionado = som,
         previa = previa,
         volume = volume,
@@ -639,7 +672,12 @@ private fun SonsRota(nav: NavController) {
             previa = { grafo.sirene.previa(it, volume) },
             pararPrevia = { grafo.sirene.pararPrevia() },
             volume = { volume = it },
-            arquivo = { arquivo.launch(arrayOf("audio/*")) },
+            adicionar = proprio.adicionar,
+            remover = { s ->
+                if (som == s) som = SomRef.Embutido(Catalogo.padrao.id)
+                grafo.sirene.pararPrevia()
+                escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(meusSons = d.ajustes.meusSons - s)) } }
+            },
             usar = {
                 anterior?.set(CHAVE_SOM, Repositorio.JSON.encodeToString(EscolhaSom.serializer(), EscolhaSom(som, volume)))
                 nav.popBackStack()
@@ -649,17 +687,88 @@ private fun SonsRota(nav: NavController) {
     )
 }
 
+private class SomProprio(val adicionar: () -> Unit)
+
+/** "Adicionar som": pergunta de onde, guarda em Meus sons e devolve pronto para usar. */
+@Composable
+private fun rememberSomProprio(onEscolhido: (SomRef) -> Unit): SomProprio {
+    val contexto = LocalContext.current
+    val escopo = rememberCoroutineScope()
+    val grafo = LocalGrafo.current
+    val devolver by rememberUpdatedState(onEscolhido)
+    var perguntando by rememberSaveable { mutableStateOf(false) }
+    fun guardar(uri: Uri, nome: () -> String) {
+        escopo.launch {
+            val som = withContext(Dispatchers.IO) { SonsProprios.guardar(contexto, uri, nome()) }
+            if (som != null) {
+                grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(meusSons = (d.ajustes.meusSons + som).distinct())) }
+                devolver(som)
+            } else Toast.makeText(contexto, "Não consegui usar esse som. Tente outro, ou escolha em Música ou arquivo.", Toast.LENGTH_LONG).show()
+        }
+    }
+    val toques = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uri = r.data?.let { IntentCompat.getParcelableExtra(it, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java) }
+        if (uri != null) guardar(uri) { SonsProprios.nomeDoToque(contexto, uri) }
+    }
+    val arquivo = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) guardar(uri) { Exportar.nomeDoArquivo(contexto, uri) }
+    }
+    fun abrir(acao: () -> Unit) {
+        try {
+            acao()
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(contexto, "Este celular não tem um app para isso.", Toast.LENGTH_LONG).show()
+        }
+    }
+    if (perguntando) {
+        DialogoAdicionarSom(
+            onToques = {
+                abrir {
+                    toques.launch(
+                        Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Escolha o som")
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                            .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+                    )
+                }
+            },
+            onArquivo = { abrir { arquivo.launch(arrayOf("audio/*", "application/ogg")) } },
+            onFechar = { perguntando = false }
+        )
+    }
+    return SomProprio { perguntando = true }
+}
+
 // ------------------------------------------------------------------ proteção
 
 @Composable
 private fun rememberPedirNotificacoes(): () -> Unit {
     val contexto = LocalContext.current
-    val pedir = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (!ok) Permissoes.abrir(contexto, Requisito.NOTIFICACOES)
+    val pedir = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Negado, ou concedido com as notificações do app ainda desligadas: um toque só já leva à tela certa.
+        if (!Permissoes.ok(contexto, Requisito.NOTIFICACOES)) Permissoes.abrir(contexto, Requisito.NOTIFICACOES)
     }
     return {
-        if (Build.VERSION.SDK_INT >= 33) pedir.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else Permissoes.abrir(contexto, Requisito.NOTIFICACOES)
+        val jaConcedida = Build.VERSION.SDK_INT < 33 ||
+            contexto.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (jaConcedida) Permissoes.abrir(contexto, Requisito.NOTIFICACOES)
+        else pedir.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
+
+/** Alguns celulares só contam a permissão um instante depois de voltar: confere a cada segundo com a tela aberta. */
+@Composable
+private fun ConferirSempre(vararg chaves: Any?, conferir: () -> Unit) {
+    val dono = LocalLifecycleOwner.current
+    val atual by rememberUpdatedState(conferir)
+    LaunchedEffect(dono, *chaves) {
+        dono.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                atual()
+                delay(1_000)
+            }
+        }
     }
 }
 
@@ -667,22 +776,35 @@ private fun rememberPedirNotificacoes(): () -> Unit {
 private fun PermissoesRota(nav: NavController) {
     val contexto = LocalContext.current
     val grafo = LocalGrafo.current
-    val comPonto = remember { grafo.repo.dados.value.ajustes.appPonto != null }
+    val comPonto = remember { grafo.repo.dados.value.let { d -> d.ajustes.appPonto != null && d.plantoes.any { it.abrirPonto } } }
     var tentouEscuta by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf(Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it) }) }
-    var restritas by remember { mutableStateOf(Permissoes.precisaConfiguracoesRestritas(contexto)) }
+    val dados by grafo.repo.dados.collectAsStateWithLifecycle()
+    val escopo = rememberCoroutineScope()
+    val feitos = dados.ajustes.feitos
+    val fabricante = remember { Permissoes.fabricante() }
+    val dicas = remember { Permissoes.dicas(contexto, fabricante) }
+    var viuFaltar by rememberSaveable { mutableStateOf(false) }
+    var restritas by remember { mutableStateOf(EstadoRestritas.NAO_PRECISA) }
+    var dicasFeitas by remember { mutableStateOf(emptySet<String>()) }
+    ConferirSempre(feitos) {
+        status = Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it, feitos) }
+        restritas = Permissoes.estadoRestritas(contexto, Permissoes.FEITO_RESTRITAS in feitos, viuFaltar, tentouEscuta)
+        if (restritas == EstadoRestritas.FALTA) viuFaltar = true
+        dicasFeitas = dicas.filter { Permissoes.feita(contexto, it, feitos) }.map { Permissoes.chave(it) }.toSet()
+    }
     LifecycleResumeEffect(Unit) {
-        status = Permissoes.aplicaveis(comPonto).map { it to Permissoes.ok(contexto, it) }
-        restritas = Permissoes.precisaConfiguracoesRestritas(contexto) || tentouEscuta
         SentinelaService.pedirReconexao(contexto)
         onPauseOrDispose { }
     }
     val pedirNotificacoes = rememberPedirNotificacoes()
-    val fabricante = remember { Permissoes.fabricante() }
     PermissoesTela(
+        feitos = feitos,
+        dicasFeitas = dicasFeitas,
+        onFeito = { k, v -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = d.ajustes.copy(feitos = if (v) d.ajustes.feitos + k else d.ajustes.feitos - k)) } } },
         status = status,
         fabricante = fabricante,
-        dicas = remember { Permissoes.dicas(contexto, fabricante) },
+        dicas = dicas,
         restritas = restritas,
         acessoNegadoPossivel = status.any { it.first == Requisito.ESCUTA && !it.second } && Permissoes.podeTerAcessoNegado(contexto),
         onRestritas = { Permissoes.abrirInformacoes(contexto) },
@@ -792,18 +914,23 @@ private fun BoasVindasRota() {
     // Tentou liberar o acesso às notificações e voltou sem conseguir: mostra os passos.
     var tentouEscuta by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf(Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }) }
-    var restritas by remember { mutableStateOf(Permissoes.precisaConfiguracoesRestritas(contexto)) }
-    var acessoNegado by remember { mutableStateOf(Permissoes.podeTerAcessoNegado(contexto)) }
-    var abrirAppsOk by remember { mutableStateOf(Permissoes.ok(contexto, Requisito.ABRIR_APPS)) }
-    LifecycleResumeEffect(passo) {
-        status = Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it) }
-        restritas = Permissoes.precisaConfiguracoesRestritas(contexto) || tentouEscuta
-        acessoNegado = Permissoes.podeTerAcessoNegado(contexto)
-        abrirAppsOk = Permissoes.ok(contexto, Requisito.ABRIR_APPS)
-        onPauseOrDispose { }
+    val feitos = dados.ajustes.feitos
+    val fabricante = remember { Permissoes.fabricante() }
+    val dicas = remember { Permissoes.dicas(contexto, fabricante) }
+    val passos = passosVisiveis(dicas.isNotEmpty())
+    var viuFaltar by rememberSaveable { mutableStateOf(false) }
+    var restritas by remember { mutableStateOf(EstadoRestritas.NAO_PRECISA) }
+    var acessoNegado by remember { mutableStateOf(false) }
+    var dicasFeitas by remember { mutableStateOf(emptySet<String>()) }
+    ConferirSempre(passo, feitos) {
+        status = Permissoes.aplicaveis().map { it to Permissoes.ok(contexto, it, feitos) }
+        restritas = Permissoes.estadoRestritas(contexto, Permissoes.FEITO_RESTRITAS in feitos, viuFaltar, tentouEscuta)
+        if (restritas == EstadoRestritas.FALTA) viuFaltar = true
+        // Depois de liberado continua à vista, com o check.
+        acessoNegado = Permissoes.podeTerAcessoNegado(contexto) || (viuFaltar && restritas == EstadoRestritas.LIBERADA)
+        dicasFeitas = dicas.filter { Permissoes.feita(contexto, it, feitos) }.map { Permissoes.chave(it) }.toSet()
     }
     val pedirNotificacoes = rememberPedirNotificacoes()
-    val fabricante = remember { Permissoes.fabricante() }
     val mudar: ((Ajustes) -> Ajustes) -> Unit = { f -> escopo.launch { grafo.repo.atualizar { d -> d.copy(ajustes = f(d.ajustes)) } } }
     fun salvarRegra(f: (Regra) -> Regra) {
         escopo.launch {
@@ -813,7 +940,13 @@ private fun BoasVindasRota() {
             }
         }
     }
-    BackHandler(enabled = passo > 0) { passo-- }
+    // Qual dos três sons está recebendo o som do celular.
+    var somDe by rememberSaveable { mutableStateOf(QualSom.MENSAGEM) }
+    val proprio = rememberSomProprio { s ->
+        mudar { a -> somDe.mudar(a) { it.copy(som = s, tocarSom = true) } }
+        grafo.sirene.previa(s, somDe.toque(dados.ajustes).volume)
+    }
+    BackHandler(enabled = passo > 0) { passo = passos[passos.indexOf(passo) - 1] }
     BoasVindasTela(
         e = EstadoBoasVindas(
             passo = passo,
@@ -824,10 +957,10 @@ private fun BoasVindasRota() {
             restritas = restritas,
             acessoNegadoPossivel = acessoNegado,
             fabricante = fabricante,
-            dicas = remember { Permissoes.dicas(contexto, fabricante) },
+            dicas = dicas,
+            dicasFeitas = dicasFeitas,
             ajustes = dados.ajustes,
             ouvindo = previa,
-            abrirAppsOk = abrirAppsOk,
             servico = servico
         ),
         acoes = AcoesBoasVindas(
@@ -837,6 +970,7 @@ private fun BoasVindasRota() {
                 if (r == Requisito.NOTIFICACOES) pedirNotificacoes() else Permissoes.abrir(contexto, r)
             },
             restritas = { Permissoes.abrirInformacoes(contexto) },
+            feito = { k, v -> mudar { a -> a.copy(feitos = if (v) a.feitos + k else a.feitos - k) } },
             dica = { d -> Permissoes.abrirPrimeiro(contexto, d.atalhos) },
             escolherSom = { q, s ->
                 if (previa == s) {
@@ -846,6 +980,7 @@ private fun BoasVindasRota() {
                     grafo.sirene.previa(s, q.toque(dados.ajustes).volume)
                 }
             },
+            adicionarSom = { q -> somDe = q; proprio.adicionar() },
             ligarSom = { q, v -> mudar { q.ligar(it, v) } },
             escolherPonto = { pkg -> mudar { it.copy(appPonto = pkg) } },
             ligarServico = { v ->
@@ -865,11 +1000,11 @@ private fun BoasVindasRota() {
             avancar = {
                 grafo.sirene.pararPrevia()
                 if (passo == 1) escolhidos?.let { e -> if (e.isNotEmpty()) salvarRegra { it.copy(apps = e) } }
-                if (passo < PASSOS_BOAS_VINDAS - 1) passo++
+                if (passo < PASSOS_BOAS_VINDAS - 1) passo = passos[passos.indexOf(passo) + 1]
             },
             voltar = {
                 grafo.sirene.pararPrevia()
-                if (passo > 0) passo--
+                if (passo > 0) passo = passos[passos.indexOf(passo) - 1]
             },
             concluir = { depois ->
                 grafo.sirene.pararPrevia()

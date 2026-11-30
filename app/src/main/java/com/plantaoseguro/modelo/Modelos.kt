@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 const val PKG_WHATSAPP_BUSINESS = "com.whatsapp.w4b"
 
 /** Versão do formato salvo. Campos novos sempre têm valor padrão, então versões antigas continuam legíveis. */
-const val VERSAO_DADOS = 4
+const val VERSAO_DADOS = 5
 
 /** Som usado quando nenhum outro foi escolhido (ou quando o escolhido sumiu). */
 const val SOM_PADRAO = "sirene_classica"
@@ -172,8 +172,8 @@ data class Plantao(
     val servico: Boolean = false,
     /** Toca o alarme de começo e fim (se ele estiver ligado nos ajustes). */
     val alarme: Boolean = true,
-    /** Abre o app do ponto, se houver um escolhido, quando começa (e termina, com [pontoSaida]). */
-    val abrirPonto: Boolean = true,
+    /** Abre o app do ponto sozinho quando começa (e termina, com [pontoSaida]). Desligado: só pelos botões. */
+    val abrirPonto: Boolean = false,
     /** Criado pelo botão "Começar agora". */
     val rapido: Boolean = false,
     val criadoEm: Long = 0L
@@ -193,6 +193,13 @@ data class Ajustes(
     val boasVindasConcluida: Boolean = false,
     /** Pacote do app usado para bater o ponto (abre pelo lembrete e pela tela inicial). */
     val appPonto: String? = null,
+    /** Sons que a pessoa adicionou: ficam na lista para qualquer momento. */
+    val meusSons: List<SomRef> = emptyList(),
+    /** Ajustes do celular que o Android não deixa conferir e a pessoa marcou como feitos. */
+    val feitos: Set<String> = emptySet(),
+    val botaoPonto: BotaoPonto = BotaoPonto.GRANDE,
+    /** Dois toques rápidos na tela do alarme param e abrem o app do ponto. */
+    val doisToquesPonto: Boolean = false,
     val tema: Tema = Tema.SISTEMA,
     /** Som padrão do app: vale para toda regra que não tem som próprio. */
     val toquePadrao: Toque = Toque(),
@@ -205,6 +212,10 @@ data class Ajustes(
 ) {
     fun alarme(m: MomentoPlantao): AlarmePlantao = if (m == MomentoPlantao.COMECO) alarmeComeco else alarmeFim
 }
+
+/** Como o botão do ponto aparece no alarme. */
+@Serializable
+enum class BotaoPonto(val rotulo: String) { GRANDE("Grande"), PEQUENO("Pequeno"), NAO("Não mostrar") }
 
 /** Aparência do app. */
 @Serializable

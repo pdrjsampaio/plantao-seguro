@@ -1,5 +1,8 @@
 package com.plantaoseguro.ui
 
+import androidx.compose.ui.test.isOff
+import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.hasContentDescription
 import com.plantaoseguro.ui.tema.temaEscuro
 import com.plantaoseguro.modelo.Tema
 import androidx.compose.runtime.getValue
@@ -87,7 +90,7 @@ class FluxosTest {
     fun primeiros_passos_levam_ao_cadastro_do_plantao() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Cadastrar meu plantão").performClick()
 
         // "Salvar plantão" só existe no editor (o botão da tela inicial também se chama "Novo plantão").
@@ -106,7 +109,7 @@ class FluxosTest {
     fun comecar_agora_nos_primeiros_passos_liga_o_plantao() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Começar um plantão agora").performClick()
         compose.waitUntil(10_000) { grafo.coordenador.ativasAgora().isNotEmpty() }
         esperarTexto("Em plantão")
@@ -116,7 +119,7 @@ class FluxosTest {
     fun horario_de_servico_nos_primeiros_passos_sem_alerta_nem_alarme() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(3) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Horário de serviço").performScrollTo().performClick()
         esperarTexto("Desligar o Não Perturbe")
         compose.onNodeWithText("Continuar").performClick()
@@ -131,7 +134,7 @@ class FluxosTest {
     fun desligar_o_alarme_de_comeco_nos_primeiros_passos() {
         abrirApp()
         compose.onNodeWithText("Começar").performClick()
-        repeat(3) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(2) { compose.onNodeWithText("Continuar").performClick() }
         assertTrue(grafo.repo.dados.value.ajustes.alarmeComeco.ligado)
         compose.onNodeWithContentDescription("Alarme: Começo do plantão").performScrollTo().performClick()
         compose.waitUntil(10_000) { !grafo.repo.dados.value.ajustes.alarmeComeco.ligado }
@@ -145,19 +148,27 @@ class FluxosTest {
     @Test
     fun trocar_o_tema_na_abertura_e_em_ajustes() {
         abrirApp()
-        compose.onNodeWithText("Modo escuro").performClick()
-        esperarTexto("Modo claro")
+        // Cada toque espera a gravação do anterior; esperar a tela evita depender da velocidade do disco.
+        fun tocarNoTema(escuro: Boolean) {
+            compose.onNodeWithContentDescription("Modo escuro").performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasContentDescription("Modo escuro") and if (escuro) isOn() else isOff()).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        tocarNoTema(escuro = true)
+        tocarNoTema(escuro = false)
+        tocarNoTema(escuro = true)
         assertTrue(escuroNaTela)
         assertEquals(Tema.ESCURO, grafo.repo.dados.value.ajustes.tema)
         compose.onNodeWithText("Começar").performClick()
-        repeat(5) { compose.onNodeWithText("Continuar").performClick() }
+        repeat(4) { compose.onNodeWithText("Continuar").performClick() }
         compose.onNodeWithText("Ir para o início").performClick()
         esperarTexto("Ajustes")
         compose.onNodeWithText("Ajustes").performClick()
         esperarTexto("Tema")
         compose.onNodeWithText("Claro").performClick()
-        compose.waitForIdle()
-        assertTrue(!escuroNaTela)
+        // A gravação anterior pode ainda segurar a fila: consultar a tela faz o relógio andar.
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Tema").fetchSemanticsNodes(); !escuroNaTela }
         assertEquals(Tema.CLARO, grafo.repo.dados.value.ajustes.tema)
     }
 
@@ -194,9 +205,9 @@ class FluxosTest {
         compose.onNodeWithText("Escolher som").performScrollTo().performClick()
 
         esperarTexto("Escolha o som")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Sirene rápida"))
-        compose.onNodeWithText("Sirene rápida").performClick()
-        compose.onNodeWithText("Usar Sirene rápida").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Ambulância"))
+        compose.onNodeWithText("Ambulância").performClick()
+        compose.onNodeWithText("Usar Ambulância").performClick()
 
         // De volta ao editor, com o som escolhido.
         esperarTexto("Salvar regra")
@@ -204,7 +215,7 @@ class FluxosTest {
 
         compose.waitUntil(10_000) { grafo.repo.dados.value.regras.any { it.nome == "Chefia" } }
         val regra = grafo.repo.dados.value.regras.first { it.nome == "Chefia" }
-        assertEquals(SomRef.Embutido("sirene_rapida"), regra.toque.som)
+        assertEquals(SomRef.Embutido("sirene_ambulancia"), regra.toque.som)
         esperarTexto("Chefia")
     }
 

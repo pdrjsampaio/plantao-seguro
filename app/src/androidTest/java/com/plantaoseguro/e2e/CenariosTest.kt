@@ -1,5 +1,6 @@
 package com.plantaoseguro.e2e
 
+import androidx.test.uiautomator.StaleObjectException
 import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
@@ -269,7 +270,7 @@ class CenariosTest {
         val alvo = device.wait(Until.findObject(By.textContains("msg401")), 10_000)
         assertNotNull("a notificação do app de mensagens aparece na aba", alvo)
         foto("c04_aba_de_notificacoes")
-        alvo.click()
+        tocarNoTexto("msg401")
         assertTrue("o alerta parou", esperar { tocando == null })
         assertTrue("a conversa abriu", device.wait(Until.hasObject(By.textStartsWith("Conversa aberta")), 10_000))
         val ev = g.historico.eventos.value.first { it.tipo == TipoEvento.ALERTA_CONFIRMADO }
@@ -391,19 +392,19 @@ class CenariosTest {
 
     @Test
     fun c12_trocar_o_som_da_regra() {
-        configurar(regraBase.copy(toque = regraBase.toque.copy(som = SomRef.Embutido("sirene_rapida"))))
+        configurar(regraBase.copy(toque = regraBase.toque.copy(som = SomRef.Embutido("sirene_ambulancia"))))
         postar(1201, "Som_msg1201")
         assertTrue(esperar { tocando != null })
-        assertEquals(SomRef.Embutido("sirene_rapida"), tocando!!.toque.som)
+        assertEquals(SomRef.Embutido("sirene_ambulancia"), tocando!!.toque.som)
         assertTrue(naPrincipal { g.sirene.tocando() })
-        nota = "A regra com a Sirene rápida tocou com esse som."
+        nota = "A regra com outro som do app tocou com esse som."
     }
 
     @Test
     fun c13_som_de_arquivo_e_arquivo_apagado() {
         val dir = File(app.cacheDir, "exportacoes").apply { mkdirs() }
         val f = File(dir, "meu_som.ogg")
-        app.resources.openRawResource(R.raw.gota).use { i -> f.outputStream().use { i.copyTo(it) } }
+        app.resources.openRawResource(R.raw.passarinho).use { i -> f.outputStream().use { i.copyTo(it) } }
         val uri = FileProvider.getUriForFile(app, "$pkg.arquivos", f)
         configurar(regraBase.copy(toque = regraBase.toque.copy(som = SomRef.Arquivo(uri.toString(), "Meu som"))))
         postar(1301, "Arquivo_msg1301")
@@ -525,24 +526,29 @@ class CenariosTest {
         nota = "O botão \"Testar bloqueado\" tocou o alerta 3 s depois, por cima da tela bloqueada."
     }
 
+    /** A aba de notificações se rearruma enquanto a foto é tirada: procura de novo se o alvo mudou. */
+    private fun tocarNoTexto(trecho: String) {
+        repeat(4) {
+            val alvo = device.wait(Until.findObject(By.textContains(trecho)), 8_000)
+            try {
+                alvo?.click()
+                if (alvo != null) return
+            } catch (e: StaleObjectException) {
+                device.waitForIdle()
+            }
+        }
+        throw AssertionError("não consegui tocar em \"$trecho\"")
+    }
+
     @Test
     fun c23_abrir_a_conversa_pelo_alerta() {
         configurar()
         postar(2301, "Abrir_msg2301")
         assertTrue(esperar { tocando != null })
         device.openNotification()
-        val botao = device.wait(Until.findObject(By.text(Pattern.compile("Abrir conversa", Pattern.CASE_INSENSITIVE))), 8_000)
-        val como = if (botao != null) {
-            botao.click()
-            "pelo botão da notificação"
-        } else {
-            val nm = app.getSystemService(NotificationManager::class.java)
-            val n = nm.activeNotifications.first { it.id == Notificador.ID_ALERTA }.notification
-            n.actions.first { it.title.toString() == "Abrir conversa" }.actionIntent.send()
-            "pela ação da notificação"
-        }
+        tocarNoTexto("Chegou no")
         assertTrue("o alerta parou", esperar { tocando == null })
         assertTrue("a conversa de origem abriu", device.wait(Until.hasObject(By.textStartsWith("Conversa aberta")), 10_000))
-        nota = "\"Abrir conversa\" ($como) parou o alerta e abriu a conversa usando o atalho da notificação original."
+        nota = "Tocar na notificação do alerta parou o som e abriu a conversa usando o atalho da notificação original."
     }
 }

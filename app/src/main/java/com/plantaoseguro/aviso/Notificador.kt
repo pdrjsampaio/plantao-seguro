@@ -68,7 +68,19 @@ class Notificador(private val context: Context) {
         nm.createNotificationChannels(listOf(alerta, pendente, plantao, avisos, problemas, teste, ponto))
     }
 
+    /** Há um app do ponto para abrir pelos avisos? Preenchido pelo Grafo. */
+    var temPonto: () -> Boolean = { false }
+
+    /** O alarme mostra o botão do ponto? */
+    var pontoNoAlarme: () -> Boolean = { false }
+
     // ---------------------------------------------------------------- intents
+
+    private fun pararEPonto(codigo: Int): PendingIntent =
+        PendingIntent.getActivity(context, codigo, AbrirPontoActivity.intent(context, parar = true).setAction("parar-e-ponto"), FLAGS)
+
+    private fun soPonto(codigo: Int): PendingIntent =
+        PendingIntent.getActivity(context, codigo, AbrirPontoActivity.intent(context).setAction("ponto"), FLAGS)
 
     private fun abrirApp(destino: String? = null): PendingIntent {
         val i = Intent(context, MainActivity::class.java)
@@ -147,8 +159,11 @@ class Notificador(private val context: Context) {
             // Para abrir o app do ponto em seguida, o botão precisa passar por uma tela (regra do Android).
             .addAction(0, "Parar", if (a.pontoNome != null) pararEAbrir(16) else acao(ACAO_CONFIRMAR, 10))
         if (!a.teste && a.pacote != null) {
-            b.addAction(0, "Abrir conversa", pararEAbrir(4))
+            // A conversa abre tocando na própria notificação.
+            if (pontoNoAlarme()) b.addAction(0, "Parar e ponto", pararEPonto(34))
             b.addAction(0, "Silenciar 1 h", acao(ACAO_SILENCIAR, 13) { putExtra(EXTRA_REGRA, a.regraId) })
+        } else if (!a.teste && a.pontoNome == null && pontoNoAlarme()) {
+            b.addAction(0, "Parar e ponto", pararEPonto(34))
         }
         nm.notify(ID_ALERTA, b.build())
     }
@@ -198,6 +213,7 @@ class Notificador(private val context: Context) {
             .setContentIntent(abrirApp())
             .addAction(0, "Testar alerta", acao(ACAO_TESTAR, 12))
             .addAction(0, "Encerrar plantão", acao(ACAO_ENCERRAR, 11))
+            .apply { if (temPonto()) addAction(0, "Abrir ponto", soPonto(35)) }
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
 
