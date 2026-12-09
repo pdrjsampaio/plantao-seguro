@@ -134,19 +134,31 @@ fun SonsTela(
             for (cat in CategoriaSom.entries.filter { grupo == null || grupo == it.name }) {
                 item {
                     TituloSecao(cat.titulo)
+                    // Gravações e eletrônicos lado a lado, cada um no seu bloco.
+                    for ((gravados, rotulo) in listOf(true to "Gravações", false to "Eletrônicos")) {
+                        val lista = Catalogo.sons.filter { it.categoria == cat && it.gravado == gravados }
+                        if (lista.isEmpty()) continue
+                        Text(
+                            rotulo,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 6.dp)
+                        )
                     Bloco {
-                        Catalogo.sons.filter { it.categoria == cat }.forEachIndexed { i, s ->
-                            if (i > 0) Divisoria()
-                            val ref = SomRef.Embutido(s.id)
-                            LinhaSom(
-                                nome = s.nome,
-                                descricao = s.descricao,
-                                selecionado = selecionado == ref,
-                                tocando = previa == ref,
-                                onSelecionar = { acoes.escolher(ref); acoes.previa(ref) },
-                                onTocar = { if (previa == ref) acoes.pararPrevia() else acoes.previa(ref) }
-                            )
+                            lista.forEachIndexed { i, s ->
+                                if (i > 0) Divisoria()
+                                val ref = SomRef.Embutido(s.id)
+                                LinhaSom(
+                                    nome = s.nome,
+                                    descricao = s.descricao,
+                                    selecionado = selecionado == ref,
+                                    tocando = previa == ref,
+                                    onSelecionar = { acoes.escolher(ref); acoes.previa(ref) },
+                                    onTocar = { if (previa == ref) acoes.pararPrevia() else acoes.previa(ref) }
+                                )
+                            }
                         }
+                        Spacer(Modifier.height(10.dp))
                     }
                 }
             }

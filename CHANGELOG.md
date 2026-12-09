@@ -3,6 +3,13 @@
 As versões seguem `MAIOR.MENOR.CORREÇÃO`. O APK v1.0.0 publicado em
 Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 
+## 4.0.2
+
+- **Os sons antigos voltaram**, ao lado das gravações: em cada grupo,
+  "Gravações" e "Eletrônicos". São 142 sons.
+- Todos no mesmo volume. Os antigos tocavam bem mais alto que os novos, e os
+  agudos (despertador, pager, detector) ficaram um pouco mais baixos.
+
 ## 4.0.1
 
 - O app do ponto não abre mais sozinho quando o plantão começa. Um botão

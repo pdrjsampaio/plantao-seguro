@@ -25,6 +25,14 @@ data class SomEmbutido(
     val descricao: String,
     val categoria: CategoriaSom,
     @RawRes val res: Int
+) {
+    /** Gravação de verdade; senão, som eletrônico feito para o projeto. */
+    val gravado: Boolean get() = id in GRAVADOS
+}
+
+/** Os sons que são gravações (ferramentas/sons/preparar_gravacoes.py). */
+private val GRAVADOS = setOf(
+    "alarme_evacuar", "alarme_evacuar2", "alarme_evacuar3", "alarme_fumaca", "alarme_fumaca2", "alarme_gas", "alarme_incendio", "alarme_piezo", "alarme_sirene_predio", "alto_falante", "bipe_pager", "buzina_eletronica", "buzina_eletronica2", "campainha_escola", "campainha_porta", "chamada_enfermagem", "curto_aviso", "curto_aviso2", "curto_bronze", "curto_buzina", "curto_ideia", "despertador_corda", "despertador_digital", "despertador_longo", "despertador_mecanico", "eletrocardiograma", "elevador", "galo", "gongo_forte", "gongo_suave", "interfone", "monitor_bipe", "pager_texto", "passagem_nivel", "passarinho", "passaros", "passaros_manha", "progressivo_despertador", "progressivo_evacuar", "progressivo_guerra", "progressivo_pager", "radar", "relogio_parede", "robo", "robo2", "sinos_borboleta", "sinos_igreja", "sinos_vento", "sirene_aerea", "sirene_alerta", "sirene_ambulancia", "sirene_bombeiro", "sirene_classica", "sirene_continua", "sirene_fabrica", "sirene_navio", "sirene_navio2", "sirene_policia", "sirene_policia2", "sirene_veiculo", "sonar", "sonar_agudo"
 )
 
 /**
@@ -105,27 +113,82 @@ object Catalogo {
         SomEmbutido("curto_aviso2", "Aviso duplo", "Duas notas rápidas", CategoriaSom.CURTO, R.raw.curto_aviso2),
         SomEmbutido("curto_ideia", "Ideia", "Brilho curto", CategoriaSom.CURTO, R.raw.curto_ideia),
         SomEmbutido("curto_bronze", "Sino de bronze", "Uma batida", CategoriaSom.CURTO, R.raw.curto_bronze),
-        SomEmbutido("curto_buzina", "Cigarra curta", "Um zumbido rápido", CategoriaSom.CURTO, R.raw.curto_buzina)
+        SomEmbutido("curto_buzina", "Cigarra curta", "Um zumbido rápido", CategoriaSom.CURTO, R.raw.curto_buzina),
+        SomEmbutido("sirene_classica_eletronico", "Sirene clássica", "Sobe e desce devagar, como viatura", CategoriaSom.SIRENE, R.raw.sirene_classica_eletronico),
+        SomEmbutido("sirene_rapida", "Sirene rápida", "Vai e volta três vezes por segundo", CategoriaSom.SIRENE, R.raw.sirene_rapida),
+        SomEmbutido("sirene_europeia", "Sirene de dois tons", "Alterna entre duas notas", CategoriaSom.SIRENE, R.raw.sirene_europeia),
+        SomEmbutido("sirene_longa", "Sirene de alerta", "Sobe devagar, sustenta e desce", CategoriaSom.SIRENE, R.raw.sirene_longa),
+        SomEmbutido("sirene_whoop", "Sirene crescente", "Repete uma subida curta", CategoriaSom.SIRENE, R.raw.sirene_whoop),
+        SomEmbutido("alarme_incendio_eletronico", "Alarme de incêndio eletrônico", "Três toques agudos e uma pausa", CategoriaSom.INTENSO, R.raw.alarme_incendio_eletronico),
+        SomEmbutido("despertador_digital_eletronico", "Despertador digital", "Quatro bipes rápidos", CategoriaSom.INTENSO, R.raw.despertador_digital_eletronico),
+        SomEmbutido("telefone_antigo", "Telefone antigo", "Campainha de sino", CategoriaSom.INTENSO, R.raw.telefone_antigo),
+        SomEmbutido("chamada_enfermagem_eletronico", "Chamada de enfermagem eletrônica", "Dim-dom de dois tons", CategoriaSom.HOSPITALAR, R.raw.chamada_enfermagem_eletronico),
+        SomEmbutido("monitor_bipe_eletronico", "Bipe de monitor", "Um bipe por segundo", CategoriaSom.HOSPITALAR, R.raw.monitor_bipe_eletronico),
+        SomEmbutido("bipe_pager_eletronico", "Bipe de pager", "Três bipes subindo", CategoriaSom.HOSPITALAR, R.raw.bipe_pager_eletronico),
+        SomEmbutido("eletronico_arpejo", "Arpejo", "Quatro notas rápidas, duas vezes", CategoriaSom.ELETRONICO, R.raw.eletronico_arpejo),
+        SomEmbutido("eletronico_laser", "Laser", "Três disparos descendo", CategoriaSom.ELETRONICO, R.raw.eletronico_laser),
+        SomEmbutido("eletronico_digital", "Digital", "Sequência de bipes de computador", CategoriaSom.ELETRONICO, R.raw.eletronico_digital),
+        SomEmbutido("progressivo_bipes", "Bipes que aceleram", "Começa devagar e vai ficando urgente", CategoriaSom.PROGRESSIVO, R.raw.progressivo_bipes),
+        SomEmbutido("progressivo_sirene", "Sirene que acelera", "Começa calma e vai ficando mais forte", CategoriaSom.PROGRESSIVO, R.raw.progressivo_sirene),
+        SomEmbutido("carrilhao", "Carrilhão", "Três notas de sino", CategoriaSom.DISCRETO, R.raw.carrilhao),
+        SomEmbutido("sonar_eletronico", "Sonar eletrônico", "Um sinal com eco", CategoriaSom.DISCRETO, R.raw.sonar_eletronico),
+        SomEmbutido("gota", "Gota", "Dois pingos suaves", CategoriaSom.DISCRETO, R.raw.gota),
+        SomEmbutido("curto_ping", "Ping", "Um toque curto e claro", CategoriaSom.CURTO, R.raw.curto_ping),
+        SomEmbutido("curto_duplo", "Duplo", "Duas notas rápidas", CategoriaSom.CURTO, R.raw.curto_duplo),
+        SomEmbutido("curto_atencao", "Atenção", "Três notas subindo", CategoriaSom.CURTO, R.raw.curto_atencao),
+        SomEmbutido("sirene_ambulancia_eletronico", "Ambulância eletrônica", "Dois tons rápidos e insistentes", CategoriaSom.SIRENE, R.raw.sirene_ambulancia_eletronico),
+        SomEmbutido("sirene_bombeiro_eletronico", "Bombeiro eletrônico", "Sobe forte e cai devagar", CategoriaSom.SIRENE, R.raw.sirene_bombeiro_eletronico),
+        SomEmbutido("sirene_policia_eletronico", "Viatura em perseguição", "Alterna a sirene lenta e a rápida", CategoriaSom.SIRENE, R.raw.sirene_policia_eletronico),
+        SomEmbutido("sirene_aerea_eletronico", "Sirene de ataque aéreo", "Grave, larga, com duas vozes", CategoriaSom.SIRENE, R.raw.sirene_aerea_eletronico),
+        SomEmbutido("sirene_phaser", "Sirene de pulsos", "Subidas muito rápidas", CategoriaSom.SIRENE, R.raw.sirene_phaser),
+        SomEmbutido("sirene_navio_eletronico", "Apito de navio eletrônico", "Um longo e um curto, bem grave", CategoriaSom.SIRENE, R.raw.sirene_navio_eletronico),
+        SomEmbutido("alarme_carro", "Alarme de carro", "Quatro padrões em sequência", CategoriaSom.INTENSO, R.raw.alarme_carro),
+        SomEmbutido("alarme_reator", "Alerta geral", "Buzina grave que sobe", CategoriaSom.INTENSO, R.raw.alarme_reator),
+        SomEmbutido("alarme_evacuar_eletronico", "Evacuação eletrônico", "Subida forte com pausa curta", CategoriaSom.INTENSO, R.raw.alarme_evacuar_eletronico),
+        SomEmbutido("despertador_mecanico_eletronico", "Despertador de corda eletrônica", "Martelinho batendo no sino", CategoriaSom.INTENSO, R.raw.despertador_mecanico_eletronico),
+        SomEmbutido("buzina_caminhao", "Buzina de caminhão", "Duas curtas e uma longa", CategoriaSom.INTENSO, R.raw.buzina_caminhao),
+        SomEmbutido("bipe_urgente", "Bipe urgente", "Cinco bipes agudos, sem parar", CategoriaSom.INTENSO, R.raw.bipe_urgente),
+        SomEmbutido("campainha_escola_eletronico", "Campainha de escola", "Sino elétrico contínuo", CategoriaSom.INTENSO, R.raw.campainha_escola_eletronico),
+        SomEmbutido("codigo_urgente", "Código urgente", "Sequência de prioridade alta", CategoriaSom.HOSPITALAR, R.raw.codigo_urgente),
+        SomEmbutido("bomba_infusao", "Bomba de infusão", "Três notas que se repetem", CategoriaSom.HOSPITALAR, R.raw.bomba_infusao),
+        SomEmbutido("elevador_eletronico", "Elevador eletrônico", "Duas notas de sino", CategoriaSom.HOSPITALAR, R.raw.elevador_eletronico),
+        SomEmbutido("alto_falante_eletronico", "Aviso no alto-falante eletrônico", "Quatro notas antes do anúncio", CategoriaSom.HOSPITALAR, R.raw.alto_falante_eletronico),
+        SomEmbutido("interfone_eletronico", "Interfone eletrônico", "Dois zumbidos", CategoriaSom.HOSPITALAR, R.raw.interfone_eletronico),
+        SomEmbutido("comeco_passo", "Passo firme", "Ritmo leve e animado", CategoriaSom.COMECO, R.raw.comeco_passo),
+        SomEmbutido("comeco_energia", "Energia", "Batida eletrônica animada", CategoriaSom.COMECO, R.raw.comeco_energia),
+        SomEmbutido("comeco_sinos", "Sinos subindo", "Notas claras que sobem", CategoriaSom.COMECO, R.raw.comeco_sinos),
+        SomEmbutido("comeco_firme", "Chamada firme", "Três toques e um longo", CategoriaSom.COMECO, R.raw.comeco_firme),
+        SomEmbutido("comeco_contagem", "Contagem", "Três bipes e a largada", CategoriaSom.COMECO, R.raw.comeco_contagem),
+        SomEmbutido("fim_missao", "Fanfarra final", "Metais comemorando", CategoriaSom.FIM, R.raw.fim_missao),
+        SomEmbutido("fim_violao", "Violão", "Acordes dedilhados", CategoriaSom.FIM, R.raw.fim_violao),
+        SomEmbutido("fim_descanso", "Descanso", "Flauta e acordes calmos", CategoriaSom.FIM, R.raw.fim_descanso),
+        SomEmbutido("fim_marimba", "Marimba de despedida", "Melodia leve que desce", CategoriaSom.FIM, R.raw.fim_marimba),
+        SomEmbutido("fim_apito", "Apito final", "Dois curtos e um longo", CategoriaSom.FIM, R.raw.fim_apito),
+        SomEmbutido("amanhecer", "Amanhecer", "Acordes que vão clareando", CategoriaSom.DESPERTAR, R.raw.amanhecer),
+        SomEmbutido("passaros_eletronico", "Pássaros eletrônico", "Canto de manhã cedo", CategoriaSom.DESPERTAR, R.raw.passaros_eletronico),
+        SomEmbutido("marimba_alegre", "Marimba alegre", "Ritmo leve e animado", CategoriaSom.DESPERTAR, R.raw.marimba_alegre),
+        SomEmbutido("flauta_calma", "Flauta calma", "Melodia lenta", CategoriaSom.DESPERTAR, R.raw.flauta_calma),
+        SomEmbutido("tigela", "Tigela", "Uma nota longa e profunda", CategoriaSom.DESPERTAR, R.raw.tigela),
+        SomEmbutido("radar_eletronico", "Radar eletrônico", "Ecos que se afastam", CategoriaSom.ELETRONICO, R.raw.radar_eletronico),
+        SomEmbutido("nave", "Nave", "Som ondulado de ficção", CategoriaSom.ELETRONICO, R.raw.nave),
+        SomEmbutido("arcade", "Fliperama", "Notas rápidas de jogo antigo", CategoriaSom.ELETRONICO, R.raw.arcade),
+        SomEmbutido("robo_eletronico", "Robô eletrônico", "Conversa de bipes", CategoriaSom.ELETRONICO, R.raw.robo_eletronico),
+        SomEmbutido("pulso_grave", "Pulso grave", "Batida forte com graves", CategoriaSom.ELETRONICO, R.raw.pulso_grave),
+        SomEmbutido("sintetizador_noite", "Sintetizador", "Arpejo noturno", CategoriaSom.ELETRONICO, R.raw.sintetizador_noite),
+        SomEmbutido("progressivo_sinos", "Sinos que aceleram", "Começam espaçados e apertam", CategoriaSom.PROGRESSIVO, R.raw.progressivo_sinos),
+        SomEmbutido("progressivo_tambores", "Tambores que aceleram", "Batida cada vez mais rápida", CategoriaSom.PROGRESSIVO, R.raw.progressivo_tambores),
+        SomEmbutido("progressivo_metais", "Metais subindo", "Escala que cresce", CategoriaSom.PROGRESSIVO, R.raw.progressivo_metais),
+        SomEmbutido("madeira", "Madeira", "Três batidinhas", CategoriaSom.DISCRETO, R.raw.madeira),
+        SomEmbutido("vidro", "Vidro", "Duas notas cristalinas", CategoriaSom.DISCRETO, R.raw.vidro),
+        SomEmbutido("bolhas", "Bolhas", "Cinco estalos subindo", CategoriaSom.DISCRETO, R.raw.bolhas),
+        SomEmbutido("curto_sucesso", "Feito", "Duas notas de marimba", CategoriaSom.CURTO, R.raw.curto_sucesso),
+        SomEmbutido("curto_piano", "Acorde", "Piano curto", CategoriaSom.CURTO, R.raw.curto_piano),
+        SomEmbutido("curto_corda", "Cordas", "Três cordas dedilhadas", CategoriaSom.CURTO, R.raw.curto_corda),
+        SomEmbutido("curto_tambor", "Tambor", "Três batidas", CategoriaSom.CURTO, R.raw.curto_tambor)
     )
 
-    /** Sons que existiam até a 4.0.0 e o parente mais próximo de agora. */
-    private val antigos = mapOf(
-        "sirene_rapida" to "sirene_ambulancia", "sirene_europeia" to "sirene_policia", "sirene_longa" to "sirene_alerta",
-        "sirene_whoop" to "alarme_evacuar", "sirene_phaser" to "sirene_policia2", "alarme_carro" to "sirene_veiculo",
-        "alarme_reator" to "alarme_sirene_predio", "buzina_caminhao" to "sirene_navio2", "bipe_urgente" to "alarme_fumaca",
-        "telefone_antigo" to "despertador_mecanico", "codigo_urgente" to "pager_texto", "bomba_infusao" to "eletrocardiograma",
-        "comeco_energia" to "comeco_plantao", "comeco_sinos" to "comeco_horizonte", "comeco_firme" to "sirene_fabrica",
-        "comeco_contagem" to "gongo_forte", "comeco_passo" to "comeco_plantao", "fim_missao" to "fim_plantao",
-        "fim_violao" to "fim_por_do_sol", "fim_descanso" to "fim_noite", "fim_marimba" to "fim_plantao", "fim_apito" to "relogio_parede",
-        "amanhecer" to "passaros", "marimba_alegre" to "caixinha", "flauta_calma" to "harpa", "tigela" to "gongo_suave",
-        "nave" to "radar", "arcade" to "robo", "pulso_grave" to "sonar_agudo", "sintetizador_noite" to "radar",
-        "eletronico_arpejo" to "robo", "eletronico_laser" to "robo2", "eletronico_digital" to "robo",
-        "progressivo_bipes" to "progressivo_pager", "progressivo_sirene" to "progressivo_guerra", "progressivo_sinos" to "progressivo_despertador",
-        "progressivo_tambores" to "progressivo_evacuar", "progressivo_metais" to "progressivo_evacuar",
-        "carrilhao" to "sinos_vento", "gota" to "sinos_borboleta", "madeira" to "passarinho", "vidro" to "sinos_vento", "bolhas" to "sinos_borboleta",
-        "curto_ping" to "curto_aviso", "curto_duplo" to "curto_aviso2", "curto_atencao" to "curto_ideia", "curto_sucesso" to "curto_ideia",
-        "curto_piano" to "curto_bronze", "curto_corda" to "curto_aviso2", "curto_tambor" to "curto_buzina"
-    )
+    /** Ids que já existiram e o som de agora mais parecido (todos os da 4.0.0 voltaram). */
+    private val antigos = emptyMap<String, String>()
 
     val padrao: SomEmbutido get() = sons.first()
 

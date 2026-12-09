@@ -68,4 +68,4 @@ e tiveram o volume igualado por `ferramentas/sons/preparar_gravacoes.py`.
 | `curto_bronze` | [BigSoundBank 2703](https://bigsoundbank.com/bronze-bell-1-s2703.html) | CC0 1.0 |
 | `curto_buzina` | [BigSoundBank 1584](https://bigsoundbank.com/buzzer-2-s1584.html) | CC0 1.0 |
 
-Melodias geradas para o projeto (`ferramentas/sons/sintetizar_v31.py`): `comeco_plantao`, `comeco_horizonte`, `comeco_piano`, `fim_plantao`, `fim_por_do_sol`, `fim_noite`, `harpa`, `piano_manha`, `caixinha`.
+Sons eletrônicos gerados para o projeto (`ferramentas/sons/sintetizar*.py`): todos os outros sons do app.

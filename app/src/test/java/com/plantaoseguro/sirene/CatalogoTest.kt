@@ -27,6 +27,14 @@ class CatalogoTest {
     }
 
     @Test
+    fun gravacoes_e_eletronicos_lado_a_lado() {
+        for (c in CategoriaSom.entries) {
+            assertTrue(c.name, Catalogo.sons.any { it.categoria == c && !it.gravado })
+        }
+        assertEquals(62, Catalogo.sons.count { it.gravado })
+    }
+
+    @Test
     fun sons_padrao_existem() {
         val a = Ajustes()
         for (som in listOf(a.toquePadrao.som, a.alarmeComeco.toque.som, a.alarmeFim.toque.som)) {
@@ -36,10 +44,9 @@ class CatalogoTest {
     }
 
     @Test
-    fun som_antigo_vira_o_parecido() {
-        assertEquals("sirene_alerta", Catalogo.porId("sirene_longa")!!.id)
-        assertEquals("despertador_mecanico", Catalogo.porId("telefone_antigo")!!.id)
-        for (antigo in ANTIGOS) assertNotNull(antigo, Catalogo.porId(antigo))
+    fun sons_antigos_voltaram() {
+        // Todos os sons da 4.0.0 voltaram com o mesmo id.
+        for (antigo in ANTIGOS) assertEquals(antigo, Catalogo.porId(antigo)?.id)
         assertNull(Catalogo.porId("nunca_existiu"))
     }
 
