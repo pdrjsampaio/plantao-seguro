@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.plantaoseguro.sirene.SonsPropriosTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T22:52:19.302Z" hostname="runnervm5g69j" time="0.286">
+  <properties/>
+  <testcase name="limpeza_so_apaga_copia_antiga_e_sem_uso" classname="com.plantaoseguro.sirene.SonsPropriosTest" time="0.055"/>
+  <testcase name="guarda_uma_copia_que_toca" classname="com.plantaoseguro.sirene.SonsPropriosTest" time="0.178"/>
+  <testcase name="arquivo_que_nao_toca_e_recusado_sem_deixar_sobra" classname="com.plantaoseguro.sirene.SonsPropriosTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

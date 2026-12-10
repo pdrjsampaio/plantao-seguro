@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.plantaoseguro.sistema.PermissoesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T22:52:19.597Z" hostname="runnervm5g69j" time="0.185">
+  <properties/>
+  <testcase name="dica_marcada_conta_como_feita" classname="com.plantaoseguro.sistema.PermissoesTest" time="0.054"/>
+  <testcase name="nao_pausar_na_xiaomi_depende_da_marca" classname="com.plantaoseguro.sistema.PermissoesTest" time="0.044"/>
+  <testcase name="restritas_so_dao_check_com_prova_ou_quando_a_pessoa_marca" classname="com.plantaoseguro.sistema.PermissoesTest" time="0.041"/>
+  <testcase name="bateria_nao_se_repete_nos_ajustes_do_celular" classname="com.plantaoseguro.sistema.PermissoesTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.plantaoseguro.sirene.CatalogoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T22:52:19.110Z" hostname="runnervm5g69j" time="0.188">
+  <properties/>
+  <testcase name="gravacoes_e_eletronicos_lado_a_lado" classname="com.plantaoseguro.sirene.CatalogoTest" time="0.047"/>
+  <testcase name="sons_padrao_existem" classname="com.plantaoseguro.sirene.CatalogoTest" time="0.045"/>
+  <testcase name="som_que_saiu_vira_o_parecido" classname="com.plantaoseguro.sirene.CatalogoTest" time="0.029"/>
+  <testcase name="todo_som_tem_arquivo_e_nome_unico" classname="com.plantaoseguro.sirene.CatalogoTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
