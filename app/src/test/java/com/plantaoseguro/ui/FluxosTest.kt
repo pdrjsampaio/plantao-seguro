@@ -235,6 +235,6 @@ class FluxosTest {
         compose.waitUntil(10_000) { grafo.repo.dados.value.ajustes.alarmeComeco.toque.som == SomRef.Embutido("harpa") }
         // Os outros dois sons não mudam.
         assertEquals(SomRef.Embutido("sirene_classica"), grafo.repo.dados.value.ajustes.toquePadrao.som)
-        assertEquals(SomRef.Embutido("fim_plantao"), grafo.repo.dados.value.ajustes.alarmeFim.toque.som)
+        assertEquals(SomRef.Embutido("piano_vitoria"), grafo.repo.dados.value.ajustes.alarmeFim.toque.som)
     }
 }

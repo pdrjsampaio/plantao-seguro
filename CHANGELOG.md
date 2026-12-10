@@ -3,6 +3,16 @@
 As versões seguem `MAIOR.MENOR.CORREÇÃO`. O APK v1.0.0 publicado em
 Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 
+## 4.0.2
+
+- **Sons filtrados:** saíram os agudos insistentes, os bipes de robô e os
+  repetidos. Ficaram 98, todos no mesmo volume.
+- **Sons novos de bancos livres:** alarmes e toques do Android (Apache 2.0) e
+  sons de orquestra, violão, guitarra e piano (CC0). Grupo novo: Toques de celular.
+- **Mais opções para começo e fim** do plantão: 13 em cada.
+- Os melhores sons eletrônicos antigos voltaram, separados das gravações.
+- Quem usava um som que saiu passa a ouvir o mais parecido.
+
 ## 4.0.1
 
 - O app do ponto não abre mais sozinho quando o plantão começa. Um botão

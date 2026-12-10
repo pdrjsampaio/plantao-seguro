@@ -204,10 +204,10 @@ data class Ajustes(
     /** Som padrão do app: vale para toda regra que não tem som próprio. */
     val toquePadrao: Toque = Toque(),
     val alarmeComeco: AlarmePlantao = AlarmePlantao(
-        toque = Toque(som = SomRef.Embutido("comeco_plantao"), volume = 80, duracaoSeg = 30)
+        toque = Toque(som = SomRef.Embutido("android_rise"), volume = 80, duracaoSeg = 30)
     ),
     val alarmeFim: AlarmePlantao = AlarmePlantao(
-        toque = Toque(som = SomRef.Embutido("fim_plantao"), volume = 80, duracaoSeg = 30)
+        toque = Toque(som = SomRef.Embutido("piano_vitoria"), volume = 80, duracaoSeg = 30)
     )
 ) {
     fun alarme(m: MomentoPlantao): AlarmePlantao = if (m == MomentoPlantao.COMECO) alarmeComeco else alarmeFim
