@@ -5,10 +5,13 @@ Releases é, por dentro, a versão 2.5.0 do código (veja `docs/AUDITORIA.md`).
 
 ## 4.0.2
 
-- **Os sons antigos voltaram**, ao lado das gravações: em cada grupo,
-  "Gravações" e "Eletrônicos". São 142 sons.
-- Todos no mesmo volume. Os antigos tocavam bem mais alto que os novos, e os
-  agudos (despertador, pager, detector) ficaram um pouco mais baixos.
+- **Sons filtrados:** saíram os agudos insistentes, os bipes de robô e os
+  repetidos. Ficaram 98, todos no mesmo volume.
+- **Sons novos de bancos livres:** alarmes e toques do Android (Apache 2.0) e
+  sons de orquestra, violão, guitarra e piano (CC0). Grupo novo: Toques de celular.
+- **Mais opções para começo e fim** do plantão: 13 em cada.
+- Os melhores sons eletrônicos antigos voltaram, separados das gravações.
+- Quem usava um som que saiu passa a ouvir o mais parecido.
 
 ## 4.0.1
 

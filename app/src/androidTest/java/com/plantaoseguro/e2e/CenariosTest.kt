@@ -404,7 +404,7 @@ class CenariosTest {
     fun c13_som_de_arquivo_e_arquivo_apagado() {
         val dir = File(app.cacheDir, "exportacoes").apply { mkdirs() }
         val f = File(dir, "meu_som.ogg")
-        app.resources.openRawResource(R.raw.passarinho).use { i -> f.outputStream().use { i.copyTo(it) } }
+        app.resources.openRawResource(R.raw.aviso_ding).use { i -> f.outputStream().use { i.copyTo(it) } }
         val uri = FileProvider.getUriForFile(app, "$pkg.arquivos", f)
         configurar(regraBase.copy(toque = regraBase.toque.copy(som = SomRef.Arquivo(uri.toString(), "Meu som"))))
         postar(1301, "Arquivo_msg1301")

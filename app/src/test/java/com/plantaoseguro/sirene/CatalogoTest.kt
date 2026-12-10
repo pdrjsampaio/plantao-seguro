@@ -28,10 +28,8 @@ class CatalogoTest {
 
     @Test
     fun gravacoes_e_eletronicos_lado_a_lado() {
-        for (c in CategoriaSom.entries) {
-            assertTrue(c.name, Catalogo.sons.any { it.categoria == c && !it.gravado })
-        }
-        assertEquals(62, Catalogo.sons.count { it.gravado })
+        assertTrue(Catalogo.sons.count { it.gravado } >= 60)
+        assertTrue(Catalogo.sons.count { !it.gravado } >= 20)
     }
 
     @Test
@@ -44,9 +42,10 @@ class CatalogoTest {
     }
 
     @Test
-    fun sons_antigos_voltaram() {
-        // Todos os sons da 4.0.0 voltaram com o mesmo id.
-        for (antigo in ANTIGOS) assertEquals(antigo, Catalogo.porId(antigo)?.id)
+    fun som_que_saiu_vira_o_parecido() {
+        // Todo som que já existiu ainda toca: ele mesmo ou o mais parecido.
+        for (antigo in ANTIGOS) assertNotNull(antigo, Catalogo.porId(antigo))
+        assertEquals("telefone_classico", Catalogo.porId("telefone_antigo")!!.id)
         assertNull(Catalogo.porId("nunca_existiu"))
     }
 

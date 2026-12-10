@@ -135,7 +135,7 @@ fun SonsTela(
                 item {
                     TituloSecao(cat.titulo)
                     // Gravações e eletrônicos lado a lado, cada um no seu bloco.
-                    for ((gravados, rotulo) in listOf(true to "Gravações", false to "Eletrônicos")) {
+                    for ((gravados, rotulo) in listOf(true to "Gravações e toques", false to "Feitos para o app")) {
                         val lista = Catalogo.sons.filter { it.categoria == cat && it.gravado == gravados }
                         if (lista.isEmpty()) continue
                         Text(
