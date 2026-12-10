@@ -1,0 +1,1197 @@
+# proto-message: google.testing.platform.proto.api.core.TestSuiteResult
+# 2026-12-10T23:00:33.877216216Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 21
+  device {
+    id: "emulator-5554"
+    friendly_name: "primary"
+  }
+}
+test_status: PASSED
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c01_mensagem_no_plantao_dispara"
+    start_time {
+      seconds: 1796943385
+      nanos: 887000000
+    }
+    end_time {
+      seconds: 1796943412
+      nanos: 995000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c01_mensagem_no_plantao_dispara.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c02_irrelevantes_nao_disparam"
+    start_time {
+      seconds: 1796943413
+      nanos: 36000000
+    }
+    end_time {
+      seconds: 1796943426
+      nanos: 910000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c02_irrelevantes_nao_disparam.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c03_duplicadas_nao_duplicam"
+    start_time {
+      seconds: 1796943426
+      nanos: 915000000
+    }
+    end_time {
+      seconds: 1796943442
+      nanos: 406000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c03_duplicadas_nao_duplicam.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c04_tocar_na_notificacao_original_para"
+    start_time {
+      seconds: 1796943442
+      nanos: 410000000
+    }
+    end_time {
+      seconds: 1796943452
+      nanos: 638000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c04_tocar_na_notificacao_original_para.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c05_parar_pela_notificacao_do_alerta"
+    start_time {
+      seconds: 1796943452
+      nanos: 643000000
+    }
+    end_time {
+      seconds: 1796943460
+      nanos: 195000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c05_parar_pela_notificacao_do_alerta.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c06_varias_mensagens_um_alarme_so"
+    start_time {
+      seconds: 1796943460
+      nanos: 203000000
+    }
+    end_time {
+      seconds: 1796943466
+      nanos: 881000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c06_varias_mensagens_um_alarme_so.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c07_tela_bloqueada_mostra_o_alerta"
+    start_time {
+      seconds: 1796943466
+      nanos: 887000000
+    }
+    end_time {
+      seconds: 1796943479
+      nanos: 826000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c07_tela_bloqueada_mostra_o_alerta.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c07b_botao_de_volume_para"
+    start_time {
+      seconds: 1796943479
+      nanos: 833000000
+    }
+    end_time {
+      seconds: 1796943492
+      nanos: 287000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c07b_botao_de_volume_para.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c09_escuta_desligada_e_religada"
+    start_time {
+      seconds: 1796943492
+      nanos: 294000000
+    }
+    end_time {
+      seconds: 1796943502
+      nanos: 812000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c09_escuta_desligada_e_religada.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c10_recalcula_depois_de_reiniciar"
+    start_time {
+      seconds: 1796943502
+      nanos: 817000000
+    }
+    end_time {
+      seconds: 1796943504
+      nanos: 758000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c10_recalcula_depois_de_reiniciar.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c12_trocar_o_som_da_regra"
+    start_time {
+      seconds: 1796943504
+      nanos: 761000000
+    }
+    end_time {
+      seconds: 1796943509
+      nanos: 708000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c12_trocar_o_som_da_regra.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c13_som_de_arquivo_e_arquivo_apagado"
+    start_time {
+      seconds: 1796943509
+      nanos: 710000000
+    }
+    end_time {
+      seconds: 1796943515
+      nanos: 288000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c13_som_de_arquivo_e_arquivo_apagado.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c14_silencioso_e_nao_perturbe"
+    start_time {
+      seconds: 1796943515
+      nanos: 290000000
+    }
+    end_time {
+      seconds: 1796943521
+      nanos: 449000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c14_silencioso_e_nao_perturbe.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c16_sem_confirmacao_toca_de_novo"
+    start_time {
+      seconds: 1796943521
+      nanos: 450000000
+    }
+    end_time {
+      seconds: 1796943585
+      nanos: 747000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c16_sem_confirmacao_toca_de_novo.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c17_chamada_para_quando_encerrada"
+    start_time {
+      seconds: 1796943585
+      nanos: 750000000
+    }
+    end_time {
+      seconds: 1796943590
+      nanos: 350000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c17_chamada_para_quando_encerrada.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c18_ajuste_desligado_continua_tocando"
+    start_time {
+      seconds: 1796943590
+      nanos: 352000000
+    }
+    end_time {
+      seconds: 1796943594
+      nanos: 981000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c18_ajuste_desligado_continua_tocando.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c19_filtro_por_palavra"
+    start_time {
+      seconds: 1796943594
+      nanos: 983000000
+    }
+    end_time {
+      seconds: 1796943601
+      nanos: 859000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c19_filtro_por_palavra.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c20_regra_silenciada_por_um_tempo"
+    start_time {
+      seconds: 1796943601
+      nanos: 861000000
+    }
+    end_time {
+      seconds: 1796943609
+      nanos: 305000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c20_regra_silenciada_por_um_tempo.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c21_teste_da_escuta_do_diagnostico"
+    start_time {
+      seconds: 1796943609
+      nanos: 307000000
+    }
+    end_time {
+      seconds: 1796943613
+      nanos: 851000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c21_teste_da_escuta_do_diagnostico.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c22_teste_com_tela_bloqueada"
+    start_time {
+      seconds: 1796943613
+      nanos: 853000000
+    }
+    end_time {
+      seconds: 1796943624
+      nanos: 971000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c22_teste_com_tela_bloqueada.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CenariosTest"
+    test_package: "com.plantaoseguro.e2e"
+    test_method: "c23_abrir_a_conversa_pelo_alerta"
+    start_time {
+      seconds: 1796943624
+      nanos: 974000000
+    }
+    end_time {
+      seconds: 1796943633
+      nanos: 96000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-com.plantaoseguro.e2e.CenariosTest-c23_abrir_a_conversa_pelo_alerta.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/plantao-seguro/plantao-seguro/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}
